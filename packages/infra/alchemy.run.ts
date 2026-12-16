@@ -38,7 +38,7 @@ const stateStore = Layer.unwrap(
 );
 
 export default Alchemy.Stack(
-  "hexagon",
+  "omni",
   {
     providers: stackProviders,
     state: stateStore,

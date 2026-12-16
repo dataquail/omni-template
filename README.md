@@ -1,6 +1,8 @@
-# functional-domain-driven-hexagon Overview
+# omni-template
 
-A monorepo of three Cloudflare Workers and the packages they share, declared and deployed by one Alchemy stack. The server is Rust; everything else is TypeScript on Effect v4.
+An owned, one-size-fits-most starter: a Rust modular monolith (DDD, CQRS, hexagonal) built to be extended by a software factory, with web, CLI and MCP surfaces. It was imported from [functional-domain-driven-hexagon](https://github.com/dataquail/functional-domain-driven-hexagon) ([ADR-0044](docs/adr/0044-omni-template.md)); where it goes next is [docs/plan/ROADMAP.md](docs/plan/ROADMAP.md).
+
+Today it is a monorepo of three Cloudflare Workers and the packages they share, declared and deployed by one Alchemy stack. The server is Rust; everything else is TypeScript on Effect v4.
 
 - `crates/`: the server — a Rust workspace ([ADR-0041](docs/adr/0041-server-in-rust.md)) compiled to wasm and run as a Cloudflare Worker with workers-rs (`crates/platform-worker`, [ADR-0043](docs/adr/0043-rust-server-hosting.md)); the BFF / API and the auth authority (ADR-0034). Its modules, libraries (`cqrs`, `unit-of-work`, `authz`), database kernel and migrations, and cron jobs all live there; see [crates/modules/README.md](crates/modules/README.md)
 - `packages/web`: the SvelteKit app, a Cloudflare Worker that proxies `/api/*` to the server over a service binding (see [ADR-0037](docs/adr/0037-sveltekit-renderer-on-workers.md))

@@ -36,7 +36,7 @@ runs:
       shell: bash
       run: |
         set -euo pipefail
-        (cd packages/infra && pnpm exec alchemy state read "hexagon/${{ inputs.stage }}/output" --backend cloudflare) \
+        (cd packages/infra && pnpm exec alchemy state read "omni/${{ inputs.stage }}/output" --backend cloudflare) \
           | node scripts/stage-env.mjs
         echo "app-url=$(grep '^APP_URL=' "$GITHUB_ENV" | tail -1 | cut -d= -f2-)" >> "$GITHUB_OUTPUT"
 
