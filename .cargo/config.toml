@@ -1,2 +1,5 @@
 [alias]
 xtask = "run --quiet --package xtask --"
+# Every build names the same package and feature set, so switching between them never rebuilds.
+c = "check --workspace --all-targets --all-features"
+t = "nextest run --workspace --all-features"

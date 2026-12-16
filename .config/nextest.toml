@@ -1,0 +1,6 @@
+# The only Rust test runner: every test runs in its own process against its own database.
+[profile.default]
+slow-timeout = { period = "30s", terminate-after = 4 }
+
+[profile.ci]
+fail-fast = false

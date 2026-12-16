@@ -18,7 +18,7 @@ Today it is a monorepo of three Cloudflare Workers and the packages they share, 
 - **Node 24** — `.nvmrc` pins the exact version CI runs (24.21.0). Use whatever version manager you like (`mise`, `fnm`, `nvm`, `asdf`).
 - **pnpm 10.3.0** — auto-activated by [corepack](https://nodejs.org/api/corepack.html), which ships with Node. Run `corepack enable` once after installing Node.
 - **Docker** (Docker Desktop, or any Docker + compose) — runs Postgres, Mailpit and Jaeger.
-- **Rust** via rustup — `rust-toolchain.toml` pins the toolchain and the wasm32 target. Install `worker-build` 0.9.0 (`cargo install worker-build --version 0.9.0 --locked`) for the server Worker and `cargo-deny` for `pnpm check:rust`; see [docs/dev-setup.md](docs/dev-setup.md#prerequisites).
+- **Rust** via rustup — `rust-toolchain.toml` pins the toolchain and the wasm32 target. Install `worker-build` 0.9.0 (`cargo install worker-build --version 0.9.0 --locked`) for the server Worker and `cargo-deny` and `cargo-nextest` for `pnpm check:rust`; see [docs/dev-setup.md](docs/dev-setup.md#prerequisites).
 
 ## Setup
 

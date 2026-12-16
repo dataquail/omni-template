@@ -17,7 +17,7 @@ pnpm dev      # alchemy dev: web Worker :3000, server Worker :3001, identity Wor
 - **Node** 24 — [.nvmrc](../.nvmrc) pins 24.21.0
 - **pnpm** 10.3.x (`corepack enable` then `corepack prepare pnpm@10.3.0 --activate`)
 - **Docker** with `docker compose` v2 (Docker Desktop, OrbStack, or Linux engine)
-- **Rust** via rustup — [rust-toolchain.toml](../rust-toolchain.toml) pins the channel, clippy, rustfmt and the `wasm32-unknown-unknown` target, so the first `cargo` call installs them. The server Worker builds with `cargo install worker-build --version 0.9.0 --locked`; `pnpm check:rust` also needs `cargo install --locked cargo-deny`, and `pnpm coverage:rust` needs `cargo install --locked cargo-llvm-cov` plus `rustup component add llvm-tools-preview`. The app's migrator is a Rust binary, so `pnpm bootstrap` needs the toolchain too.
+- **Rust** via rustup — [rust-toolchain.toml](../rust-toolchain.toml) pins the channel, clippy, rustfmt and the `wasm32-unknown-unknown` target, so the first `cargo` call installs them. The server Worker builds with `cargo install worker-build --version 0.9.0 --locked`; `pnpm check:rust` also needs `cargo install --locked cargo-deny cargo-nextest`, and `pnpm coverage:rust` needs `cargo install --locked cargo-llvm-cov` plus `rustup component add llvm-tools-preview`. The app's migrator is a Rust binary, so `pnpm bootstrap` needs the toolchain too. Optional: `cargo install --locked sccache` and `export RUSTC_WRAPPER=sccache` shares compiled crates across worktrees (a new worktree's cold build drops from about 37s to 22s).
 
 ## What `pnpm bootstrap` does
 

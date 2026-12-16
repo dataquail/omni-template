@@ -20,7 +20,8 @@ struct Floors {
     functions: u8,
 }
 
-/// Unit and integration suites under one instrumentation, then one report held to the floors.
+/// Unit and integration suites in one nextest run under one instrumentation, then one report
+/// held to the floors.
 pub fn run(root: &Path) -> Result<bool, String> {
     let text = std::fs::read_to_string(root.join(CONFIG))
         .map_err(|error| format!("reading {CONFIG}: {error}"))?;
@@ -36,18 +37,21 @@ pub fn run(root: &Path) -> Result<bool, String> {
         .iter()
         .flat_map(|package| ["--exclude".to_owned(), package.clone()])
         .collect();
-    let suite = |filter: &[&str]| {
-        let mut args = vec!["llvm-cov", "--no-report", "--workspace", "--all-features"];
-        args.extend(excludes.iter().map(String::as_str));
-        args.push("--");
-        args.extend_from_slice(filter);
-        args.into_iter().map(str::to_owned).collect::<Vec<_>>()
-    };
+    let mut suites: Vec<String> = [
+        "llvm-cov",
+        "nextest",
+        "--no-report",
+        "--workspace",
+        "--all-features",
+    ]
+    .into_iter()
+    .map(str::to_owned)
+    .collect();
+    suites.extend(excludes);
     let floors = &config.floors;
     let steps: Vec<Vec<String>> = vec![
         vec!["llvm-cov".into(), "clean".into(), "--workspace".into()],
-        suite(&["--skip", "_integration_test"]),
-        suite(&["_integration_test", "--test-threads=1"]),
+        suites,
         vec![
             "llvm-cov".into(),
             "report".into(),

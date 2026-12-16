@@ -70,6 +70,16 @@ impl Config {
             .map(|url| url.path().trim_start_matches('/').to_owned())
     }
 
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn with_database_name(&self, name: &str) -> Self {
+        let mut config = self.clone();
+        if let Ok(mut url) = Url::parse(&self.url) {
+            url.set_path(&format!("/{name}"));
+            config.url = url.into();
+        }
+        config
+    }
+
     /// The URL without `sslmode`: tokio-postgres refuses `verify-ca`/`verify-full`, and TLS is chosen by `ssl`.
     #[cfg(not(target_arch = "wasm32"))]
     pub(crate) fn driver_url(&self) -> String {
