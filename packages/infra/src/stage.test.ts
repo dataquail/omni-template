@@ -37,8 +37,8 @@ describe("previewBranchExpiresAt", () => {
 
 describe("workerName", () => {
   it("names each Worker after its stage so a preview's workers.dev URL is predictable", () => {
-    expect(workerName("pr-42", "web")).toBe("hexagon-pr-42-web");
-    expect(workerName("dev_Alice", "identity")).toBe("hexagon-dev-alice-identity");
+    expect(workerName("pr-42", "web")).toBe("omni-pr-42-web");
+    expect(workerName("dev_Alice", "identity")).toBe("omni-dev-alice-identity");
   });
 });
 
@@ -67,15 +67,13 @@ describe("stageHosts", () => {
     const hosts = hostsOf("pr-7");
 
     expect(hosts).toEqual({
-      appUrl: "https://hexagon-pr-7-web.acme.workers.dev",
-      identityUrl: "https://hexagon-pr-7-identity.acme.workers.dev",
+      appUrl: "https://omni-pr-7-web.acme.workers.dev",
+      identityUrl: "https://omni-pr-7-identity.acme.workers.dev",
       appHostname: Option.none(),
       identityHostname: Option.none(),
     });
-    expect(appCallbackUrl(hosts)).toBe(
-      "https://hexagon-pr-7-web.acme.workers.dev/api/auth/callback",
-    );
-    expect(appSignedOutUrl(hosts)).toBe("https://hexagon-pr-7-web.acme.workers.dev/");
+    expect(appCallbackUrl(hosts)).toBe("https://omni-pr-7-web.acme.workers.dev/api/auth/callback");
+    expect(appSignedOutUrl(hosts)).toBe("https://omni-pr-7-web.acme.workers.dev/");
   });
 
   it("refuses a long-lived stage without a domain", () => {

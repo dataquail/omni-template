@@ -36,8 +36,8 @@ Baseline measurements (macOS, 12 cores, Rust 1.100.1, dev profile, 2026-12-16):
 - [x] `dataquail/omni-template` created, public, fresh history.
 - [x] Deploy, Preview and Kill switch workflows disabled: they address the old repo's Cloudflare
       and Neon resources until Phase 1 renames the stack.
-- [ ] CI, CodeQL, E2E and Integration green on the import.
-- [ ] PR #231 closed and its branch deleted in the old repo, pointing here.
+- [x] CI, CodeQL, E2E and Integration green on the import (after a serde_json advisory bump, #7).
+- [x] PR #231 closed and its branch deleted in the old repo, pointing here.
 
 ## Phase 1 — Make it its own repo
 

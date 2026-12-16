@@ -37,7 +37,7 @@ export const previewBranchExpiresAt = (now: DateTime.Utc): string =>
   DateTime.formatIso(DateTime.add(now, PREVIEW_BRANCH_LIFETIME));
 
 export const workerName = (stage: string, role: WorkerRole): string =>
-  `hexagon-${stage.toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${role}`;
+  `omni-${stage.toLowerCase().replace(/[^a-z0-9-]/g, "-")}-${role}`;
 
 const stagePrefix = (stage: string): string => {
   if (stage === PRODUCTION_STAGE) return "";

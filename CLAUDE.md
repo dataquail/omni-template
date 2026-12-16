@@ -1,6 +1,6 @@
 # Project conventions
 
-Hexagonal architecture, DDD. The server is a Rust workspace (`crates/`, ADR-0041) running as a Cloudflare Worker (ADR-0043); every client, the identity Worker and the infrastructure are an Effect v4 TypeScript monorepo (`packages/`). Full rationale lives in `docs/adr/`; the working-memory digests live in `.claude/rules/`.
+omni-template: an owned starter a software factory extends (ADR-0044); the plan ahead is `docs/plan/ROADMAP.md`. Hexagonal architecture, DDD. The server is a Rust workspace (`crates/`, ADR-0041) running as a Cloudflare Worker (ADR-0043); every client, the identity Worker and the infrastructure are an Effect v4 TypeScript monorepo (`packages/`). Full rationale lives in `docs/adr/`; the working-memory digests live in `.claude/rules/`.
 
 **Before working in an area, read its rule file** — `.claude/rules/` is not auto-loaded, so pull in the relevant one:
 

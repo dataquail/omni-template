@@ -3,7 +3,7 @@
 // steps read. Every output named like an environment variable is exported;
 // a redacted one is masked in the job log first.
 //
-//   pnpm -F @org/infra exec alchemy state read hexagon/<stage>/output --backend cloudflare \
+//   pnpm -F @org/infra exec alchemy state read omni/<stage>/output --backend cloudflare \
 //     | node scripts/stage-env.mjs
 //
 // Under Actions the variables are appended to $GITHUB_ENV and the masks go to
