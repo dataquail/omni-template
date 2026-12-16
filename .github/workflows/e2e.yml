@@ -1,0 +1,98 @@
+name: E2E
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  acceptance:
+    name: Playwright acceptance
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    env:
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/effect-monorepo-test
+      # The Workers stack's app Hyperdrive points at the same database Playwright
+      # exercises, so the server Worker reads and writes the test data.
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/effect-monorepo-test
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: ./.github/actions/setup
+
+      - name: Cache Playwright browsers
+        uses: actions/cache@v5
+        id: playwright-cache
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        run: pnpm -F @org/acceptance exec playwright install --with-deps chromium
+
+      - name: Install Playwright system deps
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        run: pnpm -F @org/acceptance exec playwright install-deps chromium
+
+      - name: Bring up Postgres and Mailpit, create the test databases
+        run: |
+          set -euo pipefail
+          docker compose up -d --wait postgres mailpit
+          docker compose exec -T postgres psql -U postgres -v ON_ERROR_STOP=1 <<'SQL'
+          SELECT 'CREATE DATABASE "effect-monorepo-test"'
+          WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'effect-monorepo-test')\gexec
+          SELECT 'CREATE DATABASE "effect-monorepo-identity"'
+          WHERE NOT EXISTS (SELECT FROM pg_database WHERE datname = 'effect-monorepo-identity')\gexec
+          SQL
+
+      - name: Write .env
+        # Playwright loads .env for global-setup and hands it to the Workers stack
+        # it boots under `alchemy dev` (server and identity Workers, no credentials).
+        run: |
+          set -euo pipefail
+          sed -e "s/^SESSION_COOKIE_SECRET=.*/SESSION_COOKIE_SECRET=$(openssl rand -hex 32)/" \
+            -e "s/^BETTER_AUTH_SECRET=.*/BETTER_AUTH_SECRET=$(openssl rand -hex 32)/" \
+            -e "s/^IDENTITY_SEED_TOKEN=.*/IDENTITY_SEED_TOKEN=$(openssl rand -hex 16)/" \
+            .env.example > .env
+
+      # Sets up the pinned Rust toolchain the migrator below builds with.
+      - name: Build the server Worker
+        uses: ./.github/actions/build-server
+
+      - name: Apply database migrations
+        run: |
+          set -euo pipefail
+          pnpm db:migrate:test
+          pnpm db:migrate:identity
+
+      - name: Run acceptance tests
+        run: pnpm test:acceptance
+        env:
+          CI: "true"
+
+      - name: Upload Playwright report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: packages/acceptance/playwright-report/
+          retention-days: 14
+
+      - name: Dump the Workers' logs on failure
+        if: failure()
+        run: tail -n 200 packages/infra/.alchemy/log/*/*/*.log || true
+
+      - name: Dump container logs on failure
+        if: failure()
+        run: docker compose logs postgres mailpit || true

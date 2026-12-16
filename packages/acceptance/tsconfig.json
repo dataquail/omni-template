@@ -1,0 +1,22 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "include": ["specs", "drivers", "test-utils", "setup", "playwright.config.ts", "global-setup.ts"],
+  "compilerOptions": {
+    "noEmit": true,
+    "composite": false,
+    "declaration": false,
+    "declarationMap": false,
+    "types": ["node"],
+    // Playwright's runtime uses bundler-style resolution (no .js extension on
+    // relative imports). Override the workspace-default NodeNext for this
+    // package so tsc agrees with how Playwright actually loads files.
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "paths": {
+      "@/*": ["./*"],
+      "@org/contracts": ["../contracts/src/index.ts"],
+      "@org/contracts/*": ["../contracts/src/*"],
+      "@org/identity/*": ["../identity/src/*"]
+    }
+  }
+}

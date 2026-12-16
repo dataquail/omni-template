@@ -1,0 +1,26 @@
+name: Setup
+description: Check out tooling versions, install pnpm, hydrate the pnpm store cache, and install dependencies.
+
+runs:
+  using: composite
+  steps:
+    - name: Install pnpm
+      uses: pnpm/action-setup@v5
+
+    - name: Install Node
+      uses: actions/setup-node@v6
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+
+    - name: Install dependencies
+      shell: bash
+      run: pnpm install --frozen-lockfile
+
+    # @org/contracts ships its built ESM as the resolution target for its
+    # consumers' runtime exports map. `pnpm dev` builds it locally; CI jobs
+    # don't run that, so build once here so every consuming job sees a
+    # populated packages/contracts/build/ tree.
+    - name: Build @org/contracts
+      shell: bash
+      run: pnpm --filter @org/contracts build

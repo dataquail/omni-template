@@ -1,0 +1,14 @@
+reference/
+scratchpad/
+**/dist/
+**/build/
+**/storybook-static/
+**/test-results/
+**/playwright-report/
+pnpm-lock.yaml
+**/routeTree.gen.ts
+.next
+**/.astro/
+**/.svelte-kit/
+tools/oxlint/anti-slop/
+tools/oxlint/effect-oxc/

@@ -1,0 +1,28 @@
+{
+  "compilerOptions": {
+    "baseUrl": ".",
+    // Resolution-only config, consumed by the `architecture` lint plugin
+    // (`architecture.yaml`, `resolve.scopes`). These mirror
+    // tsconfig.base.json's paths but WITHOUT the trailing `.js` those carry: a
+    // mapped target is a template, so `@/x/y.js` against a `.js`-suffixed
+    // mapping would look for `y.js.js`. Keep these extensionless — the resolver
+    // maps `.js` to `.ts` on the specifier itself. An import that fails to
+    // resolve is a hard lint error precisely because a silently unresolved
+    // import voids every path rule about that package.
+    // Node resolution cannot serve as a fallback either: the workspace links
+    // `@org/*` to `packages/*/dist`, which only exists after a publish build.
+    "paths": {
+      "@org/contracts/*": ["./packages/contracts/src/*"],
+      "@org/api-client": ["./packages/api-client/src/index.ts"],
+      "@org/api-client/*": ["./packages/api-client/src/*"],
+      "@org/test-drivers": ["./packages/test-drivers/src/index.ts"],
+      "@org/test-drivers/*": ["./packages/test-drivers/src/*"],
+      // workerd's runtime module has no file on disk; its declaration is the only
+      // thing a resolver can land on, and the `cloudflare:workers` deny matches it.
+      "cloudflare:workers": ["./packages/infra/node_modules/@cloudflare/workers-types/index.d.ts"]
+    },
+    "moduleResolution": "NodeNext",
+    "module": "NodeNext",
+    "target": "ES2022"
+  }
+}

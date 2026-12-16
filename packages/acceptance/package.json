@@ -1,0 +1,24 @@
+{
+  "name": "@org/acceptance",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "description": "Playwright acceptance tests with layered architecture (specs / drivers / pages / infrastructure). See ADR / docs/scratch/template-evaluation-remediation-plan.md.",
+  "scripts": {
+    "test": "pnpm -F @org/contracts build && playwright test",
+    "test:ui": "pnpm -F @org/contracts build && playwright test --ui",
+    "check": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@effect/platform-node": "4.0.2",
+    "@org/contracts": "workspace:^",
+    "@org/test-drivers": "workspace:^",
+    "@playwright/test": "^1.61.1",
+    "@types/node": "^25.9.4",
+    "@types/pg": "^8.20.0",
+    "dotenv": "^16.6.1",
+    "effect": "4.0.2",
+    "pg": "^8.20.0",
+    "typescript": "^6.0.3"
+  }
+}

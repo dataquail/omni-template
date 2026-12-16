@@ -1,0 +1,93 @@
+name: Integration tests
+
+on:
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Integration (identity)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: effect-monorepo-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # Identity's global setup creates `<name>-identity` beside this database and migrates it.
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/effect-monorepo-test
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Run the identity integration suite with coverage
+        run: pnpm test:coverage:integration
+        env:
+          NODE_OPTIONS: --max_old_space_size=8192
+      - name: Upload integration coverage blobs
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-blob-integration
+          path: .vitest-reports/
+          # Vitest writes blobs to a dot-directory, and the default is to skip
+          # hidden paths — without this the upload silently matches nothing.
+          include-hidden-files: true
+          retention-days: 1
+
+  # The Rust server's unit and integration suites under one instrumentation, held to the floors in
+  # coverage-rust.toml (ADR-0042). The integration tests hard-fail without the database, never skip.
+  rust:
+    name: Integration (Rust, with coverage)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: effect-monorepo-test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/effect-monorepo-test
+
+    steps:
+      - uses: actions/checkout@v6
+      # The Rust gates are pnpm scripts over cargo; they need pnpm and Node, not node_modules.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+      - name: Install Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: rust-coverage
+          tools: cargo-llvm-cov@0.9.2
+      - name: Install llvm-tools
+        run: rustup component add llvm-tools-preview
+      - name: Unit + integration suites, merged coverage floors
+        run: pnpm coverage:rust

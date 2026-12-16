@@ -1,0 +1,156 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  workflow_call:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Prettier
+        run: pnpm format:check
+      - name: Oxlint
+        run: pnpm lint
+      # A rule that stops firing still "passes". Assert each architectural rule
+      # reports on a known violation.
+      - name: Lint rule probes
+        run: pnpm lint:rules
+      # And that the policy still says what it is supposed to say: the edges it
+      # refuses and, just as importantly, the ones it allows.
+      - name: Architecture edges
+        run: pnpm lint:edges
+      # The same policy with no linter in the loop, and the ratchet: a baseline
+      # entry that no longer fires has to be pruned, and the conformance
+      # ceilings (residue, vacancy, slack, concentration) that only ratchet down.
+      - name: Architecture check
+        run: pnpm lint:architecture
+
+  typecheck:
+    name: Typecheck
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm check
+
+  unit:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      # One root workspace run rather than a job per package: coverage is a
+      # root-level concern in workspace mode, and only a root run attributes
+      # @org/contracts to the suites that exercise it.
+      - name: Run the unit suite with coverage
+        run: pnpm test:coverage:unit
+        env:
+          NODE_OPTIONS: --max_old_space_size=8192
+      - name: Upload unit coverage blob
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-blob-unit
+          path: .vitest-reports/
+          # Vitest writes blobs to a dot-directory, and the default is to skip
+          # hidden paths — without this the upload silently matches nothing.
+          include-hidden-files: true
+          retention-days: 1
+
+  storybook:
+    name: Storybook build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm -F @org/components run build-storybook
+
+  binaries:
+    name: CLI and MCP binaries
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - run: pnpm smoke:bins
+
+  # The Rust server (ADR-0041): fmt, clippy, the unit suite, `cargo xtask arch`, cargo-deny and
+  # the architecture probes, then the wasm build clippy on the host cannot see.
+  rust:
+    name: Rust checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      # The Rust gates are pnpm scripts over cargo; they need pnpm and Node, not node_modules.
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+      - name: Install Node
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: rust-checks
+          tools: cargo-deny@0.22.2
+      - name: check:rust
+        run: pnpm check:rust
+      # platform-worker's code exists only on wasm32, so the host clippy above compiles none of it.
+      - name: Clippy the server Worker on wasm32
+        run: cargo clippy -p platform-worker --target wasm32-unknown-unknown -- -D warnings
+
+  integration:
+    name: Integration
+    uses: ./.github/workflows/integration.yml
+
+  coverage:
+    name: Coverage thresholds
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [unit, integration]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./.github/actions/setup
+      - name: Download coverage blobs
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-blob-*
+          merge-multiple: true
+          path: .vitest-reports/
+      # The unit and integration suites each miss code the other covers
+      # (identity's Better Auth port is integration-only), so the thresholds
+      # are checked here, against the merged number, and nowhere else.
+      # `vitest.config.ts` enables them only for a `--merge-reports` run. The
+      # Rust server's floors are the integration workflow's `rust` job.
+      - name: Merge coverage and check thresholds
+        run: pnpm coverage:merge
+        env:
+          NODE_OPTIONS: --max_old_space_size=8192
+      - name: Write coverage summary
+        if: always()
+        run: node scripts/coverage-step-summary.mjs
+      - name: Upload merged coverage report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14

@@ -1,0 +1,74 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "exactOptionalPropertyTypes": true,
+    "moduleDetection": "force",
+    "composite": true,
+    "resolveJsonModule": true,
+    "esModuleInterop": true,
+    "declaration": true,
+    "skipLibCheck": true,
+    "emitDecoratorMetadata": true,
+    "experimentalDecorators": true,
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": [],
+    "isolatedModules": true,
+    "sourceMap": true,
+    "declarationMap": true,
+    "noImplicitReturns": false,
+    "noUnusedLocals": true,
+    "noUnusedParameters": false,
+    "noFallthroughCasesInSwitch": true,
+    "noEmitOnError": false,
+    "noErrorTruncation": false,
+    "allowJs": false,
+    "checkJs": false,
+    "forceConsistentCasingInFileNames": true,
+    "noImplicitAny": true,
+    "noImplicitThis": true,
+    "noUncheckedIndexedAccess": true,
+    "strictNullChecks": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "incremental": true,
+    "removeComments": false,
+    "plugins": [
+      {
+        "name": "@effect/language-service",
+        "diagnosticSeverity": {
+          // Every JSON.parse/stringify in this repo sits at a deliberate wire
+          // or test boundary — the Stripe webhook's raw JSON payload, the
+          // billing-gateway fake mirroring it, integration tests driving the
+          // HTTP layer, and the CLI credentials-file cache. Schema adds no
+          // safety there (the contract schemas already validate at the API
+          // edge), so preferring it would be gold-plating. Rule off project-wide.
+          "preferSchemaOverJson": "off",
+          // effect/http-api, effect/http, effect/sql and effect/reactivity are
+          // this app's whole stack; the exact effect pin absorbs their instability.
+          "unstableApiUsage": "off",
+          // Raised from message to warning as the effect-diagnostics campaign
+          // (ADR-0033) brought each rule to zero, so `pnpm check:effect` gates it.
+          "multipleCatchTag": "warning",
+          "catchToOrElseSucceed": "warning",
+          "flatMapConditionalToFilterOrFail": "warning",
+          "lazyEffect": "warning",
+          "unnecessaryPipeChain": "warning",
+          "preferTypedSchemaDecoder": "warning",
+          "schemaNumber": "warning"
+        }
+      }
+    ],
+    "paths": {
+      "@org/contracts": ["./packages/contracts/src/index.js"],
+      "@org/contracts/*": ["./packages/contracts/src/*.js"],
+      "@org/contracts/test/*": ["./packages/contracts/test/*.js"],
+      "@org/api-client": ["./packages/api-client/src/index.js"],
+      "@org/api-client/*": ["./packages/api-client/src/*.js"],
+      "@org/cli": ["./packages/cli/src/main.js"],
+      "@org/cli/*": ["./packages/cli/src/*.js"],
+      "@org/mcp": ["./packages/mcp/src/main.js"],
+      "@org/mcp/*": ["./packages/mcp/src/*.js"]
+    }
+  }
+}
