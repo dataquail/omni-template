@@ -47,7 +47,7 @@ jobs:
       # A repository variable: prod's kill-switch rule blocks staging's hosts too.
       KILL_SWITCH: ${{ vars.KILL_SWITCH || 'false' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
@@ -106,7 +106,7 @@ jobs:
       IDENTITY_MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS }}
       MAIL_DAILY_CAP: ${{ vars.MAIL_DAILY_CAP || '200' }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha || github.sha }}
 
