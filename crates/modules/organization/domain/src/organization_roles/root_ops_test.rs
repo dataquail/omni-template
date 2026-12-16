@@ -1,11 +1,13 @@
 use kernel::ddd::{OrganizationId, UserId};
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use uuid::Uuid;
 
 use super::errors::{AlreadyHasOrganizationRole, DoesNotHaveOrganizationRole};
 use super::events::{OrganizationRoleGranted, OrganizationRoleRevoked};
 use super::issued_role_value_object::IssuedRoleValueObject;
 use super::organization_role_value_object::OrganizationRoleValueObject::Admin;
+use super::root::OrganizationRolesRoot;
 use super::root_ops::{empty, grant_role, revoke_role};
 
 fn user_id() -> UserId {
@@ -92,4 +94,108 @@ fn revoke_role_fails_does_not_have_organization_role_when_the_role_isnt_held() {
             role: Admin
         })
     );
+}
+
+fn any_user_id() -> impl Strategy<Value = UserId> {
+    any::<u128>().prop_map(|id| UserId::new(Uuid::from_u128(id)))
+}
+
+fn any_org_id() -> impl Strategy<Value = OrganizationId> {
+    any::<u128>().prop_map(|id| OrganizationId::new(Uuid::from_u128(id)))
+}
+
+proptest! {
+    #[test]
+    fn an_empty_aggregate_belongs_to_its_user_and_organization_and_holds_nothing(
+        user_id in any_user_id(),
+        organization_id in any_org_id(),
+    ) {
+        prop_assert_eq!(
+            empty(user_id, organization_id),
+            OrganizationRolesRoot { user_id, organization_id, roles: vec![] }
+        );
+    }
+
+    #[test]
+    fn a_granted_role_records_its_issuer_and_revoking_it_restores_the_empty_aggregate(
+        user_id in any_user_id(),
+        organization_id in any_org_id(),
+        issuer in any_user_id(),
+    ) {
+        let start = empty(user_id, organization_id);
+        let granted = grant_role(&start, Admin, issuer).unwrap();
+        let revoked = revoke_role(&granted.organization_roles, Admin).unwrap();
+
+        prop_assert_eq!(
+            granted.organization_roles.roles,
+            vec![IssuedRoleValueObject { role: Admin, issued_by: issuer }]
+        );
+        prop_assert_eq!(
+            granted.events,
+            vec![OrganizationRoleGranted {
+                user_id,
+                organization_id,
+                role: Admin,
+                issued_by: issuer,
+            }]
+        );
+        prop_assert_eq!(
+            revoked.events,
+            vec![OrganizationRoleRevoked { user_id, organization_id, role: Admin }]
+        );
+        prop_assert_eq!(revoked.organization_roles, start);
+    }
+
+    #[test]
+    fn any_grant_revoke_sequence_succeeds_exactly_when_it_changes_whether_the_role_is_held(
+        user_id in any_user_id(),
+        organization_id in any_org_id(),
+        steps in proptest::collection::vec(proptest::option::of(any_user_id()), 0..20),
+    ) {
+        let mut aggregate = empty(user_id, organization_id);
+        let mut holder: Option<UserId> = None;
+        for step in steps {
+            match step {
+                Some(issuer) => match grant_role(&aggregate, Admin, issuer) {
+                    Ok(outcome) => {
+                        prop_assert!(holder.is_none());
+                        aggregate = outcome.organization_roles;
+                        holder = Some(issuer);
+                    }
+                    Err(error) => {
+                        prop_assert!(holder.is_some());
+                        prop_assert_eq!(
+                            error,
+                            AlreadyHasOrganizationRole { user_id, organization_id, role: Admin }
+                        );
+                    }
+                },
+                None => match revoke_role(&aggregate, Admin) {
+                    Ok(outcome) => {
+                        prop_assert!(holder.is_some());
+                        aggregate = outcome.organization_roles;
+                        holder = None;
+                    }
+                    Err(error) => {
+                        prop_assert!(holder.is_none());
+                        prop_assert_eq!(
+                            error,
+                            DoesNotHaveOrganizationRole { user_id, organization_id, role: Admin }
+                        );
+                    }
+                },
+            }
+            prop_assert_eq!(
+                aggregate.clone(),
+                OrganizationRolesRoot {
+                    user_id,
+                    organization_id,
+                    roles: holder
+                        .map(|issued_by| IssuedRoleValueObject { role: Admin, issued_by })
+                        .into_iter()
+                        .collect(),
+                }
+            );
+        }
+    }
 }

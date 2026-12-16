@@ -3,9 +3,11 @@
 mod coverage;
 mod engine;
 mod manifest;
+mod mutants;
 mod pattern;
 mod probes;
 mod rules;
+mod scaffold;
 mod syntax;
 mod tree;
 mod workspace;
@@ -105,8 +107,18 @@ fn main() -> ExitCode {
         Some("arch-probes") => load_engine(&repo_root())
             .and_then(|engine| probes::run(&engine, &repo_root(), &mut stderr)),
         Some("coverage") => coverage::run(&repo_root()),
+        Some("new") => scaffold::run(
+            &repo_root(),
+            args.get(1..).unwrap_or_default(),
+            &mut std::io::stdout(),
+        ),
+        Some("mutants") => mutants::run(
+            &repo_root(),
+            args.get(1..).unwrap_or_default(),
+            &mut std::io::stdout(),
+        ),
         other => Err(format!(
-            "unknown xtask {other:?}; expected one of: arch [--root DIR], arch-probes, arch-facts [PREFIX], coverage"
+            "unknown xtask {other:?}; expected one of: arch [--root DIR], arch-probes, arch-facts [PREFIX], coverage, mutants [CARGO-MUTANTS ARGS], new <command|query> <module> <name>"
         )),
     };
     match result {

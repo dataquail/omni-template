@@ -1,5 +1,6 @@
 use kernel::ddd::UserId;
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use time::macros::datetime;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
@@ -84,4 +85,118 @@ fn to_user_code_consumes_the_first_8_usable_bytes_the_32_char_alphabet_divides_2
 #[test]
 fn to_user_code_fails_when_there_are_too_few_bytes_to_build_8_characters() {
     assert_eq!(to_user_code(&[0, 1, 2]), Err(UserCodeEntropyExhausted {}));
+}
+
+fn instant() -> impl Strategy<Value = OffsetDateTime> {
+    (0i64..4_000_000_000).prop_map(|seconds| OffsetDateTime::from_unix_timestamp(seconds).unwrap())
+}
+
+fn grant() -> impl Strategy<Value = DeviceGrantRoot> {
+    (
+        any::<u128>(),
+        "[a-f0-9]{64}",
+        "[A-Z2-9]{4}-[A-Z2-9]{4}",
+        instant(),
+        1i64..1_000_000,
+    )
+        .prop_map(|(id, device_code_hash, user_code, now, ttl_seconds)| {
+            start(StartInput {
+                id: DeviceGrantId::new(Uuid::from_u128(id)),
+                device_code_hash,
+                user_code,
+                now,
+                ttl_seconds,
+            })
+        })
+}
+
+proptest! {
+    #[test]
+    fn a_started_grant_is_pending_unbound_and_expires_its_ttl_after_now(
+        id in any::<u128>(),
+        device_code_hash in "[a-f0-9]{64}",
+        user_code in "[A-Z2-9]{4}-[A-Z2-9]{4}",
+        now in instant(),
+        ttl_seconds in 1i64..1_000_000,
+    ) {
+        let grant_id = DeviceGrantId::new(Uuid::from_u128(id));
+        let grant = start(StartInput {
+            id: grant_id,
+            device_code_hash: device_code_hash.clone(),
+            user_code: user_code.clone(),
+            now,
+            ttl_seconds,
+        });
+
+        prop_assert_eq!(
+            grant,
+            DeviceGrantRoot {
+                id: grant_id,
+                device_code_hash,
+                user_code,
+                status: DeviceGrantStatus::Pending,
+                user_id: None,
+                created_at: now,
+                expires_at: now + Duration::seconds(ttl_seconds),
+                approved_at: None,
+            }
+        );
+    }
+
+    #[test]
+    fn approving_binds_the_approver_and_never_touches_the_codes_or_the_expiry(
+        grant in grant(),
+        user in any::<u128>(),
+        now in instant(),
+    ) {
+        let user_id = UserId::new(Uuid::from_u128(user));
+
+        prop_assert_eq!(
+            approve(&grant, user_id, now),
+            DeviceGrantRoot {
+                status: DeviceGrantStatus::Approved,
+                user_id: Some(user_id),
+                approved_at: Some(now),
+                ..grant
+            }
+        );
+    }
+
+    #[test]
+    fn a_user_code_exists_exactly_when_there_are_at_least_eight_bytes(
+        bytes in proptest::collection::vec(any::<u8>(), 0..32),
+    ) {
+        let code = to_user_code(&bytes);
+
+        if bytes.len() >= 8 {
+            prop_assert!(code.as_deref().is_ok_and(is_user_code));
+        } else {
+            prop_assert_eq!(code, Err(UserCodeEntropyExhausted {}));
+        }
+    }
+
+    #[test]
+    fn a_user_code_depends_only_on_the_first_eight_bytes(
+        head in proptest::collection::vec(any::<u8>(), 8),
+        tail in proptest::collection::vec(any::<u8>(), 0..16),
+    ) {
+        let extended: Vec<u8> = head.iter().chain(&tail).copied().collect();
+
+        prop_assert_eq!(to_user_code(&extended), to_user_code(&head));
+    }
+
+    #[test]
+    fn each_user_code_character_is_its_byte_modulo_the_alphabet(
+        bytes in proptest::collection::vec(any::<u8>(), 8),
+    ) {
+        let alphabet: Vec<char> = USER_CODE_ALPHABET.chars().collect();
+        let expected: String = bytes
+            .iter()
+            .map(|&byte| alphabet[usize::from(byte) % alphabet.len()])
+            .collect();
+
+        let code = to_user_code(&bytes).unwrap();
+
+        prop_assert_eq!(code.replace('-', ""), expected);
+    }
 }

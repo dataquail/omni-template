@@ -1,0 +1,48 @@
+name: Mutants
+
+# cargo-mutants over the domain and application crates (ADR-0046), held to mutants-rust.toml's
+# floor by `cargo xtask mutants`. A pull request judges only the mutants in the code it touches;
+# the weekly run judges the whole tree, which is the number the floor ratchets on.
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 4 * * 1"
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  mutants:
+    name: Mutation score
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: rust-mutants
+          tools: cargo-nextest@0.9.154,cargo-mutants@27.1.0
+      - name: Mutants in the pull request's diff
+        if: github.event_name == 'pull_request'
+        run: |
+          mkdir -p target
+          git diff "origin/${{ github.base_ref }}...HEAD" -- crates/ > target/pr.diff
+          cargo xtask mutants --in-diff target/pr.diff
+      - name: Mutants over the whole tree
+        if: github.event_name != 'pull_request'
+        run: cargo xtask mutants
+      - name: Upload the mutants report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: mutants-report
+          path: target/mutants/mutants.out/
+          retention-days: 14

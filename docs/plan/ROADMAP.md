@@ -121,6 +121,20 @@ Exit: the CLI and MCP server work against both transports; no TS CLI, MCP or api
 Exit: a scaffolded use case passes `check:all` before any logic is written; mutation and
 property gates run in CI.
 
+Status (ADR-0046):
+
+- [x] `proptest` invariants in all 12 `root_ops_test.rs` (52 properties).
+- [x] Handler shape: `handler-size-ceiling` (120), `handler-attributes`, `handler-imports`,
+      `query-handler-imports`; every handler on main passes without an exemption.
+- [x] Mutation gate: `cargo xtask mutants`, `--in-diff` on pull requests, weekly full run.
+      Measured locally: 78% before the property tests, 81% after (133 caught, 31 missed, 521
+      unviable, 7 min); floor 81. A third of the missed are `Display`/`as_str` on ids and value
+      objects, and boundary comparisons in expiry guards.
+- [x] `cargo xtask new <command|query> <module> <name>`, proven by an xtask test (every
+      architecture rule over the real tree plus the scaffold) and a CI step that scaffolds and runs
+      clippy, the unit suite and `xtask arch` on the result.
+- [ ] Scaffolding for endpoints, event handlers and modules — next increment.
+
 ## Phase 6 — Extract `dataquail/omni-kit`
 
 A public repo with the patterns as versioned crates; the template consumes them as ordinary

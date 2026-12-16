@@ -1089,6 +1089,34 @@ pub fn real_table() -> Vec<Case> {
             expect: vec![Refuses("commands-no-database")],
         },
         Case {
+            name: "real: a command handler serializes with serde_json",
+            mutations: vec![append(
+                REAL_COMMAND,
+                "fn zz() { let _ = serde_json::to_string(&1); }\n",
+            )],
+            expect: vec![Refuses("handler-imports")],
+        },
+        Case {
+            name: "real: a command handler derives a type",
+            mutations: vec![append(REAL_COMMAND, "#[derive(Debug)]\nstruct Zz;\n")],
+            expect: vec![Refuses("handler-attributes")],
+        },
+        Case {
+            name: "real: a command handler grows past the ceiling",
+            mutations: vec![append(REAL_COMMAND, &"\n".repeat(120))],
+            expect: vec![Refuses("handler-size-ceiling")],
+        },
+        Case {
+            name: "real: a query handler opens a unit of work",
+            mutations: vec![append(REAL_QUERY, "use unit_of_work::UnitOfWork as _;\n")],
+            expect: vec![Refuses("query-handler-imports")],
+        },
+        Case {
+            name: "real: a query handler reads through database",
+            mutations: vec![append(REAL_QUERY, "use database::Database as _;\n")],
+            expect: vec![Allows("query-handler-imports")],
+        },
+        Case {
             name: "real: a command handler calls root ops",
             mutations: vec![append(
                 REAL_COMMAND,

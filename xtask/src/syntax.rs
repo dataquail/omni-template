@@ -370,6 +370,41 @@ impl<'ast> Visit<'ast> for AsyncFns {
     }
 }
 
+/// Every attribute (outer and inner) outside `#[cfg(test)]` items, named by its path.
+pub fn attributes(file: &syn::File) -> Vec<Site> {
+    let mut visitor = Attributes { found: Vec::new() };
+    visitor.visit_file(file);
+    visitor.found
+}
+
+struct Attributes {
+    found: Vec<Site>,
+}
+
+impl<'ast> Visit<'ast> for Attributes {
+    fn visit_item(&mut self, item: &'ast Item) {
+        if is_cfg_test(item_attrs(item)) {
+            return;
+        }
+        visit::visit_item(self, item);
+    }
+
+    fn visit_attribute(&mut self, attribute: &'ast Attribute) {
+        let path = attribute.path();
+        let name = path
+            .segments
+            .iter()
+            .map(|segment| segment.ident.to_string())
+            .collect::<Vec<_>>()
+            .join("::");
+        let line = path
+            .segments
+            .first()
+            .map_or(1, |segment| line_of(segment.ident.span()));
+        self.found.push(Site { name, line });
+    }
+}
+
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct StringLiteral {
     pub value: String,

@@ -116,6 +116,14 @@ jobs:
       # platform-worker's code exists only on wasm32, so the host clippy above compiles none of it.
       - name: Clippy the server Worker on wasm32
         run: cargo clippy -p platform-worker --target wasm32-unknown-unknown -- -D warnings
+      - name: A scaffolded command and query pass the gate before any logic is written
+        run: |
+          cargo xtask new command todos scaffold_probe
+          cargo xtask new query todos scaffold_probe_view
+          cargo fmt --check
+          cargo clippy -p todos-application -p todos-module --all-targets --all-features -- -D warnings
+          cargo nextest run -p todos-application -p todos-module --all-features -E 'not test(/_integration_test/)'
+          cargo xtask arch
 
   integration:
     name: Integration

@@ -46,7 +46,7 @@ is worse than a vetted crate — auth's only; another module wanting a digest ad
 workspace = ["kernel"]
 external = ["serde", "thiserror", "uuid", "time", "async-trait", "sha2"]
 only = { sha2 = ["auth"] }
-dev_external = ["pretty_assertions", "serde_json"]
+dev_external = ["pretty_assertions", "serde_json", "proptest"]
 probe = { path = "crates/modules/todos/domain", dependency = "cqrs" }
 
 [[crate]]
@@ -408,7 +408,7 @@ path = "xtask"
 package = "xtask"
 message = """
 xtask checks the repository; it is not part of the application, so it names no workspace crate."""
-external = ["cargo_metadata", "globset", "proc-macro2", "regex", "serde", "syn", "toml", "walkdir"]
+external = ["cargo_metadata", "globset", "proc-macro2", "regex", "serde", "serde_json", "syn", "toml", "walkdir"]
 dev_external = ["pretty_assertions"]
 probe = { path = "xtask", dependency = "kernel" }
 
@@ -1150,6 +1150,64 @@ The functional core does no I/O, so nothing in it is async: ops, specifications 
 services are plain functions over data, with time and randomness passed in. Only a port trait \
 (domain/src/ports/) is async, because its adapter does the I/O."""
 probe = { path = "crates/modules/todos/domain/src/todo/root_ops.rs", source = "pub async fn create() {}\n" }
+
+[[members]]
+id = "handler-size-ceiling"
+check = "max-lines"
+paths = [
+  "crates/modules/{module}/application/src/commands/{concept}/handler.rs",
+  "crates/modules/{module}/application/src/queries/{concept}/handler.rs",
+  "crates/modules/{module}/application/src/event_handlers/{concept}/handler.rs",
+]
+max_lines = 120
+message = """
+A handler is the page a reader opens first, so it stays one screen of orchestration: load, call \
+the domain, persist, dispatch. Past the ceiling the use case is doing domain work — move a rule \
+into a root op or a domain service, a SQL projection into its query's read model, or split the \
+use case into two commands. Raising the ceiling is a reviewed edit here, never a fix."""
+probe = { path = "crates/modules/todos/application/src/commands/create_todo/handler.rs", source = "\n", repeat = 121 }
+
+[[members]]
+id = "handler-attributes"
+check = "attributes-only"
+paths = [
+  "crates/modules/{module}/application/src/commands/{concept}/handler.rs",
+  "crates/modules/{module}/application/src/queries/{concept}/handler.rs",
+  "crates/modules/{module}/application/src/event_handlers/{concept}/handler.rs",
+]
+attributes = ["tracing::instrument", "doc", "cfg", "allow", "expect"]
+message = """
+A handler carries its span (`#[tracing::instrument(name = "<verbNoun>Handler", skip_all)]`) and \
+nothing else: a derive or attribute macro writes code no reader and no architecture rule sees. \
+Types belong in command.rs or query.rs; a trait implementation behind a port belongs in \
+infrastructure."""
+probe = { path = "crates/modules/todos/application/src/commands/create_todo/handler.rs", source = "#[async_trait::async_trait]\npub trait Zz {}\npub fn create_todo_handler() {}\n" }
+
+[[members]]
+id = "handler-imports"
+check = "roots-only"
+paths = [
+  "crates/modules/{module}/application/src/commands/{concept}/handler.rs",
+  "crates/modules/{module}/application/src/event_handlers/{concept}/handler.rs",
+]
+roots = ["{module}_domain", "kernel", "cqrs", "unit_of_work", "crate", "std", "time", "uuid", "base64", "tracing"]
+message = """
+A command handler orchestrates its module's domain and ports through the bus and the unit of \
+work; it names its own domain, the kernel, cqrs, unit_of_work, its own crate and plain value \
+crates (std, time, uuid). Serialization, error derivation and async plumbing live in command.rs, \
+the domain or infrastructure — a handler that needs them is doing their job."""
+probe = { path = "crates/modules/todos/application/src/commands/create_todo/handler.rs", source = "pub fn create_todo_handler() { let _ = serde_json::to_string(&1); }\n" }
+
+[[members]]
+id = "query-handler-imports"
+check = "roots-only"
+paths = ["crates/modules/{module}/application/src/queries/{concept}/handler.rs"]
+roots = ["{module}_domain", "kernel", "cqrs", "database", "crate", "std", "time", "uuid", "tracing"]
+message = """
+A query handler reads SQL through `database` into the view its query.rs owns; beyond that it \
+names its own domain's ids and ACL ports, the kernel, cqrs, its own crate and plain value crates \
+(std, time, uuid). A query never opens a unit of work, and its wire shape lives in query.rs."""
+probe = { path = "crates/modules/todos/application/src/queries/find_todo/handler.rs", source = "pub fn find_todo_handler() { let _ = unit_of_work::Zz; }\n" }
 
 # ─── uses: what a tier's source may name (the intra-crate import rules) ──────────────────────
 # Every `use` leaf and every qualified path, with aliases and self/super resolved; a path is

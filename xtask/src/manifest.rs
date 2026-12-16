@@ -248,6 +248,12 @@ pub enum MembersCheck {
     NoAsync,
     /// Any `unsafe` token — block, fn, impl, trait, extern — in code, tests and macro bodies.
     NoUnsafe,
+    /// More lines than `max_lines`.
+    MaxLines,
+    /// An attribute whose path is not in `attributes`.
+    AttributesOnly,
+    /// A named path whose lowercase first segment (a crate, `crate`, `std`) is not in `roots`.
+    RootsOnly,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -262,6 +268,12 @@ pub struct MembersRule {
     pub methods: Vec<String>,
     #[serde(default)]
     pub macros: Vec<String>,
+    #[serde(default)]
+    pub max_lines: Option<usize>,
+    #[serde(default)]
+    pub attributes: Vec<String>,
+    #[serde(default)]
+    pub roots: Vec<String>,
     pub message: String,
     pub probe: SourceProbe,
 }
@@ -298,6 +310,15 @@ pub struct SourceProbe {
     pub path: String,
     #[serde(default)]
     pub source: String,
+    /// Plant `source` this many times over, for a probe that is about size.
+    #[serde(default)]
+    pub repeat: Option<usize>,
+}
+
+impl SourceProbe {
+    pub fn content(&self) -> String {
+        self.source.repeat(self.repeat.unwrap_or(1))
+    }
 }
 
 impl Manifest {
