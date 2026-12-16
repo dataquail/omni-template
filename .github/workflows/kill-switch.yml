@@ -44,7 +44,7 @@ jobs:
       MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS }}
       IDENTITY_MAIL_FROM_ADDRESS: ${{ vars.MAIL_FROM_ADDRESS }}
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           ref: main
 

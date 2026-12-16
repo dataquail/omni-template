@@ -33,7 +33,7 @@ jobs:
       DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/effect-monorepo-test
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
       - name: Run the identity integration suite with coverage
         run: pnpm test:coverage:integration
@@ -75,7 +75,7 @@ jobs:
       DATABASE_URL_TEST: postgresql://postgres:postgres@localhost:5432/effect-monorepo-test
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       # The Rust gates are pnpm scripts over cargo; they need pnpm and Node, not node_modules.
       - name: Install pnpm
         uses: pnpm/action-setup@v5
