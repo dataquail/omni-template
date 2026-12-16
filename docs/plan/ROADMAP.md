@@ -21,15 +21,15 @@ how the rewrite was done.
 
 Baseline measurements (macOS, 12 cores, Rust 1.100.1, dev profile, 2026-12-16):
 
-| Measure                                              | Value          |
-| ---------------------------------------------------- | -------------- |
-| Cold `cargo build --workspace --all-targets`         | 37s, 4.1 GB    |
-| Edit a handler → `cargo check` / `cargo build`       | 1.7s / 5.6s    |
-| Edit `kernel` or `libs/cqrs` → check / build         | 3.3s / 10s     |
-| Unit suite: `cargo test` / `cargo nextest` (warm)    | 6.7s / 2.9s    |
-| Edit a handler → unit suite: `cargo test` / nextest  | 19.8s / 8.3s   |
-| New worktree, sccache warm (incremental / off)       | 22s / 12.5s    |
-| First `-p` build of 3 crates after a workspace build | 21s            |
+| Measure                                              | Value        |
+| ---------------------------------------------------- | ------------ |
+| Cold `cargo build --workspace --all-targets`         | 37s, 4.1 GB  |
+| Edit a handler → `cargo check` / `cargo build`       | 1.7s / 5.6s  |
+| Edit `kernel` or `libs/cqrs` → check / build         | 3.3s / 10s   |
+| Unit suite: `cargo test` / `cargo nextest` (warm)    | 6.7s / 2.9s  |
+| Edit a handler → unit suite: `cargo test` / nextest  | 19.8s / 8.3s |
+| New worktree, sccache warm (incremental / off)       | 22s / 12.5s  |
+| First `-p` build of 3 crates after a workspace build | 21s          |
 
 ## Phase 0 — Import (done)
 
@@ -122,17 +122,17 @@ property gates run in CI.
 A public repo with the patterns as versioned crates; the template consumes them as ordinary
 dependencies, as the TS stack consumes `@effect-server-utils/*`.
 
-| Crate                                    | From                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------- |
-| `omni-cqrs`, `omni-cqrs-core`            | `crates/libs/cqrs`, `cqrs-core` (OpenTelemetry behind a feature)    |
-| `omni-unit-of-work`, `-core`             | `crates/libs/unit-of-work`, `-core` (`durable` behind a feature)    |
-| `omni-authz`                             | `crates/libs/authz`                                                 |
-| `omni-ddd`                               | `kernel/ddd` (specification, ids), clock/crypto/mailer ports, fakes |
-| `omni-postgres`                          | transaction driver, outbox transport, delivery ledger, sweeper, consumer, migrator, decode, params, error translation — table names configurable |
-| `omni-runtime`                           | Phase 3's runtime facade                                            |
-| `omni-workers`                           | Cloudflare Queue batches, execution context, wasm connection hand-off, email binding |
-| `omni-native`                            | Phase 3's Postgres queue and scheduler                              |
-| `omni-testing`                           | in-memory HTTP harness, per-test database, `TestClock`, serializability checks |
+| Crate                         | From                                                                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `omni-cqrs`, `omni-cqrs-core` | `crates/libs/cqrs`, `cqrs-core` (OpenTelemetry behind a feature)                                                                                 |
+| `omni-unit-of-work`, `-core`  | `crates/libs/unit-of-work`, `-core` (`durable` behind a feature)                                                                                 |
+| `omni-authz`                  | `crates/libs/authz`                                                                                                                              |
+| `omni-ddd`                    | `kernel/ddd` (specification, ids), clock/crypto/mailer ports, fakes                                                                              |
+| `omni-postgres`               | transaction driver, outbox transport, delivery ledger, sweeper, consumer, migrator, decode, params, error translation — table names configurable |
+| `omni-runtime`                | Phase 3's runtime facade                                                                                                                         |
+| `omni-workers`                | Cloudflare Queue batches, execution context, wasm connection hand-off, email binding                                                             |
+| `omni-native`                 | Phase 3's Postgres queue and scheduler                                                                                                           |
+| `omni-testing`                | in-memory HTTP harness, per-test database, `TestClock`, serializability checks                                                                   |
 
 - `cargo-semver-checks` in CI; native `async fn` in traits where no `dyn` is needed.
 - Whether to publish to crates.io or consume by git tag is decided at the start of the phase.
