@@ -1,5 +1,6 @@
 use kernel::ddd::UserId;
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use time::macros::datetime;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
@@ -84,4 +85,99 @@ fn touch_preserves_identity_ownership_subject_created_at_absolute_expires_at_rev
         },
         seed
     );
+}
+
+fn instant() -> impl Strategy<Value = OffsetDateTime> {
+    (0i64..4_000_000_000).prop_map(|seconds| OffsetDateTime::from_unix_timestamp(seconds).unwrap())
+}
+
+fn live_session() -> impl Strategy<Value = SessionRoot> {
+    (
+        any::<u128>(),
+        any::<u128>(),
+        "[a-z0-9-]{1,30}",
+        instant(),
+        1i64..100_000,
+    )
+        .prop_flat_map(|(id, user, subject, now, ttl_seconds)| {
+            (ttl_seconds..200_000).prop_map(move |absolute_ttl_seconds| {
+                create(CreateInput {
+                    id: SessionId::new(Uuid::from_u128(id)),
+                    user_id: UserId::new(Uuid::from_u128(user)),
+                    subject: subject.clone(),
+                    now,
+                    ttl_seconds,
+                    absolute_ttl_seconds,
+                })
+            })
+        })
+}
+
+proptest! {
+    #[test]
+    fn a_created_session_carries_its_inputs_and_expires_its_ttls_after_now(
+        id in any::<u128>(),
+        user in any::<u128>(),
+        subject in "[a-z0-9-]{1,30}",
+        now in instant(),
+        ttl_seconds in 1i64..100_000,
+        absolute_ttl_seconds in 1i64..200_000,
+    ) {
+        let (session_id, user_id) =
+            (SessionId::new(Uuid::from_u128(id)), UserId::new(Uuid::from_u128(user)));
+        let session = create(CreateInput {
+            id: session_id,
+            user_id,
+            subject: subject.clone(),
+            now,
+            ttl_seconds,
+            absolute_ttl_seconds,
+        });
+
+        prop_assert_eq!(
+            session,
+            SessionRoot {
+                id: session_id,
+                user_id,
+                subject,
+                expires_at: now + Duration::seconds(ttl_seconds),
+                absolute_expires_at: now + Duration::seconds(absolute_ttl_seconds),
+                revoked_at: None,
+                created_at: now,
+                last_used_at: now,
+            }
+        );
+    }
+
+    #[test]
+    fn touching_slides_the_expiry_to_now_plus_ttl_clamped_to_the_absolute_cap(
+        session in live_session(),
+        now in instant(),
+        ttl_seconds in 0i64..300_000,
+    ) {
+        let candidate = now + Duration::seconds(ttl_seconds);
+
+        prop_assert_eq!(
+            touch(&session, now, ttl_seconds),
+            SessionRoot {
+                expires_at: candidate.min(session.absolute_expires_at),
+                last_used_at: now,
+                ..session
+            }
+        );
+    }
+
+    #[test]
+    fn no_sequence_of_touches_ever_pushes_the_expiry_past_the_absolute_cap(
+        session in live_session(),
+        touches in proptest::collection::vec((instant(), 0i64..300_000), 0..20),
+    ) {
+        let cap = session.absolute_expires_at;
+        let mut current = session;
+        for (now, ttl_seconds) in touches {
+            current = touch(&current, now, ttl_seconds);
+            prop_assert!(current.expires_at <= cap);
+            prop_assert_eq!(current.absolute_expires_at, cap);
+        }
+    }
 }

@@ -1,0 +1,10 @@
+# cargo-mutants over the functional core and the use cases (ADR-0046); `cargo xtask mutants` holds
+# the result to the floor in mutants-rust.toml. Queries are excluded: their tests need a database.
+examine_globs = [
+  "crates/modules/*/domain/src/**/*.rs",
+  "crates/modules/*/application/src/**/*.rs",
+]
+exclude_globs = ["**/queries/**", "**/*_test.rs"]
+exclude_re = ["impl Sample for"]
+test_tool = "nextest"
+additional_cargo_test_args = ["--all-features", "-E", "not test(/_integration_test/)"]

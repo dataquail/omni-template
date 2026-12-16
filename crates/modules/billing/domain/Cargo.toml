@@ -19,5 +19,6 @@ uuid.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true
+proptest.workspace = true
 serde_json.workspace = true
 time = { workspace = true, features = ["macros"] }

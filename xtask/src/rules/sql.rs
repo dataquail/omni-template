@@ -176,7 +176,7 @@ impl Rule for Sql {
     fn probe(&self) -> Mutation {
         Mutation::WriteFile {
             path: self.rule.probe.path.clone(),
-            content: self.rule.probe.source.clone(),
+            content: self.rule.probe.content(),
         }
     }
 }

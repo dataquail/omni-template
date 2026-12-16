@@ -505,3 +505,74 @@ fn unsafe_is_found_in_code_tests_and_macro_bodies_but_not_comments() {
     let text = "// unsafe\nfn a() { unsafe {} }\nmacro_rules! m { () => { unsafe { } } }\nconst S: &str = \"unsafe\";\n#[cfg(test)]\nmod t { unsafe fn b() {} }\n";
     assert_eq!(unsafe_lines(text), vec![2, 3, 6]);
 }
+
+const COMMAND_HANDLER: &str =
+    "crates/modules/todos/application/src/commands/create_todo/handler.rs";
+
+fn details(rule: &str, path: &str, source: &str) -> Vec<String> {
+    engine()
+        .check_rule(rule, &tree(&[(path, source)]), &Workspace::default())
+        .into_iter()
+        .map(|finding| finding.detail)
+        .collect()
+}
+
+#[test]
+fn a_handler_at_the_ceiling_passes_and_one_line_more_is_reported() {
+    let at_ceiling = "\n".repeat(120);
+    let over = "\n".repeat(121);
+    assert_eq!(
+        details("handler-size-ceiling", COMMAND_HANDLER, &at_ceiling),
+        Vec::<String>::new()
+    );
+    assert_eq!(
+        details("handler-size-ceiling", COMMAND_HANDLER, &over),
+        vec!["121 lines; the ceiling is 120".to_owned()]
+    );
+}
+
+#[test]
+fn a_handler_carries_its_span_and_no_other_macro() {
+    let source = "#[tracing::instrument(name = \"createTodoHandler\", skip_all)]\n\
+                  pub fn create_todo_handler() {}\n\
+                  #[derive(Debug)]\n\
+                  struct Zz;\n\
+                  #[cfg(test)]\n\
+                  mod tests { #[test] fn t() {} }\n";
+    assert_eq!(
+        details("handler-attributes", COMMAND_HANDLER, source),
+        vec!["`#[derive]` is not allowed here".to_owned()]
+    );
+}
+
+#[test]
+fn a_command_handler_names_its_domain_and_the_bus_but_no_other_crate() {
+    let source = "use todos_domain::todo::root_ops;\n\
+                  use super::command::CreateTodoCommand;\n\
+                  use uuid::Uuid;\n\
+                  pub fn create_todo_handler() -> Uuid {\n\
+                      let _ = u64::from(1u8);\n\
+                      let _ = String::new();\n\
+                      let _ = serde_json::to_string(&1);\n\
+                      let _ = user_domain::user::id::UserId::new();\n\
+                      Uuid::nil()\n\
+                  }\n";
+    assert_eq!(
+        details("handler-imports", COMMAND_HANDLER, source),
+        vec![
+            "`serde_json::to_string` is not allowed here".to_owned(),
+            "`user_domain::user::id::UserId::new` is not allowed here".to_owned(),
+        ]
+    );
+}
+
+#[test]
+fn a_query_handler_reads_through_database_but_opens_no_unit_of_work() {
+    let path = "crates/modules/todos/application/src/queries/find_todo/handler.rs";
+    let source =
+        "use database::Database;\nuse unit_of_work::UnitOfWork;\npub fn find_todo_handler() {}\n";
+    assert_eq!(
+        details("query-handler-imports", path, source),
+        vec!["`unit_of_work::UnitOfWork` is not allowed here".to_owned()]
+    );
+}

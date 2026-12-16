@@ -31,7 +31,7 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 | `contracts`                                  | the Rust mirror of `packages/contracts`' wire types, pinned by golden fixtures                                |
 | `jobs`                                       | cron jobs (session purge), run by the Worker's `scheduled` handler                                            |
 | `test-support`                               | the test composition root: integration database, `ServerSuite`, in-memory HTTP client, fakes                  |
-| `xtask`                                      | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`                                                   |
+| `xtask`                                      | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`, `mutants`, `new`                                 |
 
 **Everything else (TypeScript, `packages/`):**
 
@@ -61,6 +61,8 @@ describe their design; each crate's README is its reference.
 | `pnpm check:rust`                                            | `cargo fmt --check`, clippy `-D warnings` (all targets, all features), the Rust unit suite (nextest), `lint:rust-architecture` (`cargo xtask arch` + `cargo deny check`) and `lint:rust-probes` (`cargo xtask arch-probes`)                       |
 | `DATABASE_URL_TEST=postgres://… pnpm test:integration:rust`  | the Rust **integration** suite (`*_integration_test.rs`, nextest, parallel, a database per test); hard-fails if no DB                                                                                                                             |
 | `DATABASE_URL_TEST=postgres://… pnpm coverage:rust`          | `cargo xtask coverage`: Rust unit + integration under one cargo-llvm-cov run, held to `coverage-rust.toml`'s floors                                                                                                                               |
+| `pnpm mutants:rust`                                          | `cargo xtask mutants`: cargo-mutants over the domain and application crates, held to `mutants-rust.toml`'s floor (ADR-0046); `--in-diff <file>` judges one change                                                                                 |
+| `cargo xtask new <command\|query> <module> <name>`           | scaffolds a use case — message, handler, handler test, and its registration in every file that enumerates the group — that passes `check:rust` before any logic is written                                                                        |
 | `cargo xtask arch-facts [prefix]`                            | what the xtask's parser reads per file — write new `[[uses]]` rules against this                                                                                                                                                                  |
 | `pnpm build:server`                                          | `worker-build --release` in `crates/platform-worker`: the server Worker's `build/index.js` + `index_bg.wasm`                                                                                                                                      |
 | `pnpm lint`                                                  | oxlint (type-aware, a warning fails) — the whole architecture policy (`architecture/*`), the Effect-native tiers (`effecttsgo/*`, `effect/*`, `anti-slop/*`, ADR-0040) and the ordinary rules — then ESLint over `.svelte` markup (`lint:svelte`) |

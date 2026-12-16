@@ -8,7 +8,7 @@ use crate::manifest::{
     SurfaceRule,
 };
 use crate::pattern::{Captures, render};
-use crate::syntax::{Site, async_fns, banned_calls, line_of, unsafe_lines};
+use crate::syntax::{Site, async_fns, attributes, banned_calls, line_of, unsafe_lines};
 use crate::tree::is_test_file;
 
 pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
@@ -32,6 +32,15 @@ pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Bo
         }));
     }
     for rule in &manifest.members {
+        let missing = match rule.check {
+            MembersCheck::MaxLines if rule.max_lines.is_none() => Some("max_lines"),
+            MembersCheck::AttributesOnly if rule.attributes.is_empty() => Some("attributes"),
+            MembersCheck::RootsOnly if rule.roots.is_empty() => Some("roots"),
+            _ => None,
+        };
+        if let Some(field) = missing {
+            errors.push(format!("[{}] this check needs `{field}`", rule.id));
+        }
         rules.push(Box::new(Members {
             selector: Selector::new(&rule.id, &rule.paths, &rule.except, errors),
             rule: rule.clone(),
@@ -67,7 +76,7 @@ fn selected<'a>(
 fn write_probe(probe: &SourceProbe) -> Mutation {
     Mutation::WriteFile {
         path: probe.path.clone(),
-        content: probe.source.clone(),
+        content: probe.content(),
     }
 }
 
@@ -341,6 +350,55 @@ struct Members {
     selector: Selector,
 }
 
+const PRIMITIVES: &[&str] = &[
+    "bool", "char", "str", "u8", "u16", "u32", "u64", "u128", "usize", "i8", "i16", "i32", "i64",
+    "i128", "isize", "f32", "f64",
+];
+
+impl Members {
+    fn oversized(&self, cx: &Cx<'_>, path: &str) -> Vec<Site> {
+        let lines = cx
+            .tree
+            .files
+            .get(path)
+            .map_or(0, |text| text.lines().count());
+        match self.rule.max_lines {
+            Some(max) if lines > max => vec![Site {
+                name: format!("{lines} lines; the ceiling is {max}"),
+                line: max + 1,
+            }],
+            _ => Vec::new(),
+        }
+    }
+
+    fn foreign_roots(
+        &self,
+        cx: &Cx<'_>,
+        path: &str,
+        file: &syn::File,
+        captures: &Captures,
+    ) -> Vec<Site> {
+        let allowed: Vec<String> = self
+            .rule
+            .roots
+            .iter()
+            .filter_map(|template| render(template, captures).ok())
+            .collect();
+        cx.paths_of(path, file, false)
+            .iter()
+            .filter_map(|found| {
+                let root = found.path.split("::").next().unwrap_or_default();
+                let names_a_crate = root.starts_with(|c: char| c.is_ascii_lowercase());
+                let allowed = allowed.iter().any(|name| name == root) || PRIMITIVES.contains(&root);
+                (names_a_crate && !allowed).then(|| Site {
+                    name: found.path.clone(),
+                    line: found.line,
+                })
+            })
+            .collect()
+    }
+}
+
 impl Rule for Members {
     fn id(&self) -> &str {
         &self.rule.id
@@ -352,8 +410,18 @@ impl Rule for Members {
 
     fn check(&self, cx: &Cx<'_>, out: &mut Vec<Finding>) {
         let skip_tests = self.rule.check != MembersCheck::NoUnsafe;
-        for (path, file, _) in selected(cx, &self.selector, skip_tests) {
+        for (path, file, captures) in selected(cx, &self.selector, skip_tests) {
             let sites = match self.rule.check {
+                MembersCheck::MaxLines => self.oversized(cx, path),
+                MembersCheck::AttributesOnly => attributes(file)
+                    .into_iter()
+                    .filter(|site| !self.rule.attributes.contains(&site.name))
+                    .map(|mut site| {
+                        site.name = format!("#[{}]", site.name);
+                        site
+                    })
+                    .collect(),
+                MembersCheck::RootsOnly => self.foreign_roots(cx, path, file, &captures),
                 MembersCheck::NoUnsafe => cx
                     .tree
                     .files
@@ -383,7 +451,11 @@ impl Rule for Members {
                     &self.rule.message,
                     path,
                     site.line,
-                    format!("`{}` is not allowed here", site.name),
+                    if self.rule.check == MembersCheck::MaxLines {
+                        site.name
+                    } else {
+                        format!("`{}` is not allowed here", site.name)
+                    },
                 ));
             }
         }

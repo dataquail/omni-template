@@ -1,5 +1,6 @@
 use kernel::ddd::OrganizationId;
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -7,7 +8,7 @@ use uuid::Uuid;
 use super::events::{SubscriptionCanceled, SubscriptionStarted, SubscriptionStatusChanged};
 use super::id::SubscriptionId;
 use super::root::SubscriptionRoot;
-use super::root_ops::{ApplyStatusInput, CreateInput, apply_status, cancel, create};
+use super::root_ops::{ApplyStatusInput, CANCELED, CreateInput, apply_status, cancel, create};
 
 const SUBSCRIPTION: SubscriptionId =
     SubscriptionId::new(Uuid::from_u128(0xaaaa_aaaa_aaaa_aaaa_aaaa_aaaa_aaaa_aaaa));
@@ -175,4 +176,168 @@ fn apply_status_cancel_do_not_mutate_the_input_subscription() {
     cancel(&subscription, LATER);
 
     assert_eq!(subscription, before);
+}
+
+fn instant() -> impl Strategy<Value = OffsetDateTime> {
+    (0i64..4_000_000_000).prop_map(|seconds| OffsetDateTime::from_unix_timestamp(seconds).unwrap())
+}
+
+fn status() -> impl Strategy<Value = String> {
+    "[a-z_]{1,20}"
+}
+
+fn subscription() -> impl Strategy<Value = SubscriptionRoot> {
+    (
+        any::<u128>(),
+        any::<u128>(),
+        "cus_[a-zA-Z0-9]{1,14}",
+        "sub_[a-zA-Z0-9]{1,14}",
+        status(),
+        proptest::option::of(instant()),
+        instant(),
+    )
+        .prop_map(
+            |(id, organization_id, customer, stripe_id, status, period_end, now)| {
+                create(CreateInput {
+                    id: SubscriptionId::new(Uuid::from_u128(id)),
+                    organization_id: OrganizationId::new(Uuid::from_u128(organization_id)),
+                    stripe_customer_id: customer,
+                    stripe_subscription_id: stripe_id,
+                    status,
+                    current_period_end: period_end,
+                    now,
+                })
+                .subscription
+            },
+        )
+}
+
+proptest! {
+    #[test]
+    fn a_created_subscription_carries_its_inputs_and_announces_its_status(
+        id in any::<u128>(),
+        organization in any::<u128>(),
+        stripe_customer_id in "cus_[a-zA-Z0-9]{1,14}",
+        stripe_subscription_id in "sub_[a-zA-Z0-9]{1,14}",
+        status in status(),
+        current_period_end in proptest::option::of(instant()),
+        now in instant(),
+    ) {
+        let (subscription_id, organization_id) = (
+            SubscriptionId::new(Uuid::from_u128(id)),
+            OrganizationId::new(Uuid::from_u128(organization)),
+        );
+        let outcome = create(CreateInput {
+            id: subscription_id,
+            organization_id,
+            stripe_customer_id: stripe_customer_id.clone(),
+            stripe_subscription_id: stripe_subscription_id.clone(),
+            status: status.clone(),
+            current_period_end,
+            now,
+        });
+
+        prop_assert_eq!(
+            outcome.subscription,
+            SubscriptionRoot {
+                id: subscription_id,
+                organization_id,
+                stripe_customer_id,
+                stripe_subscription_id: stripe_subscription_id.clone(),
+                status: status.clone(),
+                current_period_end,
+                created_at: now,
+                updated_at: now,
+            }
+        );
+        prop_assert_eq!(
+            outcome.events,
+            vec![SubscriptionStarted {
+                subscription_id,
+                organization_id,
+                stripe_subscription_id,
+                status,
+            }]
+        );
+    }
+
+    #[test]
+    fn applying_a_status_always_emits_the_change_from_the_previous_status_even_when_equal(
+        subscription in subscription(),
+        same_status in any::<bool>(),
+        other_status in status(),
+        current_period_end in proptest::option::of(instant()),
+        now in instant(),
+    ) {
+        let status = if same_status { subscription.status.clone() } else { other_status };
+        let outcome = apply_status(
+            &subscription,
+            ApplyStatusInput { status: status.clone(), current_period_end, now },
+        );
+
+        prop_assert_eq!(
+            outcome.events,
+            vec![SubscriptionStatusChanged {
+                subscription_id: subscription.id,
+                organization_id: subscription.organization_id,
+                status: status.clone(),
+                previous_status: subscription.status.clone(),
+            }]
+        );
+        prop_assert_eq!(
+            outcome.subscription,
+            SubscriptionRoot { status, current_period_end, updated_at: now, ..subscription }
+        );
+    }
+
+    #[test]
+    fn successive_status_syncs_chain_each_previous_status_to_the_last_applied(
+        subscription in subscription(),
+        statuses in proptest::collection::vec(status(), 1..10),
+        now in instant(),
+    ) {
+        let mut current = subscription;
+        for status in statuses {
+            let outcome = apply_status(
+                &current,
+                ApplyStatusInput { status: status.clone(), current_period_end: None, now },
+            );
+            let previous_statuses: Vec<String> =
+                outcome.events.iter().map(|event| event.previous_status.clone()).collect();
+            prop_assert_eq!(previous_statuses, vec![current.status.clone()]);
+            prop_assert_eq!(outcome.subscription.status.clone(), status);
+            current = outcome.subscription;
+        }
+    }
+
+    #[test]
+    fn canceling_from_any_status_ends_canceled_and_keeps_the_billing_period(
+        subscription in subscription(),
+        now in instant(),
+    ) {
+        let outcome = cancel(&subscription, now);
+
+        prop_assert_eq!(
+            outcome.events,
+            vec![SubscriptionCanceled {
+                subscription_id: subscription.id,
+                organization_id: subscription.organization_id,
+            }]
+        );
+        prop_assert_eq!(
+            outcome.subscription,
+            SubscriptionRoot { status: CANCELED.to_owned(), updated_at: now, ..subscription }
+        );
+    }
+
+    #[test]
+    fn canceling_twice_is_the_same_as_canceling_once_at_the_later_time(
+        subscription in subscription(),
+        first in instant(),
+        second in instant(),
+    ) {
+        let twice = cancel(&cancel(&subscription, first).subscription, second);
+
+        prop_assert_eq!(twice, cancel(&subscription, second));
+    }
 }

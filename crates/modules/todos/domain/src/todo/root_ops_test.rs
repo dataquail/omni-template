@@ -1,5 +1,6 @@
 use kernel::ddd::OrganizationId;
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -94,4 +95,88 @@ fn update_and_complete_return_new_instances_without_mutating_the_input() {
     complete(&todo, LATER);
 
     assert_eq!(todo, fresh());
+}
+
+fn instant() -> impl Strategy<Value = OffsetDateTime> {
+    (0i64..4_000_000_000).prop_map(|seconds| OffsetDateTime::from_unix_timestamp(seconds).unwrap())
+}
+
+fn todo() -> impl Strategy<Value = TodoRoot> {
+    (any::<u128>(), any::<u128>(), "[a-zA-Z ]{1,40}", instant()).prop_map(
+        |(id, organization_id, title, now)| {
+            create(CreateInput {
+                id: TodoId::new(Uuid::from_u128(id)),
+                organization_id: OrganizationId::new(Uuid::from_u128(organization_id)),
+                title,
+                now,
+            })
+        },
+    )
+}
+
+proptest! {
+    #[test]
+    fn a_created_todo_carries_its_inputs_and_starts_incomplete(
+        id in any::<u128>(),
+        organization_id in any::<u128>(),
+        title in "[a-zA-Z ]{1,40}",
+        now in instant(),
+    ) {
+        let todo = create(CreateInput {
+            id: TodoId::new(Uuid::from_u128(id)),
+            organization_id: OrganizationId::new(Uuid::from_u128(organization_id)),
+            title: title.clone(),
+            now,
+        });
+
+        prop_assert_eq!(
+            todo,
+            TodoRoot {
+                id: TodoId::new(Uuid::from_u128(id)),
+                organization_id: OrganizationId::new(Uuid::from_u128(organization_id)),
+                title,
+                completed: false,
+                created_at: now,
+                updated_at: now,
+            }
+        );
+    }
+
+    #[test]
+    fn an_update_never_changes_identity_ownership_or_creation_time(
+        todo in todo(),
+        title in "[a-zA-Z ]{1,40}",
+        completed in any::<bool>(),
+        now in instant(),
+    ) {
+        let updated = update(&todo, UpdateInput { title: title.clone(), completed, now });
+
+        prop_assert_eq!(
+            updated,
+            TodoRoot { title, completed, updated_at: now, ..todo }
+        );
+    }
+
+    #[test]
+    fn a_completed_todo_is_always_done_whatever_it_was_before(
+        todo in todo(),
+        was_completed in any::<bool>(),
+        now in instant(),
+    ) {
+        let before = TodoRoot { completed: was_completed, ..todo };
+
+        prop_assert_eq!(
+            complete(&before, now),
+            TodoRoot { completed: true, updated_at: now, ..before }
+        );
+    }
+
+    #[test]
+    fn completing_twice_is_the_same_as_completing_once_at_the_later_time(
+        todo in todo(),
+        first in instant(),
+        second in instant(),
+    ) {
+        prop_assert_eq!(complete(&complete(&todo, first), second), complete(&todo, second));
+    }
 }

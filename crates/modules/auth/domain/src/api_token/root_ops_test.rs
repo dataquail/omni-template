@@ -1,5 +1,6 @@
 use kernel::ddd::UserId;
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use time::macros::datetime;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
@@ -77,4 +78,96 @@ fn derives_a_non_secret_display_prefix_that_omits_the_secret() {
     assert_eq!(prefix, "pat_abcd1234");
     assert!(!prefix.contains("supersecretvalue"));
     assert!(token.starts_with(&prefix));
+}
+
+fn instant() -> impl Strategy<Value = OffsetDateTime> {
+    (0i64..4_000_000_000).prop_map(|seconds| OffsetDateTime::from_unix_timestamp(seconds).unwrap())
+}
+
+fn token() -> impl Strategy<Value = ApiTokenRoot> {
+    (
+        any::<u128>(),
+        any::<u128>(),
+        "[a-f0-9]{64}",
+        "[a-z0-9]{8}",
+        "[a-z ]{1,40}",
+        instant(),
+        proptest::option::of(instant()),
+    )
+        .prop_map(
+            |(id, user, token_hash, public_id, label, now, expires_at)| {
+                mint(MintInput {
+                    id: ApiTokenId::new(Uuid::from_u128(id)),
+                    user_id: UserId::new(Uuid::from_u128(user)),
+                    token_hash,
+                    prefix: display_prefix(&public_id),
+                    label,
+                    now,
+                    expires_at,
+                })
+            },
+        )
+}
+
+proptest! {
+    #[test]
+    fn a_minted_token_carries_its_inputs_starts_unrevoked_and_unused_since_now(
+        id in any::<u128>(),
+        user in any::<u128>(),
+        token_hash in "[a-f0-9]{64}",
+        prefix in "pat_[a-z0-9]{8}",
+        label in "[a-z ]{1,40}",
+        now in instant(),
+        expires_at in proptest::option::of(instant()),
+    ) {
+        let (token_id, user_id) =
+            (ApiTokenId::new(Uuid::from_u128(id)), UserId::new(Uuid::from_u128(user)));
+        let token = mint(MintInput {
+            id: token_id,
+            user_id,
+            token_hash: token_hash.clone(),
+            prefix: prefix.clone(),
+            label: label.clone(),
+            now,
+            expires_at,
+        });
+
+        prop_assert_eq!(
+            token,
+            ApiTokenRoot {
+                id: token_id,
+                user_id,
+                token_hash,
+                prefix,
+                label,
+                expires_at,
+                revoked_at: None,
+                created_at: now,
+                last_used_at: now,
+            }
+        );
+    }
+
+    #[test]
+    fn touching_a_token_moves_only_its_last_use_and_never_slides_its_expiry(
+        token in token(),
+        revoked_at in proptest::option::of(instant()),
+        now in instant(),
+    ) {
+        let token = ApiTokenRoot { revoked_at, ..token };
+
+        prop_assert_eq!(touch(&token, now), ApiTokenRoot { last_used_at: now, ..token });
+    }
+
+    #[test]
+    fn an_assembled_token_is_its_display_prefix_then_the_secret(
+        public_id in "[a-zA-Z0-9]{1,16}",
+        secret in "[a-zA-Z0-9]{1,43}",
+    ) {
+        let token = assemble_token(&public_id, &secret);
+        let segments: Vec<&str> = token.splitn(3, '_').collect();
+
+        prop_assert_eq!(&token, &format!("{}_{secret}", display_prefix(&public_id)));
+        prop_assert_eq!(segments, vec![API_TOKEN_PREFIX, &public_id, &secret]);
+    }
 }

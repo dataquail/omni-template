@@ -1,5 +1,6 @@
 use kernel::ddd::UserId;
 use pretty_assertions::assert_eq;
+use proptest::prelude::*;
 use time::OffsetDateTime;
 use time::macros::datetime;
 use uuid::Uuid;
@@ -142,4 +143,148 @@ fn update_address_emits_user_address_updated_with_the_merged_address_fields() {
             postal_code: "12345".to_owned(),
         }]
     );
+}
+
+fn instant() -> impl Strategy<Value = OffsetDateTime> {
+    (0i64..4_000_000_000).prop_map(|seconds| OffsetDateTime::from_unix_timestamp(seconds).unwrap())
+}
+
+fn country() -> impl Strategy<Value = String> {
+    "[A-Za-z ]{2,50}"
+}
+
+fn street() -> impl Strategy<Value = String> {
+    "[A-Za-z0-9 ]{2,50}"
+}
+
+fn postal_code() -> impl Strategy<Value = String> {
+    "[A-Z0-9]{2,10}"
+}
+
+fn valid_address() -> impl Strategy<Value = AddressValueObject> {
+    (country(), street(), postal_code()).prop_map(|(country, street, postal_code)| {
+        AddressValueObject::new(country, street, postal_code).unwrap()
+    })
+}
+
+fn user() -> impl Strategy<Value = UserRoot> {
+    (
+        any::<u128>(),
+        "[a-z]{1,10}@[a-z]{1,10}\\.com",
+        proptest::option::of(valid_address()),
+        instant(),
+    )
+        .prop_map(|(id, email, address, now)| {
+            create(CreateInput {
+                id: UserId::new(Uuid::from_u128(id)),
+                email,
+                address,
+                now,
+            })
+            .user
+        })
+}
+
+proptest! {
+    #[test]
+    fn a_created_user_carries_its_inputs_and_announces_them(
+        id in any::<u128>(),
+        email in "[a-z]{1,10}@[a-z]{1,10}\\.com",
+        address in proptest::option::of(valid_address()),
+        now in instant(),
+    ) {
+        let user_id = UserId::new(Uuid::from_u128(id));
+        let outcome = create(CreateInput {
+            id: user_id,
+            email: email.clone(),
+            address: address.clone(),
+            now,
+        });
+
+        prop_assert_eq!(
+            outcome.user,
+            UserRoot {
+                id: user_id,
+                email: email.clone(),
+                address: address.clone(),
+                created_at: now,
+                updated_at: now,
+            }
+        );
+        prop_assert_eq!(outcome.events, vec![UserCreated { user_id, email, address }]);
+    }
+
+    #[test]
+    fn marking_a_user_deleted_announces_it_without_changing_it(user in user()) {
+        let outcome = mark_deleted(&user);
+
+        prop_assert_eq!(outcome.events, vec![UserDeleted { user_id: user.id }]);
+        prop_assert_eq!(outcome.user, user);
+    }
+
+    #[test]
+    fn an_address_update_overrides_exactly_the_given_fields_of_the_current_address(
+        user in user(),
+        current in valid_address(),
+        country in proptest::option::of(country()),
+        street in proptest::option::of(street()),
+        postal_code in proptest::option::of(postal_code()),
+        now in instant(),
+    ) {
+        let user = UserRoot { address: Some(current.clone()), ..user };
+        let expected = AddressValueObject::new(
+            country.clone().unwrap_or_else(|| current.country().to_owned()),
+            street.clone().unwrap_or_else(|| current.street().to_owned()),
+            postal_code.clone().unwrap_or_else(|| current.postal_code().to_owned()),
+        )
+        .unwrap();
+
+        let outcome =
+            update_address(&user, UpdateAddressInput { country, street, postal_code }, now)
+                .unwrap();
+
+        prop_assert_eq!(
+            outcome.events,
+            vec![UserAddressUpdated {
+                user_id: user.id,
+                country: expected.country().to_owned(),
+                street: expected.street().to_owned(),
+                postal_code: expected.postal_code().to_owned(),
+            }]
+        );
+        prop_assert_eq!(
+            outcome.user,
+            UserRoot { address: Some(expected), updated_at: now, ..user }
+        );
+    }
+
+    #[test]
+    fn an_address_less_user_takes_an_address_only_when_every_field_is_given(
+        user in user(),
+        country in proptest::option::of(country()),
+        street in proptest::option::of(street()),
+        postal_code in proptest::option::of(postal_code()),
+        now in instant(),
+    ) {
+        let user = UserRoot { address: None, ..user };
+        let complete = country.is_some() && street.is_some() && postal_code.is_some();
+
+        let input = UpdateAddressInput { country, street, postal_code };
+        let result = update_address(&user, input, now);
+
+        prop_assert_eq!(result.is_ok(), complete);
+    }
+
+    #[test]
+    fn a_field_outside_its_length_bounds_never_updates_the_address(
+        user in user(),
+        country in prop_oneof!["[A-Za-z]{0,1}", "[A-Za-z]{51,60}"],
+        now in instant(),
+    ) {
+        let input = UpdateAddressInput { country: Some(country), ..UpdateAddressInput::default() };
+
+        let refusal = update_address(&user, input, now).err().map(|error| error.message);
+
+        prop_assert!(refusal.is_some_and(|message| message.starts_with("country: ")));
+    }
 }
