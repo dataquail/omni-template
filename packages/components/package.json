@@ -20,12 +20,12 @@
   },
   "dependencies": {
     "@lucide/svelte": "^1.55.0",
-    "bits-ui": "^2.19.5",
+    "bits-ui": "^2.24.1",
     "effect": "4.0.2",
-    "svelte-sonner": "^1.2.1"
+    "svelte-sonner": "^1.2.3"
   },
   "peerDependencies": {
-    "svelte": "^5.57.2"
+    "svelte": "^5.61.0"
   },
   "devDependencies": {
     "@storybook/addon-a11y": "^10.4.6",
@@ -34,15 +34,15 @@
     "@storybook/addon-themes": "^10.4.6",
     "@storybook/svelte": "~10.4.6",
     "@storybook/svelte-vite": "~10.4.6",
-    "@sveltejs/vite-plugin-svelte": "^7.3.1",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@tailwindcss/postcss": "4.2.4",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/svelte": "^5.4.2",
     "@testing-library/user-event": "^14.6.1",
     "jsdom": "^26.1.0",
     "storybook": "^10.4.6",
-    "svelte": "^5.57.2",
-    "svelte-check": "^4.7.6",
+    "svelte": "^5.61.0",
+    "svelte-check": "^4.8.0",
     "tailwindcss": "4.2.4",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^6.0.3",
