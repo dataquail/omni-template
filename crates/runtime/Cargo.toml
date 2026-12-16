@@ -1,0 +1,45 @@
+# Every host difference (ADR-0045): the one crate, with the Worker, whose dependencies and code
+# may differ by target.
+[package]
+name = "runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+async-trait.workspace = true
+database = { path = "../database" }
+futures.workspace = true
+http.workspace = true
+kernel = { path = "../kernel" }
+rand.workspace = true
+thiserror.workspace = true
+time.workspace = true
+tracing.workspace = true
+
+# A process: tokio's sockets for the database, reqwest for outbound HTTP, tasks to spawn on.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+database = { path = "../database", features = ["sockets"] }
+reqwest.workspace = true
+tokio = { workspace = true, features = ["rt"] }
+
+# A Worker: workerd's fetch and sockets, and the wasm32 sources of time and randomness (features
+# only, unified into the shared crates' own dependencies).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+getrandom_04 = { package = "getrandom", version = "0.4", features = ["wasm_js"] }
+http-body-util = "0.1"
+time = { workspace = true, features = ["wasm-bindgen"] }
+tokio-postgres = { workspace = true, features = ["js"] }
+uuid = { workspace = true, features = ["js"] }
+worker = { version = "=0.9.0", features = ["http", "axum", "queue", "tokio-postgres"] }
+
+[dev-dependencies]
+axum = { workspace = true, features = ["http1", "tokio"] }
+pretty_assertions.workspace = true
+tokio = { workspace = true, features = ["full"] }
+uuid.workspace = true

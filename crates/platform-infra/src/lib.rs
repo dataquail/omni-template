@@ -12,7 +12,7 @@ pub mod http;
 mod test_fixtures;
 
 pub mod email;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(feature = "otlp")]
 pub mod observability;
 pub mod runtime;
 #[cfg(any(test, feature = "testing"))]

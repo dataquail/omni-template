@@ -6,7 +6,9 @@ use database::Database;
 use crate::config::Config;
 use crate::config::env_vars_test::required_env;
 use crate::email::{MailerReach, MailerSelectionError, mailer_live};
-use crate::runtime::{EmailBinding, EmailBindingMessage, EmailBindingRefused, ReqwestHttpClient};
+use crate::runtime::{
+    EmailBinding, EmailBindingMessage, EmailBindingRefused, outbound_http_client,
+};
 
 struct AcceptingBinding;
 
@@ -25,7 +27,7 @@ fn config(mailer: &str) -> Config {
 
 fn reach(email_binding: Option<Arc<dyn EmailBinding>>) -> MailerReach {
     MailerReach {
-        http: Arc::new(ReqwestHttpClient::new().unwrap()),
+        http: outbound_http_client().unwrap(),
         email_binding,
         database: Database::connect(&database::Config::new("postgres://localhost/unused_test"))
             .unwrap(),

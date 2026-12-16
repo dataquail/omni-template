@@ -17,8 +17,8 @@ pub use errors::{
 };
 pub use transaction_driver::TransactionDriver;
 pub use unit_of_work::{
-    UnitOfWork, WithUnitOfWork, ambient_handle, in_unit_of_work, make_durable_unit_of_work,
-    make_unit_of_work, with_unit_of_work,
+    AfterCommitRunner, UnitOfWork, WithUnitOfWork, ambient_handle, in_unit_of_work,
+    make_durable_unit_of_work, make_unit_of_work, with_unit_of_work,
 };
 
 #[cfg(test)]

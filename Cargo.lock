@@ -667,7 +667,6 @@ dependencies = [
  "bytes",
  "cqrs-core",
  "deadpool",
- "deadpool-postgres",
  "pretty_assertions",
  "rustls",
  "serde",
@@ -691,20 +690,6 @@ checksum = "3e98a7e119cd347f4201e1159b19831029e203e2d8b790547708e8157b4acf1e"
 dependencies = [
  "deadpool-runtime",
  "tokio",
-]
-
-[[package]]
-name = "deadpool-postgres"
-version = "0.15.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "73ae0d1a6b3abf2e959a982672706e462c200844d26372a4120d4c7585d41342"
-dependencies = [
- "async-trait",
- "deadpool",
- "getrandom 0.4.3",
- "tokio",
- "tokio-postgres",
- "tracing",
 ]
 
 [[package]]
@@ -1795,8 +1780,8 @@ dependencies = [
  "opentelemetry-otlp",
  "opentelemetry_sdk",
  "pretty_assertions",
- "rand 0.10.4",
  "reqwest",
+ "runtime",
  "serde",
  "serde_json",
  "sha2",
@@ -1823,14 +1808,12 @@ dependencies = [
  "cqrs",
  "database",
  "futures",
- "getrandom 0.4.3",
  "http",
- "http-body-util",
  "jobs",
  "platform-infra",
+ "runtime",
  "serde_json",
  "time",
- "tokio-postgres",
  "tower-service",
  "tracing",
  "tracing-subscriber",
@@ -2262,6 +2245,30 @@ dependencies = [
  "role-domain",
  "role-infrastructure",
  "unit-of-work",
+]
+
+[[package]]
+name = "runtime"
+version = "0.0.0"
+dependencies = [
+ "async-trait",
+ "axum",
+ "database",
+ "futures",
+ "getrandom 0.4.3",
+ "http",
+ "http-body-util",
+ "kernel",
+ "pretty_assertions",
+ "rand 0.10.4",
+ "reqwest",
+ "thiserror",
+ "time",
+ "tokio",
+ "tokio-postgres",
+ "tracing",
+ "uuid",
+ "worker",
 ]
 
 [[package]]
@@ -3061,7 +3068,6 @@ dependencies = [
  "tokio",
  "tower-layer",
  "tower-service",
- "tracing",
 ]
 
 [[package]]
@@ -3100,7 +3106,6 @@ version = "0.1.44"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "63e71662fa4b2a2c3a26f570f037eb95bb1f85397f3cd8076caed2f026a6d100"
 dependencies = [
- "log",
  "pin-project-lite",
  "tracing-attributes",
  "tracing-core",

@@ -254,6 +254,9 @@ pub enum MembersCheck {
     AttributesOnly,
     /// A named path whose lowercase first segment (a crate, `crate`, `std`) is not in `roots`.
     RootsOnly,
+    /// A `cfg` naming one of `predicates` — in Rust tokens (code, tests, macro bodies) or a
+    /// Cargo.toml `[target.'cfg(..)']` table.
+    TargetCfg,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -274,6 +277,8 @@ pub struct MembersRule {
     pub attributes: Vec<String>,
     #[serde(default)]
     pub roots: Vec<String>,
+    #[serde(default)]
+    pub predicates: Vec<String>,
     pub message: String,
     pub probe: SourceProbe,
 }

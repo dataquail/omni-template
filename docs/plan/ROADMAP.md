@@ -89,6 +89,13 @@ Measured (same machine as the baseline, 2026-12-16):
 - Measure idle and loaded RSS, binary size and p50/p99 latency on a small VM, against the Node
   server's numbers from before the rewrite.
 
+Status (ADR-0045):
+
+- [x] `runtime` crate; `cfg(target_arch)` only there and in `platform-worker`
+      (`target-cfg-only-in-runtime`); `unit-of-work` takes an after-commit runner instead of a
+      cfg; `database` pools over a host-supplied `Connect` (`deadpool`, not `deadpool-postgres`).
+- [ ] `platform-native`, the container image, measurements, acceptance against native.
+
 Open: the identity Worker (Better Auth, TypeScript) still needs a Worker or Node host. Whether
 the native target needs its own identity provider is decided in this phase, not assumed.
 

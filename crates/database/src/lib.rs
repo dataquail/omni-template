@@ -10,13 +10,14 @@ pub mod migrator;
 mod params;
 pub mod rows;
 mod scope;
-#[cfg(not(target_arch = "wasm32"))]
+#[cfg(feature = "sockets")]
+mod sockets;
+#[cfg(feature = "testing")]
 pub mod testing;
 mod translate;
 
 pub use client::Database;
 pub use config::{Config, PoolSettings, StatementMode, requires_tls};
-#[cfg(target_arch = "wasm32")]
 pub use connection::{Connect, ConnectError, ConnectFuture};
 pub use decode::FromRow;
 pub use error::{
@@ -28,6 +29,8 @@ pub use params::{
     Jsonb, SqlParam, StaticPgType, TextArray, UuidArray, jsonb, text_array, uuid_array,
 };
 pub use scope::{ConnectionScope, Savepoint, Transaction};
+#[cfg(feature = "sockets")]
+pub use sockets::SocketConnect;
 pub use translate::{translate_database_errors, translate_persistence_unavailable};
 
 pub use tokio_postgres::types::{FromSql, ToSql, Type};

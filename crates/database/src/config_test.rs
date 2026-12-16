@@ -50,6 +50,7 @@ fn reads_tls_from_the_urls_sslmode() {
     assert!(Config::new("postgres://h/db?sslmode=require").ssl);
 }
 
+#[cfg(feature = "sockets")]
 #[test]
 fn hands_the_driver_the_url_without_sslmode() {
     let config = Config::new("postgres://h/db?sslmode=verify-full&channel_binding=require");
@@ -71,6 +72,7 @@ fn redacts_the_url_when_debug_printed() {
     assert!(!printed.contains("pass"));
 }
 
+#[cfg(feature = "testing")]
 #[test]
 fn names_the_database_from_the_url_path() {
     assert_eq!(Config::new(URL).database_name().as_deref(), Some("app"));

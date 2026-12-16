@@ -7,7 +7,7 @@ publish = false
 
 [dependencies]
 tokio-postgres = { path = "../../vendor/tokio-postgres" }
-deadpool-postgres = { path = "../../vendor/deadpool-postgres" }
+deadpool = { path = "../../vendor/deadpool" }
 
 [lints]
 workspace = true

@@ -314,11 +314,8 @@ pub fn table() -> Vec<Case> {
             expect: vec![DenyRefuses, Refuses("module-application")],
         },
         Case {
-            name: "cargo-deny: deadpool-postgres outside database",
-            mutations: vec![depend(
-                "crates/modules/todos/infrastructure",
-                "deadpool-postgres",
-            )],
+            name: "cargo-deny: deadpool outside database",
+            mutations: vec![depend("crates/modules/todos/infrastructure", "deadpool")],
             expect: vec![DenyRefuses, Refuses("module-infrastructure")],
         },
         Case {
@@ -1200,6 +1197,46 @@ pub fn real_table() -> Vec<Case> {
                 "fn zz() { unsafe {} }\n",
             )],
             expect: vec![Refuses("no-unsafe-code")],
+        },
+        Case {
+            name: "real: a target_arch cfg in the unit-of-work library",
+            mutations: vec![append(
+                "crates/libs/unit-of-work/src/unit_of_work.rs",
+                "#[cfg(not(target_arch = \"wasm32\"))]\nfn zz() {}\n",
+            )],
+            expect: vec![Refuses("target-cfg-only-in-runtime")],
+        },
+        Case {
+            name: "real: a cfg! on target_family in a module test",
+            mutations: vec![append(
+                "crates/modules/todos/domain/src/todo/root_ops_test.rs",
+                "fn zz() -> bool { cfg!(target_family = \"wasm\") }\n",
+            )],
+            expect: vec![Refuses("target-cfg-only-in-runtime")],
+        },
+        Case {
+            name: "real: a target-specific dependency table in database's Cargo.toml",
+            mutations: vec![append(
+                "crates/database/Cargo.toml",
+                "\n[target.'cfg(target_arch = \"wasm32\")'.dependencies]\n",
+            )],
+            expect: vec![Refuses("target-cfg-only-in-runtime")],
+        },
+        Case {
+            name: "real: the runtime crate may name a target",
+            mutations: vec![append(
+                "crates/runtime/src/lib.rs",
+                "#[cfg(target_arch = \"wasm32\")]\nfn zz() {}\n",
+            )],
+            expect: vec![Allows("target-cfg-only-in-runtime")],
+        },
+        Case {
+            name: "real: a comment or string naming target_arch is not a cfg",
+            mutations: vec![append(
+                "crates/platform-infra/src/lib.rs",
+                "// target_arch\nconst ZZ: &str = \"target_arch\";\n",
+            )],
+            expect: vec![Allows("target-cfg-only-in-runtime")],
         },
         Case {
             name: "real: database stops taking bytes, leaving its grant unused",
