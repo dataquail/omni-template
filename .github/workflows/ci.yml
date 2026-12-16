@@ -110,7 +110,7 @@ jobs:
       - uses: ./.github/actions/setup-rust
         with:
           cache-key: rust-checks
-          tools: cargo-deny@0.22.2
+          tools: cargo-deny@0.22.2,cargo-nextest@0.9.154
       - name: check:rust
         run: pnpm check:rust
       # platform-worker's code exists only on wasm32, so the host clippy above compiles none of it.

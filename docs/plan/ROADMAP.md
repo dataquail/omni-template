@@ -53,23 +53,27 @@ Exit: a stage deploys from this repo to resources named for it; nothing referenc
 
 ## Phase 2 — Build and test loop
 
-- `cargo-nextest` is the only test runner; `doctest = false` across the workspace (no crate
-  carries doctests). `pnpm test:rust` and `test:integration:rust` call nextest.
-- **Always `--workspace`.** Agents and scripts build the whole workspace and narrow at run time
-  (`cargo nextest run --workspace -E 'package(x)'`), so features never diverge between builds.
-  Stated in `CLAUDE.md` and `.claude/rules/`, and the `xtask` commands use it.
-- **`*-testing` crates replace `testing` features** on `kernel`, `cqrs`, `unit-of-work`,
-  `platform-infra` and the modules, removing the remaining first-party feature divergence.
-  hakari is not adopted.
-- **sccache**: documented for local worktrees (incremental on); CI uses sccache with the GitHub
-  Actions cache and `CARGO_INCREMENTAL=0`.
-- **Parallel integration tests**: each test gets its own Postgres schema set (or database) instead
-  of a shared database truncated between tests, so nextest runs them concurrently. Until then
-  they run in a nextest test-group with `max-threads = 1`.
-- Re-measure the baseline table above and record the result here.
+- [x] `cargo-nextest` is the only test runner (`check:rust`, `test:integration:rust`, and
+      coverage through `cargo llvm-cov nextest`). Doctests do not run.
+- [x] **Always `--workspace --all-features`.** Every gate and the `cargo c` / `cargo t` aliases
+      build the same package and feature set, and runs narrow with a nextest filter, never `-p`.
+      That removes the feature divergence the `*-testing` crates were meant to remove, so the
+      split into `*-testing` crates moves to Phase 6, where the testing kit becomes
+      `omni-testing` anyway. hakari is not adopted.
+- [x] **sccache**: CI compiles through it (GitHub Actions cache, `CARGO_INCREMENTAL=0`) beside
+      rust-cache; local use is documented in `docs/dev-setup.md`.
+- [x] **Parallel integration tests.** A schema per test is impossible (module SQL names its
+      schema), and a database cloned per test is no faster: Postgres serialises
+      `CREATE DATABASE` (about 86 ms each). Instead each run migrates one template and test
+      processes claim slots from a pool of clones with a session advisory lock.
 
-Exit: the edit-a-handler → unit-suite loop is under 10s; the integration suite runs in parallel;
-CI's Rust job time is recorded before and after.
+Measured (same machine as the baseline, 2026-12-16):
+
+| Measure                      | Before (serial, shared DB) | After (nextest, slots) |
+| ---------------------------- | -------------------------- | ---------------------- |
+| Integration suite, 294 tests | 23s                        | 3.0s                   |
+| Unit suite, 790 tests (warm) | 6.7s                       | 2.9s                   |
+| Edit a handler → unit suite  | 19.8s                      | 8.3s                   |
 
 ## Phase 3 — Native host and runtime facade
 

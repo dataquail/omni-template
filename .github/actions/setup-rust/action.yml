@@ -1,8 +1,8 @@
 name: Setup Rust
 description: >-
   Install the toolchain rust-toolchain.toml pins (clippy, rustfmt and the wasm32 target with it),
-  restore the cargo registry, target/ and ~/.cargo/bin for this job, and install the cargo tools
-  the job names.
+  restore the cargo registry, target/ and ~/.cargo/bin for this job, compile through sccache, and
+  install the cargo tools the job names.
 
 inputs:
   cache-key:
@@ -26,6 +26,17 @@ runs:
       uses: Swatinem/rust-cache@v2
       with:
         shared-key: ${{ inputs.cache-key }}
+
+    # rust-cache keeps dependencies; sccache also caches the workspace's own crates between runs.
+    - name: Start sccache
+      uses: mozilla-actions/sccache-action@v0.0.9
+
+    - name: Compile through sccache
+      shell: bash
+      run: |
+        echo "RUSTC_WRAPPER=sccache" >> "$GITHUB_ENV"
+        echo "SCCACHE_GHA_ENABLED=true" >> "$GITHUB_ENV"
+        echo "CARGO_INCREMENTAL=0" >> "$GITHUB_ENV"
 
     - name: Install cargo tools
       if: inputs.tools != ''
