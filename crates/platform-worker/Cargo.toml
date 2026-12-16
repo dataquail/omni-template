@@ -26,7 +26,7 @@ futures = "=0.3.34"
 http = "=1.6.0"
 http-body-util = "0.1"
 platform-infra = { path = "../platform-infra" }
-serde_json = "=1.0.154"
+serde_json = "=1.0.157"
 tokio-postgres = { version = "=0.7.18", default-features = false, features = ["js"] }
 tower-service = "0.3"
 tracing = "=0.1.44"
