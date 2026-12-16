@@ -17,8 +17,8 @@
   },
   "peerDependencies": {
     "@playwright/test": "^1.59.1",
-    "@testing-library/user-event": "^14.6.1",
-    "@testing-library/svelte": "^5.4.2"
+    "@testing-library/svelte": "^5.4.2",
+    "@testing-library/user-event": "^14.6.1"
   },
   "peerDependenciesMeta": {
     "@playwright/test": {
@@ -34,7 +34,7 @@
   "devDependencies": {
     "@playwright/test": "^1.61.1",
     "@testing-library/svelte": "^5.4.2",
-    "@testing-library/user-event": "^14.6.1",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^25.9.4",
     "svelte": "^5.57.2",
     "typescript": "^6.0.3"
