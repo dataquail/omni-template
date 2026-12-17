@@ -100,7 +100,7 @@
     "husky": "^9.1.7",
     "lint-staged": "^15.5.2",
     "oxlint": "1.88.0",
-    "oxlint-plugin-effect": "0.28.1",
+    "oxlint-plugin-effect": "0.32.4",
     "oxlint-tsgolint": "7.0.2004",
     "pg": "^8.20.0",
     "prettier": "3.8.3",
