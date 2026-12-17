@@ -22,6 +22,8 @@ const result = spawnSync(
     "--locked",
     "-p",
     "database",
+    "--features",
+    "sockets",
     "--bin",
     "migrate",
     "--",
