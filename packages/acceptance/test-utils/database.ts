@@ -12,7 +12,20 @@ import { type AcceptanceTarget } from "./target";
 const migratorReset = (repositoryRoot: string, databaseUrl: string) =>
   ChildProcess.make(
     "cargo",
-    ["run", "--quiet", "--locked", "-p", "database", "--bin", "migrate", "--", "reset", "--test"],
+    [
+      "run",
+      "--quiet",
+      "--locked",
+      "-p",
+      "database",
+      "--features",
+      "sockets",
+      "--bin",
+      "migrate",
+      "--",
+      "reset",
+      "--test",
+    ],
     {
       cwd: repositoryRoot,
       env: { DATABASE_URL_TEST: databaseUrl },

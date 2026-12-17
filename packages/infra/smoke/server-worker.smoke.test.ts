@@ -1,5 +1,5 @@
+import * as Test from "@alchemy.run/test/Vitest";
 import { describe, expect } from "@effect/vitest";
-import * as Test from "alchemy/Test/Vitest";
 import * as Clock from "effect/Clock";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
