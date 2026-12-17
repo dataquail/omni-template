@@ -13,8 +13,6 @@
     // `@org/*` to `packages/*/dist`, which only exists after a publish build.
     "paths": {
       "@org/contracts/*": ["./packages/contracts/src/*"],
-      "@org/api-client": ["./packages/api-client/src/index.ts"],
-      "@org/api-client/*": ["./packages/api-client/src/*"],
       "@org/test-drivers": ["./packages/test-drivers/src/index.ts"],
       "@org/test-drivers/*": ["./packages/test-drivers/src/*"],
       // workerd's runtime module has no file on disk; its declaration is the only

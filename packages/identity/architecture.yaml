@@ -151,7 +151,14 @@ children:
           message: "The harness builds pg Pools against the identity test database."
           external: [pg]
         children:
-          "global-setup.ts | identity-test-database.ts | identity-test-auth.ts": {}
+          "global-setup.ts":
+            surface:
+              - message: >-
+                  Vitest loads the global setup as its default export; anything else it exported
+                  would have no consumer.
+                kinds: [named, namespace]
+                count: { max: 0 }
+          "identity-test-database.ts | identity-test-auth.ts": {}
       "platform/":
         importedBy: { use: identity-private }
         message: >-

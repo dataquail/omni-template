@@ -22,6 +22,11 @@ imports:
   external: [effect, vitest, "@effect/vitest"]
   allow: ["node:**", "~/contracts/**", "vitest.shared.ts"]
 children:
+  "vitest.config.ts":
+    surface:
+      - message: "A vitest config exports its config as the default and nothing else."
+        kinds: [named, namespace]
+        count: { max: 0 }
   # Every module in src/ is an Effect-style module named for what it
   # exports, so its concept name is that exported name rather than a
   # kebab-case slug. The package's own config files are not.

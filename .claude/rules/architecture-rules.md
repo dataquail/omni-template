@@ -142,7 +142,7 @@ key declares a capture, which is what refuses a module folder named `Todos_V2`.
 `{ like: "{subdomain}" }` on `domain/{subdomain}/*.root.ts` is the cross-reference
 the other forms cannot express: a subdomain folder is the aggregate, so `todo/`
 holds `todo.root.ts` — a rule the TS server needed and the Rust `root-named-for-subdomain` now
-states. This repo declares kebab-case for web, components, cli, mcp and api-client; PascalCase for `contracts/src`
+states. This repo declares kebab-case for web, components, identity and infra; PascalCase for `contracts/src`
 (Effect-style module names); and two regexes carrying a named exception each —
 `Database.ts` and `features/__root/`.
 
@@ -262,7 +262,7 @@ limits:
   unrestricted: 0
   partial: 0
   coverage: { imports: 0.94, structure: 0.79, members: 0.40, surface: 0.94, graph: 1 }
-  conformance: { residue: 0, vacant: 0, slack: 4, concentration: 0 }
+  conformance: { residue: 0, vacant: 0, slack: 2, concentration: 0 }
 ```
 
 The cutover (ADR-0041) re-measured every number over the 375 files left once the
