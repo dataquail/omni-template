@@ -17,6 +17,7 @@ path = "src/bin/omni-server.rs"
 
 [dependencies]
 app = { path = "../app" }
+async-trait.workspace = true
 axum = { workspace = true, features = ["http1", "tokio"] }
 database = { path = "../database", features = ["sockets"] }
 jobs = { path = "../jobs" }
@@ -24,13 +25,16 @@ platform-infra = { path = "../platform-infra", features = ["otlp"] }
 runtime = { path = "../runtime" }
 thiserror.workspace = true
 tokio = { workspace = true, features = ["net", "signal"] }
+tower.workspace = true
 tracing.workspace = true
 
 [dev-dependencies]
+client = { path = "../client" }
+contracts = { path = "../contracts" }
+uuid.workspace = true
 database = { path = "../database", features = ["testing"] }
 platform-infra = { path = "../platform-infra", features = ["otlp", "testing"] }
 pretty_assertions.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
-tower.workspace = true
 cqrs = { path = "../libs/cqrs" }
 serde.workspace = true

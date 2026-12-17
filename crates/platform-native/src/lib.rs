@@ -3,6 +3,7 @@
 //! axum, while the same process consumes the domain-event queue and runs the crons the Worker
 //! gets from Cloudflare. Everything stops on one shutdown signal, then background work drains.
 
+mod in_process_http_client;
 mod scheduler;
 
 use std::sync::Arc;
@@ -25,6 +26,7 @@ use platform_infra::runtime::HttpClient;
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 
+pub use in_process_http_client::{InProcessHttpClient, in_process_http_client};
 pub use scheduler::every;
 
 pub const OUTBOX_STALE_AFTER: Duration = Duration::from_secs(60);
@@ -55,6 +57,10 @@ pub enum HostError {
     Assembly(#[from] AssemblyError),
     #[error("serving HTTP: {0}")]
     Serve(#[from] std::io::Error),
+    #[error("connecting to the database: {0}")]
+    Database(String),
+    #[error(transparent)]
+    Http(#[from] platform_infra::runtime::HttpClientError),
 }
 
 pub struct NativeHost {
@@ -69,6 +75,28 @@ pub fn compose(
     database: Database,
     http: Arc<dyn HttpClient>,
 ) -> Result<NativeHost, HostError> {
+    let queue = EventQueue::External(Arc::new(PostgresDomainEventQueueLive::new(
+        database.clone(),
+    )));
+    compose_with_queue(config, database, http, queue)
+}
+
+/// The application for one client process (ADR-0047): relayed events are delivered in this
+/// process, since no consumer drains `platform.event_queue` for it.
+pub fn compose_in_process(
+    config: Config,
+    database: Database,
+    http: Arc<dyn HttpClient>,
+) -> Result<NativeHost, HostError> {
+    compose_with_queue(config, database, http, EventQueue::InProcess)
+}
+
+fn compose_with_queue(
+    config: Config,
+    database: Database,
+    http: Arc<dyn HttpClient>,
+    queue: EventQueue,
+) -> Result<NativeHost, HostError> {
     let mailer = mailer_live(
         &config,
         MailerReach {
@@ -79,9 +107,9 @@ pub fn compose(
     )?;
     let adapters = ApplicationAdapters::live(&config, Arc::clone(&http), http);
     let mut environment =
-        ApplicationEnvironment::new(database.clone(), config, Authentication::Live, adapters);
+        ApplicationEnvironment::new(database, config, Authentication::Live, adapters);
     environment.mailer = mailer;
-    environment.queue = EventQueue::External(Arc::new(PostgresDomainEventQueueLive::new(database)));
+    environment.queue = queue;
     let application = app::build_application(environment)?;
     let router = application
         .router
@@ -178,6 +206,10 @@ pub async fn serve(
     Ok(())
 }
 
+#[cfg(test)]
+mod in_process_http_client_integration_test;
+#[cfg(test)]
+mod in_process_http_client_test;
 #[cfg(test)]
 mod lib_integration_test;
 #[cfg(test)]
