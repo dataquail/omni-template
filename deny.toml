@@ -34,9 +34,9 @@ deny = [
   { crate = "openssl", reason = "TLS is rustls everywhere; openssl drags a system library into every build." },
   { crate = "openssl-sys", reason = "TLS is rustls everywhere; openssl drags a system library into every build." },
   { crate = "native-tls", reason = "TLS is rustls everywhere; native-tls is openssl on Linux." },
-  { crate = "tokio-postgres", wrappers = ["database", "runtime", "tokio-postgres-rustls", "platform-worker", "worker"], reason = "The Postgres driver is an implementation detail of the database crate; everything else speaks its client." },
-  { crate = "deadpool", wrappers = ["database"], reason = "The pool is an implementation detail of the database crate." },
-  { crate = "worker", wrappers = ["platform-worker", "runtime"], reason = "workers-rs is the Cloudflare Worker host (ADR-0043): only the Worker entrypoint and the runtime crate that owns host differences (ADR-0045) name it." },
+  { crate = "tokio-postgres", wrappers = ["omni-postgres", "omni-workers", "tokio-postgres-rustls", "worker"], reason = "The Postgres driver is an implementation detail of omni-postgres (and omni-workers' Hyperdrive socket); everything else speaks database's client." },
+  { crate = "deadpool", wrappers = ["omni-postgres"], reason = "The pool is an implementation detail of omni-postgres." },
+  { crate = "worker", wrappers = ["platform-worker", "omni-runtime", "omni-workers"], reason = "workers-rs is the Cloudflare Worker host (ADR-0043): only the Worker entrypoint and the omni-kit host crates that own host differences (ADR-0045, ADR-0048) name it." },
   { crate = "axum", wrappers = [
     "auth-interface",
     "billing-interface",
@@ -52,10 +52,10 @@ deny = [
     "mcp",
     "worker",
     "test-support",
-    "runtime",
+    "omni-testing",
   ], reason = "HTTP stops at the inbound adapters and the composition roots; a use case never sees a request." },
   { crate = "reqwest", wrappers = [
-    "runtime",
+    "omni-runtime",
     "platform-infra",
     "opentelemetry-otlp",
     "opentelemetry-http",
@@ -128,3 +128,4 @@ deny = [
 [sources]
 unknown-registry = "deny"
 unknown-git = "deny"
+allow-git = ["https://github.com/dataquail/omni-kit"]

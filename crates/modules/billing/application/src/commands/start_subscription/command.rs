@@ -2,8 +2,8 @@ use billing_domain::subscription::errors::{
     BillingGatewayUnavailable, InsertSubscriptionError, SubscriptionAlreadyExistsForOrganization,
 };
 use billing_domain::subscription::root::SubscriptionRoot;
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// Subscribes an organization: a customer and a subscription at the provider, then the local
@@ -74,8 +74,8 @@ mod samples {
     };
     use billing_domain::subscription::id::SubscriptionId;
     use billing_domain::subscription::root::SubscriptionRoot;
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+    use omni_cqrs::testing::Sample;
     use time::OffsetDateTime;
     use uuid::Uuid;
 

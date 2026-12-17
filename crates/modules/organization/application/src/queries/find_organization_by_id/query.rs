@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 
 /// Resolves the `organization` resource for the policies. Soft-deleted organizations resolve
@@ -25,8 +25,8 @@ impl Message for FindOrganizationByIdQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::OrganizationId;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{FindOrganizationByIdQuery, OrganizationByIdView};

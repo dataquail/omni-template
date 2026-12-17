@@ -1,4 +1,4 @@
-use cqrs::EventSpanAttributes;
+use omni_cqrs::EventSpanAttributes;
 use role_domain::roles::events::{RoleGranted, RoleRevoked};
 
 pub fn role_event_span_attributes() -> EventSpanAttributes {

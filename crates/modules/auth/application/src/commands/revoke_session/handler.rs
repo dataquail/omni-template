@@ -1,5 +1,5 @@
 use auth_domain::ports::repositories::session_repository::SessionRepository;
-use cqrs::{Failure, HandlerResult};
+use omni_cqrs::{Failure, HandlerResult};
 
 use super::command::RevokeSessionCommand;
 

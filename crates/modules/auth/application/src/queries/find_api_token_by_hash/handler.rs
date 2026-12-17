@@ -1,9 +1,9 @@
 use auth_domain::api_token::id::ApiTokenId;
-use cqrs::HandlerResult;
 use database::rows::ApiTokenRow;
 use database::{Database, translate_database_errors};
 use kernel::ddd::UserId;
 use kernel::ports::Clock;
+use omni_cqrs::HandlerResult;
 
 use super::query::{ApiTokenPrincipalView, FindApiTokenByHashError, FindApiTokenByHashQuery};
 

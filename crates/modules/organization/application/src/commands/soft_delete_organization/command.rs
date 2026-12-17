@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Write};
 use organization_domain::organization::errors::{
     OrganizationAlreadyDeleted, OrganizationMissingError, OrganizationNotFound,
 };
@@ -63,8 +63,8 @@ impl From<OrganizationMissingError> for SoftDeleteOrganizationError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+    use omni_cqrs::testing::Sample;
     use organization_domain::organization::errors::{
         OrganizationAlreadyDeleted, OrganizationNotFound,
     };

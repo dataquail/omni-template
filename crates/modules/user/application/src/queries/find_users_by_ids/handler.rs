@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use database::rows::UserRow;
 use database::{Database, translate_database_errors, uuid_array};
+use omni_cqrs::HandlerResult;
 
 use super::query::FindUsersByIdsQuery;
 use crate::queries::find_users::query::UserView;

@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use authz::{
+use omni_authz::{
     AuthzError, HasPermissions, PolicyContribution, PolicyRegistry, Resource,
     ResourceResolverRegistry, UnscopedResource, caller_check,
 };

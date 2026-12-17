@@ -3,10 +3,10 @@ use std::sync::Arc;
 use async_trait::async_trait;
 use axum::body::{Body, to_bytes};
 use axum::http::{Request, Response};
-use database::requires_tls;
+use database::{Database, requires_tls};
+use omni_runtime::ReqwestHttpClient;
 use platform_infra::config::Config;
 use platform_infra::runtime::{HttpClient, HttpClientError};
-use runtime::ReqwestHttpClient;
 use tower::ServiceExt;
 
 use crate::{HostError, NativeHost, compose_in_process};
@@ -48,9 +48,8 @@ impl HttpClient for InProcessHttpClient {
 /// The application composed over `config`'s database, as the in-process transport.
 pub fn in_process_http_client(config: Config) -> Result<Arc<dyn HttpClient>, HostError> {
     let url = config.database_url.expose().to_owned();
-    let database =
-        runtime::connect_database(&database::Config::new(url.clone()).ssl(requires_tls(&url)))
-            .map_err(|error| HostError::Database(error.to_string()))?;
+    let database = Database::connect(&database::Config::new(url.clone()).ssl(requires_tls(&url)))
+        .map_err(|error| HostError::Database(error.to_string()))?;
     let http: Arc<dyn HttpClient> = Arc::new(ReqwestHttpClient::new()?);
     let host = compose_in_process(config, database, http)?;
     Ok(Arc::new(InProcessHttpClient::new(host)))

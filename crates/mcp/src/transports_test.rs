@@ -3,7 +3,7 @@ use std::sync::Arc;
 use pretty_assertions::assert_eq;
 
 use http::Request;
-use runtime::{HttpClient, ReqwestHttpClient};
+use omni_runtime::{HttpClient, ReqwestHttpClient};
 use tokio::net::TcpListener;
 use tokio::sync::oneshot;
 

@@ -1,6 +1,6 @@
 use axum::Router;
 use axum::extract::FromRef;
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::http::{UnknownEndpoint, endpoint, route};
 
 use super::device_start::endpoint::device_start_endpoint;

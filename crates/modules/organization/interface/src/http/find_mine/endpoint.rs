@@ -2,7 +2,7 @@ use axum::extract::State;
 use contracts::DateTimeUtc;
 use contracts::ids::OrganizationId;
 use contracts::organization::{FindMineSuccess, MyOrganization};
-use cqrs::QueryBus;
+use omni_cqrs::QueryBus;
 use organization_application::queries::find_my_organizations::query::{
     FindMyOrganizationsQuery, MyOrganizationView,
 };

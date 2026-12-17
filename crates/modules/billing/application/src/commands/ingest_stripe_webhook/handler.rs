@@ -2,9 +2,9 @@ use billing_domain::ports::clients::billing_gateway_client::{BillingGateway, Ver
 use billing_domain::ports::repositories::webhook_event_repository::WebhookEventRepository;
 use billing_domain::webhook_event::errors::InsertWebhookEventError;
 use billing_domain::webhook_event::events::StripeWebhookIngested;
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::DomainEventBus;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{IngestStripeWebhookCommand, IngestStripeWebhookError};
 

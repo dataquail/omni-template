@@ -1,8 +1,8 @@
 use auth_domain::device_grant::errors::{
     DeviceGrantExpired, DeviceGrantMissingError, DeviceGrantNotFound, DeviceGrantPending,
 };
-use cqrs::{Message, Write};
 use kernel::ddd::PersistenceUnavailable;
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 use crate::commands::mint_api_token::command::MintedApiToken;
@@ -60,8 +60,8 @@ mod samples {
     use auth_domain::device_grant::errors::{
         DeviceGrantExpired, DeviceGrantNotFound, DeviceGrantPending,
     };
-    use cqrs::testing::Sample;
     use kernel::ddd::PersistenceUnavailable;
+    use omni_cqrs::testing::Sample;
 
     use super::{PollDeviceGrantCommand, PollDeviceGrantError};
 

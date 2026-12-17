@@ -1,6 +1,7 @@
 use std::sync::Arc;
 
-use cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
+use omni_cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
+use omni_unit_of_work::UnitOfWork;
 use platform_infra::cqrs_runtime::CqrsRuntime;
 use role_application::commands::grant_role::command::GrantRoleCommand;
 use role_application::commands::grant_role::handler::grant_role_handler;
@@ -8,7 +9,6 @@ use role_application::commands::revoke_role::command::RevokeRoleCommand;
 use role_application::commands::revoke_role::handler::revoke_role_handler;
 use role_application::commands::{RoleCommandGroup, RoleCommandHandlers};
 use role_domain::ports::repositories::roles_repository::RolesRepository;
-use unit_of_work::UnitOfWork;
 
 fn span_attributes() -> SpanAttributes<RoleCommandGroup> {
     SpanAttributes::new()

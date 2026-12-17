@@ -1,62 +1,27 @@
 #![forbid(unsafe_code)]
+//! This application's database: omni-postgres (re-exported whole, so the app names one crate for
+//! Postgres), the read-model rows, and the app's migrations.
 
-mod client;
-mod config;
-mod connection;
-mod decode;
-mod error;
-mod identifier;
 pub mod migrator;
-mod params;
 pub mod rows;
-mod scope;
-#[cfg(feature = "sockets")]
-mod sockets;
 #[cfg(feature = "testing")]
 pub mod testing;
-mod translate;
 
-pub use client::Database;
-pub use config::{Config, PoolSettings, StatementMode, requires_tls};
-pub use connection::{Connect, ConnectError, ConnectFuture};
-pub use decode::FromRow;
-pub use error::{
-    DatabaseDefect, DatabaseError, DatabaseErrorKind, DatabaseFailure, DatabaseUnavailable,
-    map_pool_error, map_sql_error,
-};
-pub use identifier::identifier;
-pub use params::{
-    Jsonb, SqlParam, StaticPgType, TextArray, UuidArray, jsonb, text_array, uuid_array,
-};
-pub use scope::{ConnectionScope, Savepoint, Transaction};
 #[cfg(feature = "sockets")]
-pub use sockets::SocketConnect;
-pub use translate::{translate_database_errors, translate_persistence_unavailable};
+pub use omni_postgres::SocketConnect;
+pub use omni_postgres::{
+    ColumnMap, Config, Connect, ConnectError, ConnectFuture, ConnectionScope, Database,
+    DatabaseDefect, DatabaseError, DatabaseErrorKind, DatabaseFailure, DatabaseUnavailable,
+    FromRow, FromSql, Jsonb, PgError, PoolSettings, Row, Savepoint, SqlParam, SqlValue,
+    StatementMode, StaticPgType, TextArray, ToSql, Transaction, Type, UnmappedCriteriaField,
+    UuidArray, WhereFragment, criteria_to_where, identifier, impl_from_row, jsonb, map_pool_error,
+    map_sql_error, requires_tls, text_array, translate_database_errors,
+    translate_persistence_unavailable, uuid_array,
+};
 
-pub use tokio_postgres::types::{FromSql, ToSql, Type};
-pub use tokio_postgres::{Error as PgError, Row};
-
-#[cfg(test)]
-mod client_integration_test;
-#[cfg(test)]
-mod config_test;
 #[cfg(test)]
 mod decode_integration_test;
-#[cfg(test)]
-mod error_test;
 #[cfg(test)]
 mod migrator_integration_test;
 #[cfg(test)]
 mod migrator_test;
-#[cfg(test)]
-mod params_test;
-#[cfg(test)]
-mod pooler_integration_test;
-#[cfg(test)]
-mod scope_integration_test;
-#[cfg(all(test, feature = "sockets"))]
-mod sockets_integration_test;
-#[cfg(all(test, feature = "sockets"))]
-mod sockets_test;
-#[cfg(test)]
-mod translate_test;

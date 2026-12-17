@@ -20,7 +20,7 @@ client = { path = "../client" }
 contracts = { path = "../contracts" }
 platform-infra = { path = "../platform-infra" }
 platform-native = { path = "../platform-native" }
-runtime = { path = "../runtime" }
+omni-runtime.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 tokio = { workspace = true, features = ["time"] }

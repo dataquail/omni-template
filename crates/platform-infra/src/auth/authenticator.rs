@@ -5,8 +5,8 @@ use axum::extract::{FromRef, FromRequestParts};
 use axum::http::HeaderMap;
 use axum::http::request::Parts;
 use contracts::http_errors::{ServiceUnavailable, Unauthorized};
-use cqrs::Defect;
 use kernel::ports::CurrentUser;
+use omni_cqrs::Defect;
 use tracing::Instrument;
 
 use crate::auth::cookie_codec::CookieCodec;

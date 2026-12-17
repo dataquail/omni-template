@@ -1,7 +1,7 @@
 use billing_domain::subscription::errors::{BillingGatewayUnavailable, SubscriptionNotFound};
 use billing_domain::subscription::root::SubscriptionRoot;
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// Cancels an organization's subscription at the provider, then locally.
@@ -56,8 +56,8 @@ mod samples {
     use billing_domain::subscription::errors::{BillingGatewayUnavailable, SubscriptionNotFound};
     use billing_domain::subscription::id::SubscriptionId;
     use billing_domain::subscription::root::SubscriptionRoot;
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+    use omni_cqrs::testing::Sample;
     use time::OffsetDateTime;
     use uuid::Uuid;
 

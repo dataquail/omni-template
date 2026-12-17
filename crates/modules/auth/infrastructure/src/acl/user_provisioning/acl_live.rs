@@ -10,8 +10,8 @@ use auth_imports::user_access_commands::{
 use auth_imports::user_sign_in_access_queries::{
     FindUserIdByEmailQuery, UserIdByEmail, UserSignInAccessQueries,
 };
-use cqrs::{BoxFuture, Dispatcher, HandlerResult};
 use kernel::ddd::{Failure, PersistenceUnavailable, UserId};
+use omni_cqrs::{BoxFuture, Dispatcher, HandlerResult};
 
 pub type CreateUser = Arc<
     dyn Fn(CreateUserCommand) -> BoxFuture<'static, HandlerResult<CreateUserCommand>> + Send + Sync,

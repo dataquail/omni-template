@@ -2,7 +2,7 @@ use axum::extract::State;
 use contracts::DateTimeUtc;
 use contracts::ids::UserId;
 use contracts::user::{Address, FindUsersParams, PaginatedUsers, User};
-use cqrs::QueryBus;
+use omni_cqrs::QueryBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, IntoHttpFailure, Query};
 use user_application::queries::find_users::query::{FindUsersQuery, UserView, UsersPage};

@@ -3,7 +3,7 @@ pub mod ingest_stripe_webhook;
 pub mod start_subscription;
 pub mod sync_subscription;
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     pub struct BillingCommandGroup;
     pub struct BillingCommandHandlers {
         start_subscription: start_subscription::command::StartSubscriptionCommand,

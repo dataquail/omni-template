@@ -1,5 +1,5 @@
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use database::Database;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use todos_application::queries::find_todo_organization::handler::find_todo_organization_handler;
 use todos_application::queries::find_todo_organization::query::FindTodoOrganizationQuery;
 use todos_application::queries::list_todos::handler::list_todos_handler;

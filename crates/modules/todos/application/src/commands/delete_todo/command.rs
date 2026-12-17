@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 use todos_domain::todo::errors::{TodoMissingError, TodoNotFound};
 use todos_domain::todo::id::TodoId;
@@ -51,8 +51,8 @@ impl From<TodoMissingError> for DeleteTodoError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use todos_domain::todo::errors::TodoNotFound;
     use todos_domain::todo::id::TodoId;
     use uuid::Uuid;

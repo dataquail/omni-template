@@ -1,6 +1,6 @@
 use billing_domain::subscription::errors::InvalidWebhookSignature;
-use cqrs::{Message, Write};
 use kernel::ddd::PersistenceUnavailable;
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// One Stripe delivery: `payload` is the exact body Stripe signed and `signature` its
@@ -44,8 +44,8 @@ impl From<PersistenceUnavailable> for IngestStripeWebhookError {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use billing_domain::subscription::errors::InvalidWebhookSignature;
-    use cqrs::testing::Sample;
     use kernel::ddd::PersistenceUnavailable;
+    use omni_cqrs::testing::Sample;
 
     use super::{IngestStripeWebhookCommand, IngestStripeWebhookError};
 

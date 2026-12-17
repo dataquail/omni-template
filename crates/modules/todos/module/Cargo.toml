@@ -10,8 +10,8 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-authz = { path = "../../../libs/authz" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-authz.workspace = true
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 kernel = { path = "../../../kernel", features = ["application"] }
 organization-module = { path = "../../organization/module" }

@@ -3,7 +3,7 @@ pub mod find_current_user;
 pub mod find_session;
 pub mod list_my_api_tokens;
 
-cqrs::query_group! {
+omni_cqrs::query_group! {
     pub struct AuthQueryGroup;
     pub struct AuthQueryHandlers {
         find_current_user: find_current_user::query::FindCurrentUserQuery,

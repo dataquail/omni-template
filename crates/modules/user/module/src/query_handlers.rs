@@ -1,5 +1,5 @@
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use database::Database;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use user_application::queries::find_user_id_by_email::handler::find_user_id_by_email_handler;
 use user_application::queries::find_user_id_by_email::query::FindUserIdByEmailQuery;
 use user_application::queries::find_users::handler::find_users_handler;

@@ -1,7 +1,7 @@
 use auth_domain::api_token::id::ApiTokenId;
 use auth_domain::api_token::root::ApiTokenRoot;
-use cqrs::{Message, Write};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -69,8 +69,8 @@ impl Message for MintApiTokenCommand {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use auth_domain::api_token::id::ApiTokenId;
-    use cqrs::testing::Sample;
     use kernel::ddd::UserId;
+    use omni_cqrs::testing::Sample;
     use time::OffsetDateTime;
     use uuid::Uuid;
 

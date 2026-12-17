@@ -244,10 +244,10 @@ mod tests {
 
     #[test]
     fn an_escaped_star_names_a_glob_import() {
-        let pattern = Pattern::rust_path("cqrs::**::\\*").unwrap();
-        assert!(pattern.is_match("cqrs::*"));
-        assert!(pattern.is_match("cqrs::testing::*"));
-        assert!(!pattern.is_match("cqrs::Command"));
+        let pattern = Pattern::rust_path("omni_cqrs::**::\\*").unwrap();
+        assert!(pattern.is_match("omni_cqrs::*"));
+        assert!(pattern.is_match("omni_cqrs::testing::*"));
+        assert!(!pattern.is_match("omni_cqrs::Command"));
     }
 
     #[test]

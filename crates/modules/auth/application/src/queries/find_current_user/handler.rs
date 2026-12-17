@@ -1,5 +1,5 @@
 use auth_domain::ports::acl::platform_roles_acl::PlatformRoles;
-use cqrs::HandlerResult;
+use omni_cqrs::HandlerResult;
 
 use super::query::{CurrentUserView, FindCurrentUserQuery};
 

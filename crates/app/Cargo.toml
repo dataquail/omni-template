@@ -12,10 +12,10 @@ workspace = true
 [dependencies]
 async-trait.workspace = true
 auth-module = { path = "../modules/auth/module" }
-authz = { path = "../libs/authz" }
+omni-authz.workspace = true
 axum.workspace = true
 billing-module = { path = "../modules/billing/module" }
-cqrs = { path = "../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../database" }
 kernel = { path = "../kernel", features = ["application"] }
 organization-module = { path = "../modules/organization/module" }

@@ -1,8 +1,8 @@
 use axum::extract::State;
 use contracts::ids::UserId as ContractUserId;
 use contracts::user::{UserIdParams, UserNotFoundError};
-use cqrs::CommandBus;
 use kernel::ddd::UserId;
+use omni_cqrs::CommandBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{EmptyBody, HttpFailure, Path, recover_persistence_unavailable};
 use user_application::commands::delete_user::command::{DeleteUserCommand, DeleteUserError};

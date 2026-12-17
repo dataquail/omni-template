@@ -390,7 +390,7 @@ fn a_message_missing_from_its_group_is_reported_and_passes_once_named() {
     let engine = engine();
     let command = (
         "crates/modules/todos/application/src/commands/create_todo/command.rs",
-        "pub struct CreateTodoCommand;\nimpl cqrs::Message for CreateTodoCommand {}\n",
+        "pub struct CreateTodoCommand;\nimpl omni_cqrs::Message for CreateTodoCommand {}\n",
     );
     let group = |named: &str| {
         format!(
@@ -421,11 +421,11 @@ fn a_message_in_a_test_only_module_or_test_file_owes_no_group() {
         &tree(&[
             (
                 "crates/modules/todos/application/src/commands/create_todo/command.rs",
-                "#[cfg(test)]\nmod fixtures { impl cqrs::Message for Local {} }\n",
+                "#[cfg(test)]\nmod fixtures { impl omni_cqrs::Message for Local {} }\n",
             ),
             (
                 "crates/modules/todos/application/src/commands/create_todo/handler_test.rs",
-                "impl cqrs::Message for Local {}\n",
+                "impl omni_cqrs::Message for Local {}\n",
             ),
         ]),
         &Workspace::default(),
@@ -569,10 +569,9 @@ fn a_command_handler_names_its_domain_and_the_bus_but_no_other_crate() {
 #[test]
 fn a_query_handler_reads_through_database_but_opens_no_unit_of_work() {
     let path = "crates/modules/todos/application/src/queries/find_todo/handler.rs";
-    let source =
-        "use database::Database;\nuse unit_of_work::UnitOfWork;\npub fn find_todo_handler() {}\n";
+    let source = "use database::Database;\nuse omni_unit_of_work::UnitOfWork;\npub fn find_todo_handler() {}\n";
     assert_eq!(
         details("query-handler-imports", path, source),
-        vec!["`unit_of_work::UnitOfWork` is not allowed here".to_owned()]
+        vec!["`omni_unit_of_work::UnitOfWork` is not allowed here".to_owned()]
     );
 }

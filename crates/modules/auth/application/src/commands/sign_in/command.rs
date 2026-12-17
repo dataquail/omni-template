@@ -1,7 +1,7 @@
 use auth_domain::auth_identity::errors::{IdentityEmailAlreadyRegistered, IdentityMissingEmail};
 use auth_domain::session::id::SessionId;
-use cqrs::{Message, Write};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// From the OIDC callback: the issuer's `subject`, the signed-in email and whether the issuer
@@ -53,8 +53,8 @@ mod samples {
         IdentityEmailAlreadyRegistered, IdentityMissingEmail,
     };
     use auth_domain::session::id::SessionId;
-    use cqrs::testing::Sample;
     use kernel::ddd::{PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{SignInCommand, SignInError, SignInResult};

@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use kernel::ddd::Spec;
 use kernel::ports::Clock;
+use omni_cqrs::HandlerResult;
 use todos_domain::ports::repositories::todos_repository::TodosRepository;
 use todos_domain::todo::errors::TodoNotFound;
 use todos_domain::todo::root_ops::{UpdateInput, update};

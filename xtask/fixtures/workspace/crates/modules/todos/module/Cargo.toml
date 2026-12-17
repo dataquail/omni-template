@@ -11,7 +11,7 @@ todos-application = { path = "../application" }
 todos-infrastructure = { path = "../infrastructure" }
 todos-interface = { path = "../interface" }
 kernel = { path = "../../../../crates/kernel" }
-cqrs = { path = "../../../../crates/libs/cqrs" }
+omni-cqrs = { path = "../../../../vendor/omni-cqrs" }
 
 [lints]
 workspace = true

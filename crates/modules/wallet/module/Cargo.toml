@@ -10,10 +10,10 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 kernel = { path = "../../../kernel", features = ["application"] }
 platform-infra = { path = "../../../platform-infra" }
-unit-of-work = { path = "../../../libs/unit-of-work" }
+omni-unit-of-work.workspace = true
 wallet-application = { path = "../application" }
 wallet-domain = { path = "../domain" }
 wallet-infrastructure = { path = "../infrastructure" }

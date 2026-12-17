@@ -8,7 +8,7 @@ use contracts::cli_auth::{
     DeviceTokenResponse, TokenType,
 };
 use contracts::datetime::DateTimeUtc;
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::http::{ApiJson, HttpFailure, Payload, recover_persistence_unavailable};
 
 use crate::http::endpoint_groups::AuthHttpDeps;

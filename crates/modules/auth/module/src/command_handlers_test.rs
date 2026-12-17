@@ -8,7 +8,7 @@ use auth_application::commands::sign_in::command::SignInCommand;
 use auth_application::commands::start_device_grant::command::StartDeviceGrantCommand;
 use auth_application::commands::touch_api_token::command::TouchApiTokenCommand;
 use auth_application::commands::touch_session::command::TouchSessionCommand;
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 
 #[test]

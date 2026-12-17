@@ -184,11 +184,30 @@ dependencies, as the TS stack consumes `@effect-server-utils/*`.
 | `omni-testing`                | in-memory HTTP harness, per-test database, `TestClock`, serializability checks                                                                   |
 
 - `cargo-semver-checks` in CI; native `async fn` in traits where no `dyn` is needed.
-- Whether to publish to crates.io or consume by git tag is decided at the start of the phase.
+- Distribution: by git tag (`tag = "v0.1.0"`), not crates.io.
 - ADRs 0006, 0007 and 0021 move with the crates; the template keeps a pointer.
 
 Exit: `crates/libs/` is gone; the template depends on `omni-kit` crates by version and
 `check:all` is green.
+
+Status (ADR-0048; omni-kit's ADR-0005 records each deviation):
+
+- [x] [dataquail/omni-kit](https://github.com/dataquail/omni-kit) v0.1.0: eleven crates, fresh
+      history, MIT. Distributed by git tag, not crates.io; CI runs fmt, clippy (native with and
+      without features, and wasm32), nextest with the integration tests against Postgres under
+      coverage floors (92 / 88 / 93, above the template's 91 / 87 / 88), cargo-deny and
+      cargo-semver-checks against the previous tag.
+- [x] Carried ADRs 0006, 0007, 0021 and the library half of 0045 (omni-kit ADR-0001–0004); the
+      template keeps pointers.
+- [x] `crates/libs/` and `crates/runtime` deleted; `database`, `kernel` and `platform-infra` stay
+      as re-exporting faces so call sites kept their paths; code names `omni_cqrs::` and its
+      siblings directly.
+- [x] `architecture.toml`, `deny.toml`, the xtask probes and the fixture workspace retargeted:
+      every rule that guarded `crates/libs` guards the omni-kit names; `arch-probes` refuses 204
+      and allows 41 with no vacant rule.
+- Deviations: ports stay `#[async_trait]` (each is held as `dyn`); omni-runtime names no
+  database (Hyperdrive is omni-workers', the socket pool omni-postgres's); `ExecutionContext`
+  stays in omni-runtime; `CqrsRuntime` and the per-test database live in omni-postgres.
 
 ## Later, separate efforts
 

@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use authz::{PolicyContribution, Resource, ScopedResource, any_of};
 use billing_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use billing_domain::ports::acl::platform_roles_acl::PlatformRoles;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, AppAuthz};
+use omni_authz::{PolicyContribution, Resource, ScopedResource, any_of};
 
 use crate::policies::is_billing_org_admin_policy::is_billing_org_admin_check;
 use crate::policies::is_billing_org_member_policy::is_billing_org_member_check;

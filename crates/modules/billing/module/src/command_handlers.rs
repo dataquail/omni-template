@@ -12,9 +12,9 @@ use billing_application::commands::{BillingCommandGroup, BillingCommandHandlers}
 use billing_domain::ports::clients::billing_gateway_client::BillingGateway;
 use billing_domain::ports::repositories::subscription_repository::SubscriptionRepository;
 use billing_domain::ports::repositories::webhook_event_repository::WebhookEventRepository;
-use cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::UnitOfWork;
+use omni_cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
+use omni_unit_of_work::UnitOfWork;
 
 /// A webhook's payload and signature are Stripe's to keep, so neither is an attribute.
 fn span_attributes() -> SpanAttributes<BillingCommandGroup> {

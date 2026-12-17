@@ -5,8 +5,8 @@ use auth_module::platform::{
     FindApiTokenByHashError, FindApiTokenByHashQuery, FindSessionError, FindSessionQuery,
     SessionId, TouchApiTokenCommand, TouchSessionCommand, credential_hash,
 };
-use cqrs::{CommandBus, Failure, QueryBus};
 use kernel::ports::CurrentUser;
+use omni_cqrs::{CommandBus, Failure, QueryBus};
 use platform_infra::auth::{
     AuthFailure, Authenticator, CookieCodec, CookieOrBearerAuthenticator, CredentialResolver,
 };

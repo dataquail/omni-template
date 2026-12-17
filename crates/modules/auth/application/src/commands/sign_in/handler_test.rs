@@ -9,8 +9,8 @@ use auth_infrastructure::repositories::auth_identity::repository_fake::AuthIdent
 use auth_infrastructure::repositories::session::repository_fake::SessionRepositoryFake;
 use kernel::ddd::UserId;
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{SignInCommand, SignInError, SignInResult};

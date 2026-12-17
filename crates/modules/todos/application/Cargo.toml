@@ -10,11 +10,11 @@ publish.workspace = true
 workspace = true
 
 [features]
-testing = ["cqrs/testing"]
+testing = ["omni-cqrs/testing"]
 
 [dependencies]
-authz = { path = "../../../libs/authz" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-authz.workspace = true
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 kernel = { path = "../../../kernel", features = ["application"] }
 serde.workspace = true
@@ -26,7 +26,7 @@ uuid.workspace = true
 
 [dev-dependencies]
 async-trait.workspace = true
-cqrs = { path = "../../../libs/cqrs", features = ["testing"] }
+omni-cqrs = { workspace = true, features = ["testing"] }
 kernel = { path = "../../../kernel", features = ["application", "testing"] }
 pretty_assertions.workspace = true
 test-support = { path = "../../../test-support" }

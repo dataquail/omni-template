@@ -8,7 +8,7 @@ pub mod user_access_commands {
         CreateUserCommand, CreateUserError, CreatedUserId,
     };
 
-    cqrs::subset! {
+    omni_cqrs::subset! {
         pub struct UserAccessCommands = UserCommandGroup { CreateUserCommand }
     }
 }
@@ -18,7 +18,7 @@ pub mod user_access_queries {
     pub use user_application::queries::find_users::query::{AddressView, UserView};
     pub use user_application::queries::find_users_by_ids::query::FindUsersByIdsQuery;
 
-    cqrs::subset! {
+    omni_cqrs::subset! {
         pub struct UserAccessQueries = UserQueryGroup { FindUsersByIdsQuery }
     }
 }
@@ -29,7 +29,7 @@ pub mod user_sign_in_access_queries {
         FindUserIdByEmailQuery, UserIdByEmail,
     };
 
-    cqrs::subset! {
+    omni_cqrs::subset! {
         pub struct UserSignInAccessQueries = UserQueryGroup { FindUserIdByEmailQuery }
     }
 }

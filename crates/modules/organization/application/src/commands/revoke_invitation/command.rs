@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{InvitationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use organization_domain::invitation::errors::{
     InvitationAlreadyAccepted, InvitationAlreadyRevoked, InvitationMissingError,
     InvitationNotFound, InvitationNotOpen,
@@ -80,8 +80,8 @@ impl From<InvitationMissingError> for RevokeInvitationError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{InvitationId, PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use organization_domain::invitation::errors::{
         InvitationAlreadyAccepted, InvitationAlreadyRevoked, InvitationNotFound,
     };

@@ -1,8 +1,8 @@
 use billing_domain::subscription::id::SubscriptionId;
-use cqrs::HandlerResult;
 use database::rows::SubscriptionRow;
 use database::{Database, translate_database_errors};
 use kernel::ddd::OrganizationId;
+use omni_cqrs::HandlerResult;
 
 use super::query::{FindSubscriptionByOrganizationQuery, SubscriptionView};
 

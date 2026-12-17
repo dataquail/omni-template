@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 
 /// Whether a user belongs to an organization. A policy query: this module's policies and peers'
@@ -26,8 +26,8 @@ impl Message for FindMembershipQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{FindMembershipQuery, MembershipView};

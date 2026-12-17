@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use cqrs::Dispatcher;
 use kernel::ports::{Clock, Crypto};
+use omni_cqrs::Dispatcher;
 use platform_infra::cqrs_runtime::CqrsRuntime;
 use wallet_application::commands::WalletCommandGroup;
 use wallet_infrastructure::repositories::wallet::repository_live::WalletRepositoryLive;

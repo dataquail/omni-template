@@ -1,12 +1,12 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::{InvitationId, OrganizationId, UserId};
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use organization_domain::invitation::events::{InvitationIssued, InvitationReissued};
 use organization_domain::invitation::specification::{for_organization, with_id};
 use organization_domain::ports::repositories::invitation_repository::InvitationRepository;
 use organization_infrastructure::repositories::invitation::repository_fake::InvitationRepositoryFake;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{InviteUserCommand, InvitedInvitationId};

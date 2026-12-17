@@ -1,8 +1,8 @@
-use cqrs::HandlerResult;
 use database::rows::InvitationRow;
 use database::{Database, translate_database_errors};
 use kernel::ddd::InvitationId;
 use kernel::ports::Clock;
+use omni_cqrs::HandlerResult;
 
 use super::query::{FindPendingInvitationsQuery, PendingInvitationStatus, PendingInvitationView};
 

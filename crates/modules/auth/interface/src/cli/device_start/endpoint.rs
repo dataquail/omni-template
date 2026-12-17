@@ -2,7 +2,7 @@ use auth_application::commands::start_device_grant::command::StartDeviceGrantCom
 use axum::Extension;
 use axum::extract::State;
 use contracts::cli_auth::DeviceStartResponse;
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::http::{ApiJson, HttpFailure, recover_persistence_unavailable};
 
 use crate::http::endpoint_groups::AuthHttpDeps;

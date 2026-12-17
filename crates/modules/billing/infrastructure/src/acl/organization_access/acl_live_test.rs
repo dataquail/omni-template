@@ -2,8 +2,8 @@ use billing_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use billing_imports::organization_access_queries::{
     FindMembershipQuery, FindUserOrganizationRolesQuery, MembershipView, UserOrganizationRolesView,
 };
-use cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::{OrganizationId, UserId};
+use omni_cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use pretty_assertions::assert_eq;
 use uuid::Uuid;
 
@@ -13,7 +13,7 @@ const USER: UserId = UserId::new(Uuid::from_u128(0x1111_1111_1111_1111_1111_1111
 const ORG: OrganizationId =
     OrganizationId::new(Uuid::from_u128(0x2222_2222_2222_2222_2222_2222_2222_2222));
 
-cqrs::query_group! {
+omni_cqrs::query_group! {
     struct StubOrganizationQueries;
     struct StubOrganizationHandlers {
         find_membership: FindMembershipQuery,

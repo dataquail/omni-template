@@ -10,10 +10,10 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-authz = { path = "../../../libs/authz" }
+omni-authz.workspace = true
 axum.workspace = true
 contracts = { path = "../../../contracts" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 kernel = { path = "../../../kernel", features = ["application"] }
 platform-infra = { path = "../../../platform-infra" }
 todos-application = { path = "../application" }

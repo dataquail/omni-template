@@ -1,6 +1,6 @@
 use billing_domain::subscription::id::SubscriptionId;
-use cqrs::{Message, Read};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -30,8 +30,8 @@ impl Message for FindSubscriptionByOrganizationQuery {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use billing_domain::subscription::id::SubscriptionId;
-    use cqrs::testing::Sample;
     use kernel::ddd::OrganizationId;
+    use omni_cqrs::testing::Sample;
     use time::OffsetDateTime;
     use uuid::Uuid;
 

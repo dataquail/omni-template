@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use authz::{PolicyContribution, Resource, ScopedResource, UnscopedResource, any_of};
-use cqrs::Dispatcher;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, AppAuthz};
+use omni_authz::{PolicyContribution, Resource, ScopedResource, UnscopedResource, any_of};
+use omni_cqrs::Dispatcher;
 use organization_domain::ports::acl::platform_roles_acl::PlatformRoles;
 
 use crate::policies::is_member_policy::{UserOrganizationLookup, is_member_check};

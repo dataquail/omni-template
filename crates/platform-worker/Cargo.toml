@@ -19,13 +19,14 @@ workspace = true
 app = { path = "../app" }
 async-trait = "=0.1.92"
 axum = { version = "=0.8.9", default-features = false }
-cqrs = { path = "../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../database" }
 jobs = { path = "../jobs" }
 futures = "=0.3.34"
 http = "=1.6.0"
 platform-infra = { path = "../platform-infra" }
-runtime = { path = "../runtime" }
+omni-runtime.workspace = true
+omni-workers.workspace = true
 serde_json = "=1.0.157"
 tower-service = "0.3"
 tracing = "=0.1.44"

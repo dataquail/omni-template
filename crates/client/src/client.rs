@@ -6,7 +6,7 @@ use contracts::cli_todos::{CliCreateTodoPayload, CliTodo};
 use contracts::endpoints::{self, Endpoint};
 use contracts::ids::{OrganizationId, TodoId};
 use http::{Request, header};
-use runtime::HttpClient;
+use omni_runtime::HttpClient;
 use serde::Serialize;
 use serde::de::DeserializeOwned;
 

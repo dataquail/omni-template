@@ -5,9 +5,9 @@ use billing_application::commands::cancel_subscription::command::{
 use billing_application::policies::policies::BillingResource;
 use contracts::billing::{OrgParams, SubscriptionResponse};
 use contracts::http_errors::BadGateway;
-use cqrs::CommandBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, Path, recover_persistence_unavailable};
 

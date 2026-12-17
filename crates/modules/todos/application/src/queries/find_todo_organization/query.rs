@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 use todos_domain::todo::id::TodoId;
 
@@ -27,8 +27,8 @@ impl Message for FindTodoOrganizationQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::OrganizationId;
+    use omni_cqrs::testing::Sample;
     use todos_domain::todo::id::TodoId;
     use uuid::Uuid;
 

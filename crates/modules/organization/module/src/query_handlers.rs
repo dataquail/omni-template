@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use database::Database;
 use kernel::ports::Clock;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use organization_application::queries::find_all_organizations::handler::find_all_organizations_handler;
 use organization_application::queries::find_all_organizations::query::FindAllOrganizationsQuery;
 use organization_application::queries::find_membership::handler::find_membership_handler;

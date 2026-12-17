@@ -1,7 +1,9 @@
 # `platform-infra`
 
 The counterpart of the server's `globals/infrastructure`. An application, interface or
-composition crate builds on these modules:
+composition crate builds on these modules. `database`, `events`, `cqrs_runtime` and `runtime`
+re-export omni-kit (`omni-postgres`, `omni-native`, `omni-workers`, `omni-runtime`; ADR-0048), so
+their reference is omni-kit's READMEs; the rest is this application's own.
 
 | Module          | What it gives                                                                                                                                              |
 | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -13,7 +15,7 @@ composition crate builds on these modules:
 | `email`         | `LogMailer`, `MailpitMailer`, `DailyCappedMailer`, `mailer_live` (refuses `MAILER=cloudflare`)                                                             |
 | `http`          | `route`, `api_router`, `Path`/`Query`/`Payload`, `ApiJson`/`EmptyBody`, `HttpFailure`, `recover_persistence_unavailable`                                   |
 | `observability` | `init_tracing`: JSON logs, plus OTLP/HTTP when `OTLP_URL` is set; service `effect-monorepo-server`                                                         |
-| `runtime`       | `ExecutionContext` (`wait_until` + `drain`), `IssuerTransport` (no redirects followed), the absent `EmailBinding`, `SystemClock`, `SystemCrypto`           |
+| `runtime`       | omni-runtime's `ExecutionContext`, `HttpClient` (no redirects followed), `SystemClock`, `SystemCrypto`; omni-workers' `EmailBinding`                       |
 | `testing`       | `FakeAuthenticator::{super_admin, member}` (`…0001`, `…0002`), plus `kernel`'s fakes (`testing` feature)                                                   |
 
 ## Writing an endpoint

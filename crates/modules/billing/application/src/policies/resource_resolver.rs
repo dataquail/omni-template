@@ -1,6 +1,6 @@
-use authz::{BoxResolver, resolver_fn};
 use kernel::ddd::OrganizationId;
 use kernel::ports::AppAuthz;
+use omni_authz::{BoxResolver, resolver_fn};
 
 use crate::policies::policies::BillingResource;
 

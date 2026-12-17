@@ -1,9 +1,9 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
-use cqrs::{AnyEvent, Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::OrganizationId;
+use omni_cqrs::{AnyEvent, Dispatcher, DispatcherOptions, handler, handlers_of};
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 use wallet_application::commands::create_wallet::command::CreateWalletCommand;
 use wallet_imports::organization_access_domain_events::OrganizationCreated;
@@ -13,7 +13,7 @@ use super::event_adapter::subscribe_organization_event_adapter;
 const ORGANIZATION: OrganizationId =
     OrganizationId::new(Uuid::from_u128(0x1111_1111_1111_1111_1111_1111_1111_1111));
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     struct RecordedCommands;
     struct RecordedHandlers {
         create_wallet: CreateWalletCommand,

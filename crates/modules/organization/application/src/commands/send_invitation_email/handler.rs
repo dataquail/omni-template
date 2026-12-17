@@ -1,4 +1,4 @@
-use cqrs::HandlerResult;
+use omni_cqrs::HandlerResult;
 use organization_domain::invitation::specification::with_id;
 use organization_domain::ports::clients::invitation_mailer_client::{
     InvitationMailer, SendInvitationInput,

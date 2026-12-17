@@ -3,9 +3,9 @@ use contracts::http_errors::Forbidden;
 use contracts::organization::{
     OrgMemberParams, OrganizationRoleConflictError, OrganizationRoleConflictReason,
 };
-use cqrs::CommandBus;
 use kernel::ddd::{OrganizationId, UserId};
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::grant_organization_role::command::{
     GrantOrganizationRoleCommand, GrantOrganizationRoleError, OrganizationRoleValueObject,
 };

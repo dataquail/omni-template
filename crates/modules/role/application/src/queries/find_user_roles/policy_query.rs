@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 
 /// A cross-module contract: four modules' ACL adapters read it, so its shape is published.
@@ -27,8 +27,8 @@ impl Message for FindUserRolesQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::UserId;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{FindUserRolesQuery, UserRolesView};

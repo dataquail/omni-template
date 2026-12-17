@@ -10,5 +10,5 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 role-application = { path = "../application" }

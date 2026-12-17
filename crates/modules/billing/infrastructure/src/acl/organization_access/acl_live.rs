@@ -3,8 +3,8 @@ use billing_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use billing_imports::organization_access_queries::{
     FindMembershipQuery, FindUserOrganizationRolesQuery, OrganizationAccessQueries,
 };
-use cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use kernel::ddd::{Failure, OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 
 /// The organization role that confers authority over an organization's billing; deciding it
 /// here keeps the organization module's role vocabulary out of billing's policies.

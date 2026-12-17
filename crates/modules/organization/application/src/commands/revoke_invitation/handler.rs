@@ -1,10 +1,10 @@
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::{Clock, DomainEventBus};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use organization_domain::invitation::errors::InvitationNotFound;
 use organization_domain::invitation::root_ops::revoke;
 use organization_domain::invitation::specification::with_id;
 use organization_domain::ports::repositories::invitation_repository::InvitationRepository;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{RevokeInvitationCommand, RevokeInvitationError};
 

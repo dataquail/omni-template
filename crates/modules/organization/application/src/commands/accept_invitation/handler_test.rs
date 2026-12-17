@@ -1,6 +1,7 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::{InvitationId, OrganizationId, Spec, UserId};
 use kernel::testing::FixedClock;
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use organization_domain::invitation::errors::{
     InvitationAlreadyAccepted, InvitationExpired, InvitationRevoked, InvitationTokenNotFound,
 };
@@ -19,7 +20,6 @@ use organization_infrastructure::repositories::membership::repository_fake::Memb
 use pretty_assertions::assert_eq;
 use time::OffsetDateTime;
 use time::macros::datetime;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{AcceptInvitationCommand, AcceptInvitationError, AcceptedOrganizationId};

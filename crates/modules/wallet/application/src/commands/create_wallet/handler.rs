@@ -1,6 +1,6 @@
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::{Clock, Crypto, DomainEventBus};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use wallet_domain::ports::repositories::wallet_repository::WalletRepository;
 use wallet_domain::wallet::errors::InsertWalletError;
 use wallet_domain::wallet::id::WalletId;

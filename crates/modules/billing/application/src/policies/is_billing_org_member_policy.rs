@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use authz::{BoxCheck, check_fn};
 use billing_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use kernel::ports::{AppAuthz, CurrentUser};
+use omni_authz::{BoxCheck, check_fn};
 
 use crate::policies::resource_resolver::BillingResourceContext;
 

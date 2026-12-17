@@ -12,7 +12,7 @@ workspace = true
 [dependencies]
 axum.workspace = true
 contracts = { path = "../../../contracts" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 kernel = { path = "../../../kernel" }
 platform-infra = { path = "../../../platform-infra" }
 user-application = { path = "../application" }

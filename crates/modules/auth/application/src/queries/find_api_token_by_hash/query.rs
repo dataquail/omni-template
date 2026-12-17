@@ -1,6 +1,6 @@
 use auth_domain::api_token::id::ApiTokenId;
-use cqrs::{Message, Read};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 
 /// The caller hashes the presented token first, so the secret never reaches the bus or a span.
@@ -48,8 +48,8 @@ impl From<PersistenceUnavailable> for FindApiTokenByHashError {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use auth_domain::api_token::id::ApiTokenId;
-    use cqrs::testing::Sample;
     use kernel::ddd::{PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{ApiTokenPrincipalView, FindApiTokenByHashError, FindApiTokenByHashQuery};

@@ -6,10 +6,10 @@ use auth_domain::ports::repositories::auth_identity_repository::AuthIdentityRepo
 use auth_domain::ports::repositories::session_repository::SessionRepository;
 use auth_domain::session::id::SessionId;
 use auth_domain::session::root_ops::{CreateInput, create};
-use cqrs::{Failure, HandlerResult};
 use kernel::ddd::UserId;
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{SignInCommand, SignInError, SignInResult};
 

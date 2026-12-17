@@ -1,8 +1,8 @@
-use authz::{AuthzError, ScopedAuthzError};
 use contracts::ids::OrganizationId as ContractOrganizationId;
 use contracts::organization::OrganizationNotFoundError;
 use kernel::ddd::OrganizationId;
 use kernel::ports::AppAuthz;
+use omni_authz::{AuthzError, ScopedAuthzError};
 use platform_infra::http::{HttpFailure, IntoHttpFailure};
 
 /// The contract's 404 for an organization, as every endpoint of the group words it.

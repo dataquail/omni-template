@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -21,8 +21,8 @@ impl Message for FindUserIdByEmailQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::UserId;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{FindUserIdByEmailQuery, UserIdByEmail};

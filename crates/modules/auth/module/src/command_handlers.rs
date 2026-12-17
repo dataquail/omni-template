@@ -26,9 +26,9 @@ use auth_domain::ports::repositories::api_token_repository::ApiTokenRepository;
 use auth_domain::ports::repositories::auth_identity_repository::AuthIdentityRepository;
 use auth_domain::ports::repositories::device_grant_repository::DeviceGrantRepository;
 use auth_domain::ports::repositories::session_repository::SessionRepository;
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::UnitOfWork;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
+use omni_unit_of_work::UnitOfWork;
 
 /// The issuer's subject is user-correlatable and the user and device codes are bearer
 /// credentials, so none reaches a span; each handler annotates the ids it resolves.

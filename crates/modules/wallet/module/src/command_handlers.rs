@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::UnitOfWork;
+use omni_cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
+use omni_unit_of_work::UnitOfWork;
 use wallet_application::commands::create_wallet::command::CreateWalletCommand;
 use wallet_application::commands::create_wallet::handler::create_wallet_handler;
 use wallet_application::commands::{WalletCommandGroup, WalletCommandHandlers};

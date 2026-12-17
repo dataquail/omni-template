@@ -1,5 +1,5 @@
 use auth_domain::api_token::id::ApiTokenId;
-use cqrs::{Message, NoFailure, Write};
+use omni_cqrs::{Message, NoFailure, Write};
 use serde::{Deserialize, Serialize};
 
 /// The last-used stamp the authentication middleware fires after every bearer lookup. No sliding
@@ -21,7 +21,7 @@ impl Message for TouchApiTokenCommand {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use auth_domain::api_token::id::ApiTokenId;
-    use cqrs::testing::Sample;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::TouchApiTokenCommand;

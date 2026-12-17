@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use database::rows::OrganizationRow;
 use database::{Database, translate_database_errors};
+use omni_cqrs::HandlerResult;
 
 use super::query::{FindAllOrganizationsQuery, OrganizationView, OrganizationsPage};
 

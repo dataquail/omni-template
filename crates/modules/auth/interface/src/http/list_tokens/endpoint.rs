@@ -3,7 +3,7 @@ use axum::extract::State;
 use contracts::auth_tokens::ApiTokenSummary;
 use contracts::datetime::DateTimeUtc;
 use contracts::ids::ApiTokenId;
-use cqrs::QueryBus;
+use omni_cqrs::QueryBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, recover_persistence_unavailable};
 

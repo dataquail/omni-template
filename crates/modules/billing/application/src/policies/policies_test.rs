@@ -1,10 +1,10 @@
 use std::sync::Arc;
 
-use authz::{AuthzError, HasPermissions, PolicyRegistry, ResourceResolverRegistry};
 use billing_infrastructure::acl::organization_access::acl_fake::OrganizationAccessFake;
 use billing_infrastructure::acl::platform_roles::acl_fake::PlatformRolesFake;
 use kernel::ddd::{OrganizationId, UserId};
 use kernel::ports::{Action, AppAuthz, CurrentUser};
+use omni_authz::{AuthzError, HasPermissions, PolicyRegistry, ResourceResolverRegistry};
 use pretty_assertions::assert_eq;
 use uuid::Uuid;
 

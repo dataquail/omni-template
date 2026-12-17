@@ -4,7 +4,7 @@ use billing_module::platform::{
     BillingCommandGroup, BillingEnvironment, BillingModule, BillingQueryGroup, BillingResource,
     billing_event_span_attributes, billing_routes,
 };
-use cqrs::{BusOptions, Read, Write};
+use omni_cqrs::{BusOptions, Read, Write};
 
 use super::organization::organization;
 use super::role::role;

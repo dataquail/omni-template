@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{InvitationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Write};
 use organization_domain::invitation::errors::InvitationEmailUndelivered;
 use serde::{Deserialize, Serialize};
 
@@ -40,8 +40,8 @@ impl From<PersistenceUnavailable> for SendInvitationEmailError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{InvitationId, PersistenceUnavailable};
+    use omni_cqrs::testing::Sample;
     use organization_domain::invitation::errors::InvitationEmailUndelivered;
     use uuid::Uuid;
 

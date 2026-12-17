@@ -2,7 +2,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use axum::Router;
-use cqrs::{BusOptions, DuplicateSubscriptionName, Read, Write};
+use omni_cqrs::{BusOptions, DuplicateSubscriptionName, Read, Write};
 use organization_module::module::OrganizationEnvironment;
 use organization_module::platform::{
     OrganizationCommandGroup, OrganizationModule, OrganizationQueryGroup, OrganizationResource,

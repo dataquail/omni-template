@@ -8,3 +8,6 @@ pub mod specification;
 mod root_ops_test;
 #[cfg(test)]
 mod specification_test;
+
+#[cfg(test)]
+mod id_test;

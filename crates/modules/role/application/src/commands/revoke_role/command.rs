@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use role_domain::roles::errors::DoesNotHaveRole;
 use role_domain::roles::role_value_object::RoleValueObject;
 use serde::{Deserialize, Serialize};
@@ -41,8 +41,8 @@ impl From<PersistenceUnavailable> for RevokeRoleError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use role_domain::roles::errors::DoesNotHaveRole;
     use role_domain::roles::role_value_object::RoleValueObject;
     use uuid::Uuid;

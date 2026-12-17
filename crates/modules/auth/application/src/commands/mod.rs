@@ -8,7 +8,7 @@ pub mod start_device_grant;
 pub mod touch_api_token;
 pub mod touch_session;
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     pub struct AuthCommandGroup;
     pub struct AuthCommandHandlers {
         sign_in: sign_in::command::SignInCommand,

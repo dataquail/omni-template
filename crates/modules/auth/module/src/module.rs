@@ -10,8 +10,8 @@ use auth_infrastructure::repositories::auth_identity::repository_live::AuthIdent
 use auth_infrastructure::repositories::device_grant::repository_live::DeviceGrantRepositoryLive;
 use auth_infrastructure::repositories::session::repository_live::SessionRepositoryLive;
 use auth_interface::http::endpoint_groups::AuthHttpDeps;
-use cqrs::Dispatcher;
 use kernel::ports::{Clock, Crypto};
+use omni_cqrs::Dispatcher;
 use platform_infra::auth::CookieCodec;
 use platform_infra::config::Redacted;
 use platform_infra::cqrs_runtime::CqrsRuntime;

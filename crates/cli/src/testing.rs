@@ -8,7 +8,7 @@ use async_trait::async_trait;
 use client::{Client, Credentials, KeychainSecretStore, SettingsFile};
 use http::{Request, Response};
 use keyring_core::mock;
-use runtime::{HttpClient, HttpClientError};
+use omni_runtime::{HttpClient, HttpClientError};
 use uuid::Uuid;
 
 use crate::{Cli, Context, Output, run};

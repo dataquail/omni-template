@@ -1,5 +1,5 @@
-use authz::{BoxCheck, check_fn};
 use kernel::ports::{AppAuthz, CurrentUser};
+use omni_authz::{BoxCheck, check_fn};
 
 use crate::policies::is_member_policy::UserOrganizationLookup;
 use crate::queries::find_organization_by_id::query::OrganizationByIdView;

@@ -22,7 +22,8 @@ axum = { workspace = true, features = ["http1", "tokio"] }
 database = { path = "../database", features = ["sockets"] }
 jobs = { path = "../jobs" }
 platform-infra = { path = "../platform-infra", features = ["otlp"] }
-runtime = { path = "../runtime" }
+omni-native.workspace = true
+omni-runtime.workspace = true
 thiserror.workspace = true
 tokio = { workspace = true, features = ["net", "signal"] }
 tower.workspace = true
@@ -36,5 +37,5 @@ database = { path = "../database", features = ["testing"] }
 platform-infra = { path = "../platform-infra", features = ["otlp", "testing"] }
 pretty_assertions.workspace = true
 tokio = { workspace = true, features = ["test-util"] }
-cqrs = { path = "../libs/cqrs" }
+omni-cqrs.workspace = true
 serde.workspace = true

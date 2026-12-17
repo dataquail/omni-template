@@ -6,9 +6,9 @@ use auth_domain::device_grant::specification::{is_expired, with_code_hash};
 use auth_domain::domain_services::credential_hash::domain_service::credential_hash;
 use auth_domain::ports::repositories::api_token_repository::ApiTokenRepository;
 use auth_domain::ports::repositories::device_grant_repository::DeviceGrantRepository;
-use cqrs::{Failure, HandlerResult};
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{PollDeviceGrantCommand, PollDeviceGrantError};
 use crate::commands::mint_api_token::handler::{MintInputs, mint_api_token_core};

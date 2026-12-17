@@ -3,7 +3,7 @@ pub mod create_todo;
 pub mod delete_todo;
 pub mod update_todo;
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     pub struct TodoCommandGroup;
     pub struct TodoCommandHandlers {
         create_todo: create_todo::command::CreateTodoCommand,

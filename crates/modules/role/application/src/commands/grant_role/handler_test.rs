@@ -1,5 +1,6 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::UserId;
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
 use role_domain::ports::repositories::roles_repository::RolesRepository;
 use role_domain::roles::errors::{AlreadyHasRole, CannotPromoteSelf};
@@ -7,7 +8,6 @@ use role_domain::roles::events::RoleGranted;
 use role_domain::roles::role_value_object::RoleValueObject::SuperAdmin;
 use role_domain::roles::specification::for_user;
 use role_infrastructure::repositories::roles::repository_fake::RolesRepositoryFake;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{GrantRoleCommand, GrantRoleError};

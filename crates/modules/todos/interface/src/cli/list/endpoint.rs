@@ -1,9 +1,9 @@
 use axum::extract::State;
 use contracts::cli_todos::{CliTodo, ListSuccess, OrgParams};
 use contracts::ids::TodoId;
-use cqrs::QueryBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::QueryBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, IntoHttpFailure, Path};
 use todos_application::policies::policies::TodoCollectionResource;

@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use organization_application::queries::OrganizationQueryGroup;
 use organization_application::queries::find_all_organizations::query::FindAllOrganizationsQuery;
 use organization_application::queries::find_membership::policy_query::FindMembershipQuery;

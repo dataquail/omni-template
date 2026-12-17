@@ -10,9 +10,9 @@ use auth_application::queries::list_my_api_tokens::handler::list_my_api_tokens_h
 use auth_application::queries::list_my_api_tokens::query::ListMyApiTokensQuery;
 use auth_application::queries::{AuthQueryGroup, AuthQueryHandlers};
 use auth_domain::ports::acl::platform_roles_acl::PlatformRoles;
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use database::Database;
 use kernel::ports::Clock;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 
 /// A token hash is secret-derived and never reaches a span; a session id is an opaque UUID.
 fn span_attributes() -> SpanAttributes<AuthQueryGroup> {

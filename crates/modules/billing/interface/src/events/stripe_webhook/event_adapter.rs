@@ -2,7 +2,7 @@ use billing_application::commands::sync_subscription::command::SyncSubscriptionC
 use billing_domain::webhook_event::events::{
     StripeSubscriptionSnapshot, StripeWebhookEvent, StripeWebhookIngested, SubscriptionEventType,
 };
-use cqrs::{Dispatcher, EventBus, EventResult, Failure, Group, InGroup};
+use omni_cqrs::{Dispatcher, EventBus, EventResult, Failure, Group, InGroup};
 
 const CANCELED: &str = "canceled";
 

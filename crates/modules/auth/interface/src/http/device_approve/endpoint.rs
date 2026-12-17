@@ -4,7 +4,7 @@ use auth_application::commands::approve_device_grant::command::{
 use axum::extract::State;
 use contracts::auth_device::DeviceApprovalPayload;
 use contracts::http_errors::{Gone, NotFound};
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{EmptyBody, HttpFailure, Payload, recover_persistence_unavailable};
 

@@ -1,7 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use cqrs::{BusOptions, Read, Write};
+use omni_cqrs::{BusOptions, Read, Write};
 use user_module::platform::{
     UserCommandGroup, UserModule, UserQueryGroup, user_event_span_attributes, user_routes,
 };

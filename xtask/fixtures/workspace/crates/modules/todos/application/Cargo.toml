@@ -8,9 +8,9 @@ publish = false
 [dependencies]
 todos-domain = { path = "../domain" }
 kernel = { path = "../../../../crates/kernel" }
-cqrs = { path = "../../../../crates/libs/cqrs" }
-unit-of-work = { path = "../../../../crates/libs/unit-of-work" }
-authz = { path = "../../../../crates/libs/authz" }
+omni-cqrs = { path = "../../../../vendor/omni-cqrs" }
+omni-unit-of-work = { path = "../../../../vendor/omni-unit-of-work" }
+omni-authz = { path = "../../../../vendor/omni-authz" }
 database = { path = "../../../../crates/database" }
 
 [lints]

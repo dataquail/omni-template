@@ -111,7 +111,7 @@ pub fn message_source(kind: Kind, names: &Names) -> String {
     let message = format!("{}{}", names.pascal, kind.suffix());
     let side = kind.side();
     format!(
-        "use cqrs::{{Message, NoFailure, {side}}};
+        "use omni_cqrs::{{Message, NoFailure, {side}}};
 use serde::{{Deserialize, Serialize}};
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
@@ -127,7 +127,7 @@ impl Message for {message} {{
 
 #[cfg(any(test, feature = \"testing\"))]
 mod samples {{
-    use cqrs::testing::Sample;
+    use omni_cqrs::testing::Sample;
 
     use super::{message};
 
@@ -148,7 +148,7 @@ pub fn handler_source(kind: Kind, names: &Names) -> String {
     let snake = &names.snake;
     let camel = &names.camel;
     format!(
-        "use cqrs::HandlerResult;
+        "use omni_cqrs::HandlerResult;
 
 use super::{module}::{message};
 
@@ -464,8 +464,8 @@ mod tests {
 
     #[test]
     fn the_dispatcher_imports_and_binds_the_handler_first() {
-        let dispatcher = "use cqrs::handler;\nuse todos_application::queries::TodoQueryHandlers;\n\nfn q() {\n    Dispatcher::new(\n        handlers_of(TodoQueryHandlers {\n            list_todos: handler(list),\n        }),\n    )\n}\n";
-        let expected = "use cqrs::handler;\nuse todos_application::queries::TodoQueryHandlers;\nuse todos_application::queries::archive_todo::query::ArchiveTodoQuery;\nuse todos_application::queries::archive_todo::handler::archive_todo_handler;\n\nfn q() {\n    Dispatcher::new(\n        handlers_of(TodoQueryHandlers {\n            archive_todo: handler(move |query: ArchiveTodoQuery| async move { archive_todo_handler(query).await }),\n            list_todos: handler(list),\n        }),\n    )\n}\n";
+        let dispatcher = "use omni_cqrs::handler;\nuse todos_application::queries::TodoQueryHandlers;\n\nfn q() {\n    Dispatcher::new(\n        handlers_of(TodoQueryHandlers {\n            list_todos: handler(list),\n        }),\n    )\n}\n";
+        let expected = "use omni_cqrs::handler;\nuse todos_application::queries::TodoQueryHandlers;\nuse todos_application::queries::archive_todo::query::ArchiveTodoQuery;\nuse todos_application::queries::archive_todo::handler::archive_todo_handler;\n\nfn q() {\n    Dispatcher::new(\n        handlers_of(TodoQueryHandlers {\n            archive_todo: handler(move |query: ArchiveTodoQuery| async move { archive_todo_handler(query).await }),\n            list_todos: handler(list),\n        }),\n    )\n}\n";
         assert_eq!(
             register_in_file(
                 dispatcher,

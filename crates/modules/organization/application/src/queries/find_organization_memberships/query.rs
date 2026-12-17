@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -29,8 +29,8 @@ impl Message for FindOrganizationMembershipsQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, UserId};
+    use omni_cqrs::testing::Sample;
     use time::OffsetDateTime;
     use uuid::Uuid;
 

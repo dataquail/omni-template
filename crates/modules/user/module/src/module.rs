@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use cqrs::Dispatcher;
 use kernel::ports::{Clock, Crypto};
+use omni_cqrs::Dispatcher;
 use platform_infra::cqrs_runtime::CqrsRuntime;
 use user_application::commands::UserCommandGroup;
 use user_application::queries::UserQueryGroup;

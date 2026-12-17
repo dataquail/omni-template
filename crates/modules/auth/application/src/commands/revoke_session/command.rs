@@ -1,5 +1,5 @@
 use auth_domain::session::id::SessionId;
-use cqrs::{Message, NoFailure, Write};
+use omni_cqrs::{Message, NoFailure, Write};
 use serde::{Deserialize, Serialize};
 
 /// Dispatched by logout. Idempotent and unfailing: a missing or already-revoked session, or a
@@ -20,7 +20,7 @@ impl Message for RevokeSessionCommand {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use auth_domain::session::id::SessionId;
-    use cqrs::testing::Sample;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::RevokeSessionCommand;

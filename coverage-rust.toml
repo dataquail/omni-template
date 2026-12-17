@@ -5,6 +5,6 @@ exclude_packages = ["platform-worker", "xtask"]
 ignore_filename_regex = '(_test\.rs$|/tests/|/src/bin/)'
 
 [floors]
-lines = 91
-regions = 87
+lines = 92
+regions = 88
 functions = 88

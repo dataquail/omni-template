@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 use user_application::queries::UserQueryGroup;
 use user_application::queries::find_user_id_by_email::query::FindUserIdByEmailQuery;

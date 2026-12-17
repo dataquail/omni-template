@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 use user_domain::user::errors::{InsertUserError, UserAlreadyExists};
 
@@ -56,8 +56,8 @@ impl From<PersistenceUnavailable> for CreateUserError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use user_domain::user::errors::UserAlreadyExists;
     use uuid::Uuid;
 

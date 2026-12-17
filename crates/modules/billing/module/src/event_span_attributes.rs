@@ -2,7 +2,7 @@ use billing_domain::subscription::events::{
     SubscriptionCanceled, SubscriptionStarted, SubscriptionStatusChanged,
 };
 use billing_domain::webhook_event::events::StripeWebhookIngested;
-use cqrs::EventSpanAttributes;
+use omni_cqrs::EventSpanAttributes;
 
 pub fn billing_event_span_attributes() -> EventSpanAttributes {
     EventSpanAttributes::new()

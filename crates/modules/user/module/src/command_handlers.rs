@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::UnitOfWork;
+use omni_cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
+use omni_unit_of_work::UnitOfWork;
 use user_application::commands::create_user::command::CreateUserCommand;
 use user_application::commands::create_user::handler::create_user_handler;
 use user_application::commands::delete_user::command::DeleteUserCommand;

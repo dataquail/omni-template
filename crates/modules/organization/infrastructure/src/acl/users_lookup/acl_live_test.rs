@@ -1,5 +1,5 @@
-use cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::UserId;
+use omni_cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use organization_domain::ports::acl::users_lookup_acl::{UserLookupView, UsersLookup};
 use organization_imports::user_access_queries::{AddressView, FindUsersByIdsQuery, UserView};
 use pretty_assertions::assert_eq;
@@ -11,7 +11,7 @@ use super::acl_live::UsersLookupLive;
 const USER_A: UserId = UserId::new(Uuid::from_u128(0xaaaa_aaaa_aaaa_aaaa_aaaa_aaaa_aaaa_aaaa));
 const USER_B: UserId = UserId::new(Uuid::from_u128(0xbbbb_bbbb_bbbb_bbbb_bbbb_bbbb_bbbb_bbbb));
 
-cqrs::query_group! {
+omni_cqrs::query_group! {
     struct StubUserQueries;
     struct StubUserHandlers {
         find_users_by_ids: FindUsersByIdsQuery,

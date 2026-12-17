@@ -1,7 +1,7 @@
-use authz::ResolveError;
-use cqrs::{Dispatcher, DispatcherOptions, Failure, handler, handlers_of};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
 use kernel::ports::AppAuthz;
+use omni_authz::ResolveError;
+use omni_cqrs::{Dispatcher, DispatcherOptions, Failure, handler, handlers_of};
 use pretty_assertions::assert_eq;
 use todos_domain::todo::id::TodoId;
 use uuid::Uuid;

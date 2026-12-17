@@ -1,7 +1,7 @@
 use axum::extract::State;
 use contracts::organization::{MembershipNotFoundError, OrgParams};
-use cqrs::CommandBus;
 use kernel::ddd::OrganizationId;
+use omni_cqrs::CommandBus;
 use organization_application::commands::leave_organization::command::{
     LeaveOrganizationCommand, LeaveOrganizationError,
 };

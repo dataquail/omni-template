@@ -7,7 +7,7 @@ pub mod role_access_queries {
         FindUserRolesQuery, UserRolesView,
     };
 
-    cqrs::subset! {
+    omni_cqrs::subset! {
         pub struct RoleAccessQueries = RoleQueryGroup { FindUserRolesQuery }
     }
 }

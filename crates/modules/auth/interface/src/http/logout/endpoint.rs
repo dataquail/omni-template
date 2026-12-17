@@ -4,7 +4,7 @@ use axum::Extension;
 use axum::extract::State;
 use axum::http::HeaderMap;
 use axum::response::Response;
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::auth::read_cookie;
 use platform_infra::http::HttpFailure;
 

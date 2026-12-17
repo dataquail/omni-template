@@ -1,8 +1,8 @@
-use cqrs::HandlerResult;
 use database::rows::SessionRow;
 use database::{Database, translate_database_errors};
 use kernel::ddd::UserId;
 use kernel::ports::Clock;
+use omni_cqrs::HandlerResult;
 
 use super::query::{FindSessionError, FindSessionQuery, SessionLifecycle, SessionView};
 

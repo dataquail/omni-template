@@ -1,6 +1,7 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::{InvitationId, OrganizationId, UserId};
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use organization_domain::invitation::errors::{
     InvitationAlreadyAccepted, InvitationAlreadyRevoked,
 };
@@ -13,7 +14,6 @@ use organization_infrastructure::repositories::invitation::repository_fake::Invi
 use pretty_assertions::assert_eq;
 use time::OffsetDateTime;
 use time::macros::datetime;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{ResendInvitationCommand, ResendInvitationError};

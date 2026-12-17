@@ -2,9 +2,9 @@ use axum::extract::State;
 use billing_application::policies::policies::BillingResource;
 use billing_application::queries::find_subscription_by_organization::query::FindSubscriptionByOrganizationQuery;
 use contracts::billing::{OrgParams, SubscriptionResponse};
-use cqrs::QueryBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::QueryBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, Path};
 

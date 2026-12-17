@@ -1,5 +1,5 @@
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use database::Database;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use role_application::queries::find_user_roles::handler::find_user_roles_handler;
 use role_application::queries::find_user_roles::policy_query::FindUserRolesQuery;
 use role_application::queries::{RoleQueryGroup, RoleQueryHandlers};

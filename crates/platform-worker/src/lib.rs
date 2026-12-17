@@ -8,7 +8,6 @@
 //! and cqrs' `catch_unwind` cannot turn it into the dispatch's defect here. The workspace's clippy
 //! denies and the xtask's `*-no-panics` rules keep panics out of the application.
 
-mod adapters;
 mod telemetry;
 
 use std::sync::Arc;
@@ -26,9 +25,9 @@ use tower_service::Service;
 use url::Url;
 use worker::{Context, Env, HttpRequest, MessageBatch, event};
 
-use runtime::FetchHttpClient;
+use omni_runtime::FetchHttpClient;
 
-use crate::adapters::{CloudflareDomainEventQueue, CloudflareEmailBinding, WorkerMessage};
+use omni_workers::{CloudflareDomainEventQueue, CloudflareEmailBinding, WorkerMessage};
 
 const OUTBOX_SWEEP_CRON: &str = "* * * * *";
 const SESSION_PURGE_CRON: &str = "0 * * * *";
@@ -76,7 +75,7 @@ fn platform(env: &Env) -> worker::Result<Platform> {
     let database_url = hyperdrive_connection_string(env, "APP_DB")?;
     let config = Config::from_lookup(|name| lookup(env, &database_url, name)).map_err(failed)?;
     telemetry::begin_invocation(config.otlp_url.as_ref());
-    let database = runtime::connect_database(&database_url).map_err(failed)?;
+    let database = omni_workers::connect_database(&database_url).map_err(failed)?;
     Ok(Platform { config, database })
 }
 
@@ -107,7 +106,7 @@ impl Invocation {
 fn build(env: &Env) -> worker::Result<Invocation> {
     let Platform { config, database } = platform(env)?;
     let otlp_url = config.otlp_url.clone();
-    let http: Arc<dyn HttpClient> = runtime::outbound_http_client().map_err(failed)?;
+    let http: Arc<dyn HttpClient> = omni_runtime::outbound_http_client().map_err(failed)?;
     let issuer = Arc::new(FetchHttpClient::service_binding(env.service("IDENTITY")?));
     let mailer = mailer_live(
         &config,

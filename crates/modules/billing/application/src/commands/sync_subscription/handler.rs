@@ -1,9 +1,9 @@
 use billing_domain::ports::repositories::subscription_repository::SubscriptionRepository;
 use billing_domain::subscription::root_ops::{ApplyStatusInput, apply_status};
 use billing_domain::subscription::specification::with_stripe_subscription_id;
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::{Clock, DomainEventBus};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::SyncSubscriptionCommand;
 

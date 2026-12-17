@@ -1,7 +1,7 @@
 use axum::extract::State;
 use contracts::cli_organization::{CliOrganization, ListMineSuccess};
 use contracts::ids::OrganizationId;
-use cqrs::QueryBus;
+use omni_cqrs::QueryBus;
 use organization_application::queries::find_my_organizations::query::{
     FindMyOrganizationsQuery, MyOrganizationView,
 };

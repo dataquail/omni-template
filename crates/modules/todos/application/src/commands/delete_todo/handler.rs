@@ -1,4 +1,4 @@
-use cqrs::HandlerResult;
+use omni_cqrs::HandlerResult;
 use todos_domain::ports::repositories::todos_repository::TodosRepository;
 
 use super::command::{DeleteTodoCommand, DeleteTodoError};
