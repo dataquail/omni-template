@@ -416,12 +416,28 @@ message = """
 platform-native is the native entrypoint (ADR-0045): one process on a current-thread tokio \
 runtime serving app's router with axum, consuming platform.event_queue and running the crons \
 in-process. It names app, platform-infra, jobs, database and runtime (the reqwest client and the \
-socket pool) — never a module directly."""
+socket pool) — never a module directly. It also composes the application for one client process \
+and serves it in memory as the client crate's in-process transport (ADR-0047)."""
 workspace = ["app", "platform-infra", "jobs", "database", "runtime"]
-external = ["axum", "tokio", "thiserror", "tracing"]
-dev_workspace = ["cqrs"]
-dev_external = ["pretty_assertions", "serde", "tower"]
+external = ["async-trait", "axum", "tokio", "thiserror", "tower", "tracing"]
+dev_workspace = ["client", "contracts", "cqrs"]
+dev_external = ["pretty_assertions", "serde", "uuid"]
 probe = { path = "crates/platform-native", dependency = "todos-module" }
+
+[[crate]]
+id = "client"
+path = "crates/client"
+package = "client"
+message = """
+client is the typed CliApi (ADR-0047): one method per endpoint of the contracts' table, sent over \
+runtime's HttpClient port — reqwest to a server, or platform-native's router in memory — and the \
+credential store the CLI and the MCP server share (the token in a keyring store, the default \
+organization in a file). It names contracts and runtime only: never the application, so a tool \
+that only speaks HTTP does not compile the server."""
+workspace = ["contracts", "runtime"]
+external = ["http", "keyring", "keyring-core", "serde", "serde_json", "thiserror"]
+dev_external = ["async-trait", "pretty_assertions", "tokio", "uuid"]
+probe = { path = "crates/client", dependency = "app" }
 
 [[crate]]
 id = "test-support"

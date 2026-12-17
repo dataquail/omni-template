@@ -31,6 +31,7 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 | `runtime`                                    | every host difference (ADR-0045): background work, clock, randomness, outbound HTTP, database connections     |
 | `database`                                   | the Postgres client, row decoding, `migrations/*.sql` and the migrator bin; the only crate naming the driver  |
 | `contracts`                                  | the Rust mirror of `packages/contracts`' wire types, pinned by golden fixtures                                |
+| `client`                                     | the typed `CliApi` over HTTP or the app in-process, and the credential store (keychain), ADR-0047             |
 | `jobs`                                       | cron jobs (session purge), run by the Worker's `scheduled` handler                                            |
 | `test-support`                               | the test composition root: integration database, `ServerSuite`, in-memory HTTP client, fakes                  |
 | `xtask`                                      | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`, `mutants`, `new`                                 |
