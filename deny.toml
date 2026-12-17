@@ -49,6 +49,7 @@ deny = [
     "app",
     "platform-worker",
     "platform-native",
+    "mcp",
     "worker",
     "test-support",
     "runtime",

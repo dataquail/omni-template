@@ -3,7 +3,11 @@ use std::sync::Arc;
 use keyring_core::{CredentialStore, Error, mock};
 use pretty_assertions::assert_eq;
 
-use crate::{CredentialError, KeychainSecretStore, SecretStore};
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use crate::{
+    CredentialError, KeychainSecretStore, LazySecretStore, SecretStore, UnavailableSecretStore,
+};
 
 fn mock_store() -> Arc<CredentialStore> {
     mock::Store::new().unwrap()
@@ -85,5 +89,36 @@ fn a_refused_write_is_a_keychain_error() {
     assert!(
         matches!(refused, Err(CredentialError::Keychain(_))),
         "{refused:?}"
+    );
+}
+
+#[test]
+fn an_unavailable_keychain_refuses_every_call_with_its_reason() {
+    let reason = CredentialError::KeychainUnavailable("no secret service".to_owned());
+    let secrets = UnavailableSecretStore::new(reason.clone());
+
+    assert_eq!(
+        (secrets.read(), secrets.write("pat"), secrets.clear()),
+        (Err(reason.clone()), Err(reason.clone()), Err(reason))
+    );
+}
+
+#[test]
+fn a_lazy_store_opens_once_on_first_use_and_never_before() {
+    let opened = Arc::new(AtomicUsize::new(0));
+    let counted = Arc::clone(&opened);
+    let lazy = LazySecretStore::new(move || {
+        counted.fetch_add(1, Ordering::SeqCst);
+        Arc::new(KeychainSecretStore::over(mock_store()))
+    });
+    let before = opened.load(Ordering::SeqCst);
+
+    lazy.write("pat_secret").unwrap();
+    let read = lazy.read();
+    lazy.clear().unwrap();
+
+    assert_eq!(
+        (before, read, opened.load(Ordering::SeqCst)),
+        (0, Ok(Some("pat_secret".to_owned())), 1)
     );
 }

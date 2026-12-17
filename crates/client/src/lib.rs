@@ -15,7 +15,7 @@ pub use client::Client;
 pub use client_environment::{ClientEnvironment, DEFAULT_API_URL, TransportKind, UnknownTransport};
 pub use client_error::ClientError;
 pub use credentials::{CredentialError, Credentials, SecretStore};
-pub use keychain_secret_store::KeychainSecretStore;
+pub use keychain_secret_store::{KeychainSecretStore, LazySecretStore, UnavailableSecretStore};
 pub use settings_file::{Settings, SettingsFile};
 
 #[cfg(test)]

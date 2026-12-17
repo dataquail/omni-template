@@ -1,4 +1,4 @@
-use std::sync::Arc;
+use std::sync::{Arc, OnceLock};
 
 use keyring_core::{CredentialStore, Entry, Error};
 
@@ -62,5 +62,73 @@ impl SecretStore for KeychainSecretStore {
             Ok(()) | Err(Error::NoEntry) => Ok(()),
             Err(error) => Err(refused(error)),
         }
+    }
+}
+
+/// Stands in when the platform has no keychain (a headless Linux CI runner): every call fails
+/// with the reason, while `APP_API_TOKEN` still authenticates.
+pub struct UnavailableSecretStore {
+    reason: CredentialError,
+}
+
+impl UnavailableSecretStore {
+    pub fn new(reason: CredentialError) -> Self {
+        Self { reason }
+    }
+}
+
+impl SecretStore for UnavailableSecretStore {
+    fn read(&self) -> Result<Option<String>, CredentialError> {
+        Err(self.reason.clone())
+    }
+
+    fn write(&self, _: &str) -> Result<(), CredentialError> {
+        Err(self.reason.clone())
+    }
+
+    fn clear(&self) -> Result<(), CredentialError> {
+        Err(self.reason.clone())
+    }
+}
+
+/// Opens its store on first use, so a run that never needs the keychain (a token from
+/// `APP_API_TOKEN`, `--help`) never touches it.
+pub struct LazySecretStore {
+    open: Box<dyn Fn() -> Arc<dyn SecretStore> + Send + Sync>,
+    opened: OnceLock<Arc<dyn SecretStore>>,
+}
+
+impl LazySecretStore {
+    pub fn new(open: impl Fn() -> Arc<dyn SecretStore> + Send + Sync + 'static) -> Self {
+        Self {
+            open: Box::new(open),
+            opened: OnceLock::new(),
+        }
+    }
+
+    /// The platform keychain, or the reason it is unavailable.
+    pub fn platform() -> Self {
+        Self::new(|| match KeychainSecretStore::platform() {
+            Ok(keychain) => Arc::new(keychain),
+            Err(reason) => Arc::new(UnavailableSecretStore::new(reason)),
+        })
+    }
+
+    fn store(&self) -> &Arc<dyn SecretStore> {
+        self.opened.get_or_init(|| (self.open)())
+    }
+}
+
+impl SecretStore for LazySecretStore {
+    fn read(&self) -> Result<Option<String>, CredentialError> {
+        self.store().read()
+    }
+
+    fn write(&self, secret: &str) -> Result<(), CredentialError> {
+        self.store().write(secret)
+    }
+
+    fn clear(&self) -> Result<(), CredentialError> {
+        self.store().clear()
     }
 }

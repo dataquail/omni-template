@@ -440,6 +440,34 @@ dev_external = ["async-trait", "pretty_assertions", "tokio", "uuid"]
 probe = { path = "crates/client", dependency = "app" }
 
 [[crate]]
+id = "cli"
+path = "crates/cli"
+package = "cli"
+message = """
+cli is `org`, the command-line client (ADR-0047): clap over the client crate. Its binary is a \
+composition root of one: it reads the environment and picks the transport — runtime's reqwest \
+client, or platform-native's in-process host over the server's Config — so it names those and \
+never the application or a module directly."""
+workspace = ["client", "contracts", "platform-infra", "platform-native", "runtime"]
+external = ["clap", "serde", "serde_json", "tokio"]
+dev_workspace = ["database"]
+dev_external = ["async-trait", "http", "keyring-core", "pretty_assertions", "uuid"]
+probe = { path = "crates/cli", dependency = "app" }
+
+[[crate]]
+id = "mcp"
+path = "crates/mcp"
+package = "mcp"
+message = """
+mcp is `org-mcp`, the MCP server (ADR-0047): one rmcp tool per CLI endpoint over the client crate, \
+served on stdio or as streamable HTTP with axum. Like cli, its binary picks the transport, so it \
+names client, platform-native, platform-infra and runtime — never the application or a module."""
+workspace = ["client", "contracts", "platform-infra", "platform-native", "runtime"]
+external = ["axum", "clap", "rmcp", "schemars", "serde", "serde_json", "tokio"]
+dev_external = ["async-trait", "http", "keyring-core", "pretty_assertions"]
+probe = { path = "crates/mcp", dependency = "app" }
+
+[[crate]]
 id = "test-support"
 path = "crates/test-support"
 package = "test-support"

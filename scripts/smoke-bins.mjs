@@ -1,37 +1,50 @@
 #!/usr/bin/env node
-// Runs the bundled `org` and `org-mcp` binaries the way a user does — plain node
-// on the built file — so a bundle that cannot resolve a module fails CI.
+// Runs the Rust `org` and `org-mcp` binaries (ADR-0047) the way a user does, so a binary that
+// cannot start, parse its arguments or answer an MCP `initialize` fails CI.
 import { spawn, spawnSync } from "node:child_process";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
-const CLI = join(ROOT, "packages/cli/build/bin/main.js");
-const MCP = join(ROOT, "packages/mcp/build/bin/main.js");
+const EXE = process.platform === "win32" ? ".exe" : "";
+const CLI = join(ROOT, `target/debug/org${EXE}`);
+const MCP = join(ROOT, `target/debug/org-mcp${EXE}`);
+
+// No keychain, no browser and no server: what the binaries must survive on a CI runner.
+const env = { ...process.env, NO_BROWSER: "1", APP_API_URL: "http://127.0.0.1:9" };
 
 const fail = (message) => {
   console.error(`✗ ${message}`);
   process.exit(1);
 };
 
-const cli = spawnSync(process.execPath, [CLI, "--help"], { encoding: "utf8" });
-if (cli.status !== 0 || !cli.stdout.includes("USAGE")) {
+const cli = spawnSync(CLI, ["--help"], { encoding: "utf8", env });
+if (cli.status !== 0 || !cli.stdout.includes("Usage:")) {
   fail(`org --help exited ${cli.status}\n${cli.stderr}`);
 }
 console.log("✓ org --help");
+
+const offline = spawnSync(CLI, ["--json", "orgs", "list"], {
+  encoding: "utf8",
+  env: { ...env, APP_API_TOKEN: "pat_smoke" },
+});
+if (offline.status !== 1 || !offline.stderr.includes("Could not reach the server")) {
+  fail(`org orgs list against no server exited ${offline.status}\n${offline.stderr}`);
+}
+console.log("✓ org orgs list fails cleanly with no server");
 
 const initialize = {
   jsonrpc: "2.0",
   id: 1,
   method: "initialize",
   params: {
-    protocolVersion: "2024-11-05",
+    protocolVersion: "2025-06-18",
     capabilities: {},
     clientInfo: { name: "smoke-bins", version: "0" },
   },
 };
 
-const mcp = spawn(process.execPath, [MCP], { stdio: ["pipe", "pipe", "pipe"] });
+const mcp = spawn(MCP, [], { stdio: ["pipe", "pipe", "pipe"], env });
 let stdout = "";
 let stderr = "";
 const timer = setTimeout(() => {
