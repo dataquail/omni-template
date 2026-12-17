@@ -11,6 +11,8 @@ publish = false
 
 [workspace.lints.rust]
 unsafe_code = "forbid"
+rust_2018_idioms = { level = "warn", priority = -1 }
+unreachable_pub = "warn"
 unused_extern_crates = "warn"
 unused_import_braces = "warn"
 unused_lifetimes = "warn"
@@ -22,6 +24,28 @@ unused_qualifications = "warn"
 unused_workspace_dependencies = "allow"
 
 [workspace.lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+must_use_candidate = "allow"
+# Doc comments are not the documentation here; tests are.
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+module_name_repetitions = "allow"
+# Its fix spells an empty literal with its element type: `[] as [Uuid; 0]` reads worse than `is_empty()`.
+assert_is_empty = "allow"
+# Flags `route` beside `routes`; names are reviewed, not edit-distanced.
+similar_names = "allow"
+# An async trait method is async because its trait is, awaited or not.
+unused_async_trait_impl = "allow"
+
+derive_partial_eq_without_eq = "warn"
+redundant_clone = "warn"
+
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+wildcard_enum_match_arm = "warn"
+clone_on_ref_ptr = "warn"
+str_to_string = "warn"
+
 unwrap_used = "deny"
 expect_used = "deny"
 panic = "deny"

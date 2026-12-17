@@ -12,6 +12,7 @@ pub struct Outcome<E> {
     pub events: Vec<E>,
 }
 
+#[derive(Clone, Copy)]
 pub struct CreateInput {
     pub id: WalletId,
     pub organization_id: OrganizationId,
@@ -36,6 +37,7 @@ pub fn create(input: CreateInput) -> Outcome<WalletCreated> {
     }
 }
 
+#[derive(Clone, Copy)]
 pub struct AmountInput {
     pub amount: f64,
     pub now: OffsetDateTime,

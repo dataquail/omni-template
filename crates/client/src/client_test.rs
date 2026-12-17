@@ -94,7 +94,7 @@ fn todo() -> TodoId {
 }
 
 fn client(http: &Arc<CannedHttp>) -> Client {
-    Client::new(http.clone(), "http://api.test/").with_token("pat_secret")
+    Client::new(Arc::<CannedHttp>::clone(http), "http://api.test/").with_token("pat_secret")
 }
 
 #[tokio::test]
@@ -214,7 +214,7 @@ async fn starts_a_device_grant_without_a_token() {
         r#"{"device_code":"dc","user_code":"ABCD-EFGH","verification_uri":"http://app/device","verification_uri_complete":"http://app/device?code=ABCD-EFGH","interval":5,"expires_in":600}"#,
     );
 
-    let started = Client::new(http.clone(), "http://api.test")
+    let started = Client::new(Arc::<CannedHttp>::clone(&http), "http://api.test")
         .device_start()
         .await
         .unwrap();
@@ -237,7 +237,7 @@ async fn exchanges_a_device_code_for_a_token() {
         r#"{"access_token":"pat_new","token_type":"Bearer","expires_at":null}"#,
     );
 
-    let token = Client::new(http.clone(), "http://api.test")
+    let token = Client::new(Arc::<CannedHttp>::clone(&http), "http://api.test")
         .device_token("dc")
         .await;
 

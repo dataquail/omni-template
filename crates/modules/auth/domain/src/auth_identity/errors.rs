@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-/// An unknown subject whose id_token carries no email to provision a user with.
+/// An unknown subject whose `id_token` carries no email to provision a user with.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, thiserror::Error)]
 #[error("IdentityMissingEmail: {subject}")]
 pub struct IdentityMissingEmail {

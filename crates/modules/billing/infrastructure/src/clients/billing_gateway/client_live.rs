@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -51,6 +52,7 @@ impl StripeSettings {
         }
     }
 
+    #[must_use]
     pub fn with_api_base(mut self, api_base: impl Into<String>) -> Self {
         self.api_base = api_base.into();
         self
@@ -179,7 +181,10 @@ fn subscription_state(subscription: &Value) -> Result<SubscriptionState, String>
 }
 
 fn hex(bytes: &[u8]) -> String {
-    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+    bytes.iter().fold(String::new(), |mut hex, byte| {
+        let _ = write!(hex, "{byte:02x}");
+        hex
+    })
 }
 
 /// `t=<unix seconds>,v1=<hex HMAC-SHA256 of "t.payload">` — any number of `v1` entries, one of

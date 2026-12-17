@@ -72,7 +72,7 @@ async fn inserts_an_invitation_and_publishes_invitation_issued() {
         (stored.organization_id, stored.invitee_email.as_str()),
         (ORG, "alice@example.com")
     );
-    assert!(!stored.token.is_empty());
+    assert_ne!(stored.token, "");
     assert_eq!(
         harness.events.of_type::<InvitationIssued>(),
         vec![InvitationIssued {

@@ -35,6 +35,10 @@ impl KeychainSecretStore {
     }
 }
 
+#[expect(
+    clippy::wildcard_enum_match_arm,
+    reason = "keyring's Error is non-exhaustive; every other variant is a keychain failure"
+)]
 fn refused(error: Error) -> CredentialError {
     match error {
         Error::NoStorageAccess(_) | Error::NoDefaultStore => {

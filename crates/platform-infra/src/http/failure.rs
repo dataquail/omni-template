@@ -93,20 +93,17 @@ impl IntoResponse for HttpFailure {
             }
             Self::Decode(failure) => {
                 let code = status(failure.status());
-                match failure.content_type() {
-                    Some(content_type) => {
-                        let mut response = (code, failure.body()).into_response();
-                        response
-                            .headers_mut()
-                            .insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
-                        response
+                if let Some(content_type) = failure.content_type() {
+                    let mut response = (code, failure.body()).into_response();
+                    response
+                        .headers_mut()
+                        .insert(header::CONTENT_TYPE, HeaderValue::from_static(content_type));
+                    response
+                } else {
+                    if let DecodeFailure::MalformedId { .. } = failure {
+                        tracing::error!(%failure, "a path id is not a UUID");
                     }
-                    None => {
-                        if let DecodeFailure::MalformedId { .. } = failure {
-                            tracing::error!(%failure, "a path id is not a UUID");
-                        }
-                        empty(code)
-                    }
+                    empty(code)
                 }
             }
             Self::Defect(defect) => {

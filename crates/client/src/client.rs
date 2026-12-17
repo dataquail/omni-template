@@ -30,6 +30,10 @@ impl Call {
         }
     }
 
+    #[expect(
+        clippy::needless_pass_by_value,
+        reason = "a builder argument reads `.param(\"id\", organization_id)`, as `impl Into<String>` would"
+    )]
     fn param(mut self, name: &'static str, value: impl ToString) -> Self {
         self.params.push((name, value.to_string()));
         self
@@ -86,6 +90,7 @@ impl Client {
     }
 
     /// Sends `Authorization: Bearer <token>` with every request.
+    #[must_use]
     pub fn with_token(self, token: impl Into<String>) -> Self {
         Self {
             token: Some(token.into()),

@@ -5,7 +5,7 @@ use std::process::Command;
 /// The two use-case kinds a factory adds most: each scaffolded with every file parity demands and
 /// registered in its group and dispatcher, so `pnpm check:rust` passes before any logic is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum Kind {
+pub(crate) enum Kind {
     Command,
     Query,
 }
@@ -71,13 +71,13 @@ impl Kind {
 
 /// The names one concept is written under.
 #[derive(Debug, PartialEq, Eq)]
-pub struct Names {
+pub(crate) struct Names {
     pub snake: String,
     pub pascal: String,
     pub camel: String,
 }
 
-pub fn names(snake: &str) -> Result<Names, String> {
+pub(crate) fn names(snake: &str) -> Result<Names, String> {
     let valid = !snake.is_empty()
         && snake.starts_with(|c: char| c.is_ascii_lowercase())
         && snake
@@ -107,7 +107,7 @@ pub fn names(snake: &str) -> Result<Names, String> {
     })
 }
 
-pub fn message_source(kind: Kind, names: &Names) -> String {
+pub(crate) fn message_source(kind: Kind, names: &Names) -> String {
     let message = format!("{}{}", names.pascal, kind.suffix());
     let side = kind.side();
     format!(
@@ -141,7 +141,7 @@ mod samples {{
     )
 }
 
-pub fn handler_source(kind: Kind, names: &Names) -> String {
+pub(crate) fn handler_source(kind: Kind, names: &Names) -> String {
     let message = format!("{}{}", names.pascal, kind.suffix());
     let module = kind.message_file();
     let binding = kind.binding();
@@ -161,7 +161,7 @@ pub async fn {snake}_handler({binding}: {message}) -> HandlerResult<{message}> {
     )
 }
 
-pub fn handler_test_source(kind: Kind, names: &Names) -> String {
+pub(crate) fn handler_test_source(kind: Kind, names: &Names) -> String {
     let message = format!("{}{}", names.pascal, kind.suffix());
     let module = kind.message_file();
     let snake = &names.snake;
@@ -177,7 +177,7 @@ async fn answers_unit_until_the_use_case_is_written() {{
     )
 }
 
-pub fn mod_source(kind: Kind) -> String {
+pub(crate) fn mod_source(kind: Kind) -> String {
     format!(
         "pub mod handler;
 pub mod {};
@@ -192,7 +192,7 @@ mod {};
 
 /// Adds `pub mod <name>;` after the last module declaration and the message to the group's
 /// handler struct, so the group names it.
-pub fn register_in_group(source: &str, kind: Kind, names: &Names) -> Result<String, String> {
+pub(crate) fn register_in_group(source: &str, kind: Kind, names: &Names) -> Result<String, String> {
     let snake = &names.snake;
     let entry = format!(
         "        {snake}: {snake}::{}::{}{},",
@@ -228,7 +228,7 @@ pub fn register_in_group(source: &str, kind: Kind, names: &Names) -> Result<Stri
 /// the message joins every `check_serializable::<…Group>()` chain. Only what the file uses is
 /// imported. `owner` is how the file names the application crate: `crate` inside it, the crate's
 /// name outside.
-pub fn register_in_file(
+pub(crate) fn register_in_file(
     source: &str,
     owner: &str,
     kind: Kind,
@@ -338,7 +338,7 @@ fn write(path: &Path, text: &str) -> Result<(), String> {
 }
 
 /// Every file the scaffold writes or rewrites, as repo-relative paths, without touching disk.
-pub fn plan(
+pub(crate) fn plan(
     root: &Path,
     kind: Kind,
     module: &str,
@@ -384,7 +384,7 @@ pub fn plan(
 }
 
 /// `cargo xtask new <command|query> <module> <snake_name>`.
-pub fn run(root: &Path, args: &[String], out: &mut impl Write) -> Result<bool, String> {
+pub(crate) fn run(root: &Path, args: &[String], out: &mut impl Write) -> Result<bool, String> {
     let [kind, module, name] = args else {
         return Err("usage: cargo xtask new <command|query> <module> <snake_case_name>".to_owned());
     };

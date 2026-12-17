@@ -31,8 +31,8 @@ fn by_org_and_id(organization_id: OrganizationId, id: TodoId) -> Specification<T
     Spec::and([with_id(id), for_organization(organization_id)])
 }
 
-fn not_found(todo_id: TodoId) -> Option<TodoMissingError> {
-    Some(TodoNotFound { todo_id }.into())
+fn not_found(todo_id: TodoId) -> TodoMissingError {
+    TodoNotFound { todo_id }.into()
 }
 
 #[tokio::test]
@@ -103,7 +103,7 @@ async fn update_fails_todo_not_found_when_the_todo_isnt_stored() {
 
     let error = repository.update_one(&buy_milk()).await.unwrap_err();
 
-    assert_eq!(error.into_expected().ok(), not_found(ALICE));
+    assert_eq!(error.into_expected().ok(), Some(not_found(ALICE)));
 }
 
 #[tokio::test]
@@ -128,7 +128,7 @@ async fn remove_fails_todo_not_found_when_the_todo_isnt_stored() {
 
     let error = repository.delete_one(ORG, BOB).await.unwrap_err();
 
-    assert_eq!(error.into_expected().ok(), not_found(BOB));
+    assert_eq!(error.into_expected().ok(), Some(not_found(BOB)));
 }
 
 #[tokio::test]
@@ -138,7 +138,7 @@ async fn remove_fails_todo_not_found_when_removing_from_the_wrong_org_isolation(
 
     let error = repository.delete_one(OTHER_ORG, ALICE).await.unwrap_err();
 
-    assert_eq!(error.into_expected().ok(), not_found(ALICE));
+    assert_eq!(error.into_expected().ok(), Some(not_found(ALICE)));
     assert_eq!(
         repository
             .find_one(&by_org_and_id(ORG, ALICE))

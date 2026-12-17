@@ -52,6 +52,7 @@ impl ServerSuite {
     }
 
     /// Every request as the member caller, for the 403 paths of super-admin-only endpoints.
+    #[must_use]
     pub const fn as_member(self) -> Self {
         Self {
             caller: TestCaller::Member,
@@ -61,6 +62,7 @@ impl ServerSuite {
 
     /// Seeds both callers' `"user".users` rows and the super-admin's `super_admin` role, for
     /// tests that reach authorization or a table that references a user.
+    #[must_use]
     pub const fn seeding_callers(self) -> Self {
         Self {
             seed_callers: true,
@@ -70,6 +72,7 @@ impl ServerSuite {
 
     /// The production authenticator (bearer token, then session cookie) instead of a fixed
     /// caller, for the tests of authentication itself. The config is `Config::for_tests`.
+    #[must_use]
     pub const fn with_live_authentication(self) -> Self {
         Self {
             live_authentication: true,
@@ -79,6 +82,7 @@ impl ServerSuite {
 
     /// A clock that stands still at [`FIXED_CLOCK_START`] until the test moves it, for the
     /// throttles and TTLs measured against the clock.
+    #[must_use]
     pub const fn with_fixed_clock(self) -> Self {
         Self {
             fixed_clock: true,

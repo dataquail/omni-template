@@ -7,9 +7,9 @@ use super::events::{
     StripeWebhookEvent, StripeWebhookIngested, SubscriptionEventType, UnknownEventType,
 };
 
-fn round_trips(event: &StripeWebhookIngested, expected: serde_json::Value) {
+fn round_trips(event: &StripeWebhookIngested, expected: &serde_json::Value) {
     let encoded = serde_json::to_value(event).unwrap();
-    assert_eq!(encoded, expected);
+    assert_eq!(&encoded, expected);
     assert_eq!(
         &serde_json::from_value::<StripeWebhookIngested>(encoded).unwrap(),
         event
@@ -30,7 +30,7 @@ fn stripe_webhook_ingested_travels_in_the_ts_payload_shape_for_every_variant() {
                 },
             }),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "StripeWebhookIngested",
             "stripeEvent": {
                 "eventId": "evt_1",
@@ -53,7 +53,7 @@ fn stripe_webhook_ingested_travels_in_the_ts_payload_shape_for_every_variant() {
                 },
             }),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "StripeWebhookIngested",
             "stripeEvent": {
                 "eventId": "evt_2",
@@ -69,7 +69,7 @@ fn stripe_webhook_ingested_travels_in_the_ts_payload_shape_for_every_variant() {
                 kind: UnknownEventType::Unknown,
             }),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "StripeWebhookIngested",
             "stripeEvent": { "eventId": "evt_3", "type": "unknown" },
         }),

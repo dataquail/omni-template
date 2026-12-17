@@ -43,7 +43,7 @@ impl Schedule {
     /// The Worker's crons, on the same periods.
     pub const WORKER: Self = Self {
         outbox_sweep: Duration::from_secs(60),
-        session_purge: Duration::from_secs(60 * 60),
+        session_purge: Duration::from_hours(1),
         queue_idle_poll: Duration::from_secs(1),
     };
 }
@@ -185,11 +185,7 @@ pub async fn serve(
     } = host;
     let mut stopping = shutdown.clone();
     let server = axum::serve(listener, router).with_graceful_shutdown(async move {
-        stopping
-            .wait_for(|stopping| *stopping)
-            .await
-            .map(|_| ())
-            .unwrap_or_default();
+        let _ = stopping.wait_for(|stopping| *stopping).await;
     });
     let (served, (), (), ()) = tokio::join!(
         server.into_future(),

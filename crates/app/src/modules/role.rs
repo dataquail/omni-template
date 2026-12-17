@@ -16,6 +16,10 @@ fn declare_commands(options: BusOptions<Write>) -> BusOptions<Write> {
 
 /// Role's query group is a policy-query: its consumers' ACL adapters resolve `role.queries`
 /// directly, so no bus routes or declares it.
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every module's `assemble` fills the same `ModuleEntry` slot, and others fail"
+)]
 fn assemble(modules: &Modules<'_>) -> Result<ModuleParts, AssemblyError> {
     Ok(ModuleParts {
         command_tables: vec![role(modules).commands.table()],

@@ -1,7 +1,7 @@
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuthIdentityRow {
     pub subject: String,
     pub user_id: Uuid,
@@ -16,7 +16,7 @@ crate::impl_from_row!(AuthIdentityRow {
     created_at
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SessionRow {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -39,7 +39,7 @@ crate::impl_from_row!(SessionRow {
     last_used_at,
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ApiTokenRow {
     pub id: Uuid,
     pub user_id: Uuid,
@@ -64,7 +64,7 @@ crate::impl_from_row!(ApiTokenRow {
     last_used_at,
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DeviceGrantRow {
     pub id: Uuid,
     pub device_code_hash: String,

@@ -22,7 +22,7 @@ struct Floors {
 
 /// Unit and integration suites in one nextest run under one instrumentation, then one report
 /// held to the floors.
-pub fn run(root: &Path) -> Result<bool, String> {
+pub(crate) fn run(root: &Path) -> Result<bool, String> {
     let text = std::fs::read_to_string(root.join(CONFIG))
         .map_err(|error| format!("reading {CONFIG}: {error}"))?;
     let config: CoverageConfig =

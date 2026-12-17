@@ -305,7 +305,7 @@ proptest! {
             let previous_statuses: Vec<String> =
                 outcome.events.iter().map(|event| event.previous_status.clone()).collect();
             prop_assert_eq!(previous_statuses, vec![current.status.clone()]);
-            prop_assert_eq!(outcome.subscription.status.clone(), status);
+            prop_assert_eq!(&outcome.subscription.status, &status);
             current = outcome.subscription;
         }
     }

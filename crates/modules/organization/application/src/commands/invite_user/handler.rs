@@ -49,39 +49,36 @@ pub async fn invite_user_handler(
             ]))
             .await?;
 
-        let (id, events) = match open_invite {
-            Some(open) => {
-                let reissued = reissue(
-                    &open,
-                    ReissueInput {
-                        token,
-                        expires_at,
-                        now,
-                    },
-                )
-                .map_err(|not_open| Failure::Defect(Defect::new(not_open)))?;
-                invitations
-                    .update_one(&reissued.invitation)
-                    .await
-                    .map_err(vanished)?;
-                (
-                    open.id,
-                    reissued.events.into_iter().map(AnyEvent::new).collect(),
-                )
-            }
-            None => {
-                let id = InvitationId::new(crypto.random_uuid_v4());
-                let issued = issue(IssueInput {
-                    id,
-                    organization_id: command.organization_id,
-                    invitee_email: command.invitee_email,
+        let (id, events) = if let Some(open) = open_invite {
+            let reissued = reissue(
+                &open,
+                ReissueInput {
                     token,
                     expires_at,
                     now,
-                });
-                invitations.insert_one(&issued.invitation).await?;
-                (id, issued.events.into_iter().map(AnyEvent::new).collect())
-            }
+                },
+            )
+            .map_err(|not_open| Failure::Defect(Defect::new(not_open)))?;
+            invitations
+                .update_one(&reissued.invitation)
+                .await
+                .map_err(vanished)?;
+            (
+                open.id,
+                reissued.events.into_iter().map(AnyEvent::new).collect(),
+            )
+        } else {
+            let id = InvitationId::new(crypto.random_uuid_v4());
+            let issued = issue(IssueInput {
+                id,
+                organization_id: command.organization_id,
+                invitee_email: command.invitee_email,
+                token,
+                expires_at,
+                now,
+            });
+            invitations.insert_one(&issued.invitation).await?;
+            (id, issued.events.into_iter().map(AnyEvent::new).collect())
         };
         event_bus.dispatch(events).await.map_err(Failure::Defect)?;
         tracing::Span::current().record("invitation.id", id.to_string());

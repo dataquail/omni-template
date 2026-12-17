@@ -19,7 +19,7 @@ fn unauthorized(message: impl Into<String>) -> HttpFailure {
 }
 
 /// Both provisioning failures read the same: telling them apart would tell whoever controls the
-/// IdP account whether an email is already registered here.
+/// `IdP` account whether an email is already registered here.
 fn to_http(error: SignInError) -> HttpFailure {
     match error {
         SignInError::IdentityMissingEmail(_) | SignInError::IdentityEmailAlreadyRegistered(_) => {
@@ -32,7 +32,7 @@ fn to_http(error: SignInError) -> HttpFailure {
 }
 
 /// Checks the sealed PKCE cookie before any exchange (the CSRF/replay guard), exchanges the code,
-/// signs the caller in and answers a 302 to the app with the session and id_token hint set.
+/// signs the caller in and answers a 302 to the app with the session and `id_token` hint set.
 pub async fn callback_endpoint(
     Extension(deps): Extension<AuthHttpDeps>,
     State(command_bus): State<CommandBus>,

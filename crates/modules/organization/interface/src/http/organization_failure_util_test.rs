@@ -15,7 +15,7 @@ fn declared(failure: HttpFailure) -> Option<(u16, &'static str, String)> {
         HttpFailure::Declared {
             status, tag, body, ..
         } => Some((status, tag, body)),
-        _ => None,
+        HttpFailure::Decode(_) | HttpFailure::Defect(_) => None,
     }
 }
 

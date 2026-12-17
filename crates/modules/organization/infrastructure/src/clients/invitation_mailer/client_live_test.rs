@@ -35,7 +35,7 @@ impl Mailer for RelayDown {
 #[tokio::test]
 async fn renders_the_template_and_forwards_the_accept_link_to_the_transport() {
     let transport = Arc::new(MailerFake::new());
-    let mailer = InvitationMailerLive::new(transport.clone(), APP_URL);
+    let mailer = InvitationMailerLive::new(Arc::<MailerFake>::clone(&transport), APP_URL);
 
     mailer.send(&input("alice@example.com")).await.unwrap();
 
@@ -51,7 +51,7 @@ async fn renders_the_template_and_forwards_the_accept_link_to_the_transport() {
 #[tokio::test]
 async fn labels_the_expiry_as_the_en_us_medium_date_and_short_time_in_utc() {
     let transport = Arc::new(MailerFake::new());
-    let mailer = InvitationMailerLive::new(transport.clone(), APP_URL);
+    let mailer = InvitationMailerLive::new(Arc::<MailerFake>::clone(&transport), APP_URL);
 
     mailer.send(&input("alice@example.com")).await.unwrap();
     mailer

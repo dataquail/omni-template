@@ -9,7 +9,11 @@ use crate::pattern::{Pattern, is_snake_case, render};
 use crate::syntax::declared_modules;
 use crate::tree::{basename, normalize, parent_of};
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
+pub(super) fn compile(
+    manifest: &Manifest,
+    errors: &mut Vec<String>,
+    rules: &mut Vec<Box<dyn Rule>>,
+) {
     let mut index = Vec::new();
     for folder in &manifest.folder {
         match Pattern::path(&folder.path) {
@@ -180,8 +184,10 @@ fn declarer_of(cx: &Cx<'_>, path: &str) -> (String, String) {
         .iter()
         .map(|file| format!("{declaring_dir}/{file}"))
         .find(|candidate| cx.tree.files.contains_key(candidate))
-        .map(|declarer| (declarer, name.to_owned()))
-        .unwrap_or_else(|| (format!("{declaring_dir}/mod.rs"), name.to_owned()))
+        .map_or_else(
+            || (format!("{declaring_dir}/mod.rs"), name.to_owned()),
+            |declarer| (declarer, name.to_owned()),
+        )
 }
 
 impl Rule for ModTree {
@@ -341,7 +347,7 @@ impl Rule for Requires {
     }
 }
 
-/// Concept folders and stereotype files are snake_case.
+/// Concept folders and stereotype files are `snake_case`.
 struct SnakeCase {
     id: String,
     message: String,

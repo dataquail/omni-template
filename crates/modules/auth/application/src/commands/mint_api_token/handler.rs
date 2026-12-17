@@ -1,3 +1,5 @@
+use std::fmt::Write as _;
+
 use auth_domain::api_token::id::ApiTokenId;
 use auth_domain::api_token::root_ops::{MintInput, assemble_token, display_prefix, mint};
 use auth_domain::domain_services::credential_hash::domain_service::credential_hash;
@@ -31,11 +33,14 @@ pub async fn mint_api_token_core(
     crypto: &dyn Crypto,
     inputs: MintInputs,
 ) -> Result<MintedApiToken, Failure<PersistenceUnavailable>> {
-    let public_id: String = crypto
-        .random_bytes(PUBLIC_ID_BYTES)
-        .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+    let public_id: String =
+        crypto
+            .random_bytes(PUBLIC_ID_BYTES)
+            .iter()
+            .fold(String::new(), |mut hex, byte| {
+                let _ = write!(hex, "{byte:02x}");
+                hex
+            });
     let secret = URL_SAFE_NO_PAD.encode(crypto.random_bytes(SECRET_BYTES));
     let token = assemble_token(&public_id, &secret);
     let now = clock.now();

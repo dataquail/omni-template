@@ -10,12 +10,12 @@ fn organization_id() -> OrganizationId {
     OrganizationId::new(Uuid::parse_str(ORG).unwrap())
 }
 
-fn round_trips<E>(event: &E, expected: serde_json::Value)
+fn round_trips<E>(event: &E, expected: &serde_json::Value)
 where
     E: serde::Serialize + serde::de::DeserializeOwned + PartialEq + std::fmt::Debug,
 {
     let encoded = serde_json::to_value(event).unwrap();
-    assert_eq!(encoded, expected);
+    assert_eq!(&encoded, expected);
     assert_eq!(&serde_json::from_value::<E>(encoded).unwrap(), event);
 }
 
@@ -26,18 +26,18 @@ fn organization_events_travel_in_the_ts_payload_shape() {
             organization_id: organization_id(),
             name: "Acme".to_owned(),
         },
-        serde_json::json!({ "_tag": "OrganizationCreated", "organizationId": ORG, "name": "Acme" }),
+        &serde_json::json!({ "_tag": "OrganizationCreated", "organizationId": ORG, "name": "Acme" }),
     );
     round_trips(
         &OrganizationSoftDeleted {
             organization_id: organization_id(),
         },
-        serde_json::json!({ "_tag": "OrganizationSoftDeleted", "organizationId": ORG }),
+        &serde_json::json!({ "_tag": "OrganizationSoftDeleted", "organizationId": ORG }),
     );
     round_trips(
         &OrganizationRestored {
             organization_id: organization_id(),
         },
-        serde_json::json!({ "_tag": "OrganizationRestored", "organizationId": ORG }),
+        &serde_json::json!({ "_tag": "OrganizationRestored", "organizationId": ORG }),
     );
 }

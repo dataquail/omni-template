@@ -98,14 +98,12 @@ message = "m"
 probe = { path = "crates/modules/todos/x.rs" }
 "#;
     let engine = Engine::load(broken).ok();
-    let findings = engine
-        .map(|engine| {
-            engine.check(
-                &tree(&[("crates/modules/todos/x.rs", "")]),
-                &Workspace::default(),
-            )
-        })
-        .unwrap_or_default();
+    let findings = engine.map_or_default(|engine| {
+        engine.check(
+            &tree(&[("crates/modules/todos/x.rs", "")]),
+            &Workspace::default(),
+        )
+    });
     assert!(
         findings
             .iter()

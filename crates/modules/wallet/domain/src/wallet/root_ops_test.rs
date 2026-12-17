@@ -146,6 +146,7 @@ fn debit_rejects_a_debit_that_would_overdraft() {
 }
 
 #[test]
+#[expect(clippy::float_cmp, reason = "whole amounts subtract exactly")]
 fn debit_allows_debiting_the_exact_balance() {
     assert_eq!(debit(&funded(), amount(100.0)).unwrap().wallet.balance, 0.0);
 }

@@ -108,7 +108,7 @@ impl WalletRepository for DefectingWalletRepository {
 }
 
 /// A publisher-shaped stack: the durable unit of work over the test database, the event bus, and
-/// the adapter dispatching to a CreateWallet handler over `wallets`.
+/// the adapter dispatching to a `CreateWallet` handler over `wallets`.
 async fn publisher_stack(
     wallets: impl FnOnce(&CqrsRuntime) -> Arc<dyn WalletRepository>,
 ) -> CqrsRuntime {

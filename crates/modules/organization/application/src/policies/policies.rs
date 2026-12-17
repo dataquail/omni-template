@@ -70,8 +70,9 @@ pub fn organization_policies(
     platform_roles: Arc<dyn PlatformRoles>,
     organization_queries: Dispatcher<OrganizationQueryGroup>,
 ) -> PolicyContribution<AppAuthz> {
+    let collection_super_admin = is_org_super_admin_check(Arc::clone(&platform_roles));
     let super_admin =
-        || is_org_super_admin_check::<OrganizationByIdView>(Arc::clone(&platform_roles));
+        move || is_org_super_admin_check::<OrganizationByIdView>(Arc::clone(&platform_roles));
     PolicyContribution::new()
         .scoped::<OrganizationResource>(
             Action::Read,
@@ -88,8 +89,5 @@ pub fn organization_policies(
             ]),
         )
         .scoped::<OrganizationResource>(Action::Delete, super_admin())
-        .unscoped::<OrganizationCollectionResource>(
-            Action::Read,
-            is_org_super_admin_check(Arc::clone(&platform_roles)),
-        )
+        .unscoped::<OrganizationCollectionResource>(Action::Read, collection_super_admin)
 }

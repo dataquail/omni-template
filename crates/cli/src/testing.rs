@@ -142,7 +142,7 @@ impl Session {
         let opened = Arc::new(Mutex::new(Vec::new()));
         let recorded = Arc::clone(&opened);
         let context = Context {
-            client: Client::new(server.clone(), "http://api.test"),
+            client: Client::new(Arc::<FakeServer>::clone(&server), "http://api.test"),
             credentials: Credentials::new(
                 Arc::new(KeychainSecretStore::over(mock::Store::new().unwrap())),
                 Some(SettingsFile::in_dir(&config.0)),

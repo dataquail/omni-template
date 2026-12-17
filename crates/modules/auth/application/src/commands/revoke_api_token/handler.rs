@@ -19,7 +19,7 @@ pub async fn revoke_api_token_handler(
             .find_one(&with_id(command.api_token_id))
             .await
             .map_err(|failure| failure.map_expected(RevokeApiTokenError::from))?;
-        if !token.is_some_and(|owned| owned.user_id == command.user_id) {
+        if token.is_none_or(|owned| owned.user_id != command.user_id) {
             return Err(RevokeApiTokenError::ApiTokenNotFound(ApiTokenNotFound {}).into());
         }
         tokens

@@ -23,7 +23,7 @@ pub struct CliCreateTodoPayload {
 impl Validate for CliCreateTodoPayload {
     fn validate(self) -> Result<Self, String> {
         Ok(Self {
-            title: check::trimmed_non_empty("title", self.title)?,
+            title: check::trimmed_non_empty("title", &self.title)?,
         })
     }
 }

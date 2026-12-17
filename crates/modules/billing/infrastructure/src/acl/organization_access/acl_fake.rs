@@ -17,11 +17,13 @@ impl OrganizationAccessFake {
         Self::default()
     }
 
+    #[must_use]
     pub fn with_member(mut self, user_id: UserId, organization_id: OrganizationId) -> Self {
         self.members.insert((user_id, organization_id));
         self
     }
 
+    #[must_use]
     pub fn with_admin(mut self, user_id: UserId, organization_id: OrganizationId) -> Self {
         self.admins.insert((user_id, organization_id));
         self

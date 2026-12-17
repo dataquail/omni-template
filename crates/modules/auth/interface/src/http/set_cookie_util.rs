@@ -30,7 +30,7 @@ pub fn encode_uri_component(value: &str) -> String {
         .collect()
 }
 
-/// An HttpOnly, never-Secure, `Path=/` cookie, serialized attribute for attribute as Effect's
+/// An `HttpOnly`, never-Secure, `Path=/` cookie, serialized attribute for attribute as Effect's
 /// `setCookiesUnsafe` writes it.
 pub fn set_cookie(name: &str, value: &str, max_age_seconds: i64, same_site: SameSite) -> String {
     let same_site = match same_site {

@@ -129,10 +129,14 @@ where
             serde_json::map::Entry::Vacant(entry) => {
                 entry.insert(value);
             }
-            serde_json::map::Entry::Occupied(mut entry) => match entry.get_mut() {
-                Value::Array(values) => values.push(value),
-                existing => *existing = Value::Array(vec![existing.take(), value]),
-            },
+            serde_json::map::Entry::Occupied(mut entry) => {
+                let existing = entry.get_mut();
+                if let Value::Array(values) = existing {
+                    values.push(value);
+                } else {
+                    *existing = Value::Array(vec![existing.take(), value]);
+                }
+            }
         }
     }
     decode_value(Value::Object(object))
@@ -217,7 +221,12 @@ pub(crate) use path_params;
 pub(crate) mod check {
     use crate::js;
 
-    pub fn length_between(field: &str, value: &str, min: usize, max: usize) -> Result<(), String> {
+    pub(crate) fn length_between(
+        field: &str,
+        value: &str,
+        min: usize,
+        max: usize,
+    ) -> Result<(), String> {
         let length = js::length(value);
         if length < min {
             return Err(format!(
@@ -233,8 +242,8 @@ pub(crate) mod check {
     }
 
     /// `Schema.Trim.check(Schema.isNonEmpty())`.
-    pub fn trimmed_non_empty(field: &str, value: String) -> Result<String, String> {
-        let trimmed = js::trim(&value);
+    pub(crate) fn trimmed_non_empty(field: &str, value: &str) -> Result<String, String> {
+        let trimmed = js::trim(value);
         if trimmed.is_empty() {
             return Err(format!(
                 "{field}: Expected a value with a length of at least 1"
@@ -243,7 +252,7 @@ pub(crate) mod check {
         Ok(trimmed.to_owned())
     }
 
-    pub fn between(field: &str, value: i64, min: i64, max: i64) -> Result<(), String> {
+    pub(crate) fn between(field: &str, value: i64, min: i64, max: i64) -> Result<(), String> {
         if (min..=max).contains(&value) {
             Ok(())
         } else {

@@ -85,12 +85,14 @@ pub struct ApiRequest {
 
 impl ApiRequest {
     /// A request header, such as the `Cookie` or `Authorization` a browser or CLI sends.
+    #[must_use]
     pub fn header(self, name: &str, value: impl Into<String>) -> Self {
         Self {
             request: self.request.header(name, value),
         }
     }
 
+    #[must_use]
     pub fn path(self, key: &str, value: impl ToString) -> Self {
         Self {
             request: self.request.path(key, value),
@@ -98,12 +100,14 @@ impl ApiRequest {
     }
 
     /// Form-encodes the fields of `params`, as `HttpApiClient` does with an endpoint's query.
+    #[must_use]
     pub fn query(self, params: &impl Serialize) -> Self {
         Self {
             request: self.request.query(params),
         }
     }
 
+    #[must_use]
     pub fn payload(self, payload: &impl Serialize) -> Self {
         Self {
             request: self.request.payload(payload),
@@ -111,6 +115,7 @@ impl ApiRequest {
     }
 
     /// A body sent as is, with no content type: what a webhook sender posts for a signature check.
+    #[must_use]
     pub fn raw_body(self, body: impl Into<String>) -> Self {
         Self {
             request: self.request.raw_body(body),

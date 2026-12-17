@@ -1,7 +1,7 @@
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OrganizationRow {
     pub id: Uuid,
     pub name: String,
@@ -18,7 +18,7 @@ crate::impl_from_row!(OrganizationRow {
     deleted_at
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct MembershipRow {
     pub user_id: Uuid,
     pub organization_id: Uuid,
@@ -31,7 +31,7 @@ crate::impl_from_row!(MembershipRow {
     created_at
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InvitationRow {
     pub id: Uuid,
     pub organization_id: Uuid,
@@ -54,7 +54,7 @@ crate::impl_from_row!(InvitationRow {
     created_at,
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct OrganizationRoleRow {
     pub organization_id: Uuid,
     pub user_id: Uuid,

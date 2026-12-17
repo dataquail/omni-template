@@ -26,7 +26,7 @@ const SERVICE_NAME: &str = "effect-monorepo-server";
 static EXPORTING: AtomicBool = AtomicBool::new(false);
 static FINISHED: Mutex<Vec<Value>> = Mutex::new(Vec::new());
 
-pub struct ConsoleWriter {
+pub(crate) struct ConsoleWriter {
     line: Vec<u8>,
 }
 
@@ -48,7 +48,7 @@ impl Drop for ConsoleWriter {
     }
 }
 
-pub struct Console;
+pub(crate) struct Console;
 
 impl<'a> MakeWriter<'a> for Console {
     type Writer = ConsoleWriter;
@@ -164,7 +164,7 @@ impl<S: Subscriber + for<'a> LookupSpan<'a>> Layer<S> for OtlpLayer {
 
 /// Installs the subscriber once per isolate, and a panic hook that logs before workers-rs' own
 /// hook marks the instance for reinitialisation.
-pub fn install() {
+pub(crate) fn install() {
     let installed = Registry::default()
         .with(
             tracing_subscriber::fmt::layer()
@@ -185,12 +185,12 @@ pub fn install() {
 }
 
 /// Starts recording spans for an invocation whose configuration names a collector.
-pub fn begin_invocation(otlp_url: Option<&Url>) {
+pub(crate) fn begin_invocation(otlp_url: Option<&Url>) {
     EXPORTING.store(otlp_url.is_some(), Ordering::Relaxed);
 }
 
 /// Sends every span finished so far to `otlp_url` in one OTLP/JSON request.
-pub async fn flush(otlp_url: Url) {
+pub(crate) async fn flush(otlp_url: Url) {
     let spans = std::mem::take(&mut *FINISHED.lock().unwrap_or_else(PoisonError::into_inner));
     if spans.is_empty() {
         return;

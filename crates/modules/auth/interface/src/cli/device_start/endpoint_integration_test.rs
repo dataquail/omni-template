@@ -26,7 +26,7 @@ async fn returns_device_user_codes_and_a_verification_url() {
         .await
         .unwrap();
 
-    assert!(!started.device_code.is_empty());
+    assert_ne!(started.device_code, "");
     assert!(is_user_code(&started.user_code), "{}", started.user_code);
     assert!(started.verification_uri.ends_with("/device"));
     assert!(

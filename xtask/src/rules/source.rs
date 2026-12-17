@@ -14,7 +14,11 @@ use crate::syntax::{
 };
 use crate::tree::is_test_file;
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
+pub(super) fn compile(
+    manifest: &Manifest,
+    errors: &mut Vec<String>,
+    rules: &mut Vec<Box<dyn Rule>>,
+) {
     for rule in manifest
         .naming
         .iter()
@@ -151,6 +155,107 @@ struct Surface {
 }
 
 impl Surface {
+    fn report(&self, out: &mut Vec<Finding>, path: &str, line: usize, detail: String) {
+        out.push(finding(
+            &self.rule.id,
+            &self.rule.message,
+            path,
+            line,
+            detail,
+        ));
+    }
+
+    fn check_one_handler(
+        &self,
+        path: &str,
+        file: &syn::File,
+        captures: &Captures,
+        out: &mut Vec<Finding>,
+    ) {
+        let handlers: Vec<(String, usize)> = file
+            .items
+            .iter()
+            .filter_map(|item| match item {
+                Item::Fn(function)
+                    if is_pub(&function.vis)
+                        && function.sig.ident.to_string().ends_with("_handler") =>
+                {
+                    Some((
+                        function.sig.ident.to_string(),
+                        line_of(function.sig.ident.span()),
+                    ))
+                }
+                _ => None,
+            })
+            .collect();
+        if handlers.len() != 1 {
+            self.report(
+                out,
+                path,
+                handlers.get(1).map_or(1, |(_, line)| *line),
+                format!(
+                    "a handler file exports exactly one `pub fn *_handler`; this one exports {}",
+                    handlers.len()
+                ),
+            );
+            return;
+        }
+        if let Some(template) = &self.rule.name
+            && let Ok(expected) = render(template, captures)
+            && let Some((name, line)) = handlers.first()
+            && *name != expected
+        {
+            self.report(
+                out,
+                path,
+                *line,
+                format!("the handler is `{name}`; it is named `{expected}`"),
+            );
+        }
+    }
+
+    fn check_modules_only(
+        &self,
+        path: &str,
+        file: &syn::File,
+        captures: &Captures,
+        out: &mut Vec<Finding>,
+    ) {
+        let pattern = self
+            .rule
+            .name
+            .as_deref()
+            .and_then(|template| render(template, captures).ok())
+            .and_then(|source| Regex::new(&source).ok());
+        for item in &file.items {
+            match item {
+                Item::Mod(module) if is_pub(&module.vis) => {
+                    let name = module.ident.to_string();
+                    if !pattern
+                        .as_ref()
+                        .is_some_and(|pattern| pattern.is_match(&name))
+                    {
+                        self.report(
+                            out,
+                            path,
+                            line_of(module.ident.span()),
+                            format!("`pub mod {name}` is not a grant this surface may declare"),
+                        );
+                    }
+                }
+                other => self.report(
+                    out,
+                    path,
+                    item_line(other),
+                    format!(
+                        "this surface declares only `pub mod` grants; found {}",
+                        item_kind(other)
+                    ),
+                ),
+            }
+        }
+    }
+
     fn check_file(
         &self,
         path: &str,
@@ -168,81 +273,8 @@ impl Surface {
             ));
         };
         match self.rule.check {
-            SurfaceCheck::OneHandler => {
-                let handlers: Vec<(String, usize)> = file
-                    .items
-                    .iter()
-                    .filter_map(|item| match item {
-                        Item::Fn(function)
-                            if is_pub(&function.vis)
-                                && function.sig.ident.to_string().ends_with("_handler") =>
-                        {
-                            Some((
-                                function.sig.ident.to_string(),
-                                line_of(function.sig.ident.span()),
-                            ))
-                        }
-                        _ => None,
-                    })
-                    .collect();
-                if handlers.len() != 1 {
-                    push(
-                        out,
-                        handlers.get(1).map_or(1, |(_, line)| *line),
-                        format!(
-                            "a handler file exports exactly one `pub fn *_handler`; this one exports {}",
-                            handlers.len()
-                        ),
-                    );
-                    return;
-                }
-                if let Some(template) = &self.rule.name
-                    && let Ok(expected) = render(template, captures)
-                    && let Some((name, line)) = handlers.first()
-                    && *name != expected
-                {
-                    push(
-                        out,
-                        *line,
-                        format!("the handler is `{name}`; it is named `{expected}`"),
-                    );
-                }
-            }
-            SurfaceCheck::ModulesOnly => {
-                let pattern = self
-                    .rule
-                    .name
-                    .as_deref()
-                    .and_then(|template| render(template, captures).ok())
-                    .and_then(|source| Regex::new(&source).ok());
-                for item in &file.items {
-                    match item {
-                        Item::Mod(module) if is_pub(&module.vis) => {
-                            let name = module.ident.to_string();
-                            if !pattern
-                                .as_ref()
-                                .is_some_and(|pattern| pattern.is_match(&name))
-                            {
-                                push(
-                                    out,
-                                    line_of(module.ident.span()),
-                                    format!(
-                                        "`pub mod {name}` is not a grant this surface may declare"
-                                    ),
-                                );
-                            }
-                        }
-                        other => push(
-                            out,
-                            item_line(other),
-                            format!(
-                                "this surface declares only `pub mod` grants; found {}",
-                                item_kind(other)
-                            ),
-                        ),
-                    }
-                }
-            }
+            SurfaceCheck::OneHandler => self.check_one_handler(path, file, captures, out),
+            SurfaceCheck::ModulesOnly => self.check_modules_only(path, file, captures, out),
             SurfaceCheck::DeclarationsOnly => {
                 for item in &file.items {
                     if matches!(
@@ -462,8 +494,7 @@ impl Rule for Members {
                     .tree
                     .files
                     .get(path)
-                    .map(|text| unsafe_lines(text))
-                    .unwrap_or_default()
+                    .map_or_default(|text| unsafe_lines(text))
                     .into_iter()
                     .map(|line| Site {
                         name: "unsafe".to_owned(),

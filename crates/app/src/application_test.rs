@@ -122,7 +122,9 @@ async fn a_module_built_twice_on_one_runtime_fails_assembly_with_its_duplicate_s
             .filter_map(|module| (module.assemble)(&modules).err())
             .map(|error| match error {
                 AssemblyError::Subscription(duplicate) => duplicate.name,
-                other => format!("unexpected: {other}"),
+                other @ (AssemblyError::Wiring(_)
+                | AssemblyError::Endpoint(_)
+                | AssemblyError::Policies(_)) => format!("unexpected: {other}"),
             })
             .collect::<BTreeSet<_>>()
     };

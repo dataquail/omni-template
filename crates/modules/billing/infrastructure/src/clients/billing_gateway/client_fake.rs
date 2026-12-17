@@ -52,13 +52,13 @@ impl BillingGateway for BillingGatewayFake {
         input: CreateCustomerInput,
     ) -> Result<CreateCustomerResult, BillingGatewayUnavailable> {
         let mut state = self.state();
-        let stripe_customer_id = match state.customers.get(&input.organization_id) {
-            Some(existing) => existing.clone(),
-            None => {
-                let id = state.next_id("cus");
-                state.customers.insert(input.organization_id, id.clone());
-                id
-            }
+        let stripe_customer_id = if let Some(existing) = state.customers.get(&input.organization_id)
+        {
+            existing.clone()
+        } else {
+            let id = state.next_id("cus");
+            state.customers.insert(input.organization_id, id.clone());
+            id
         };
         Ok(CreateCustomerResult { stripe_customer_id })
     }
@@ -91,7 +91,7 @@ impl BillingGateway for BillingGatewayFake {
                 current_period_end: None,
             });
         };
-        subscription.status = "canceled".to_owned();
+        "canceled".clone_into(&mut subscription.status);
         Ok(CancelSubscriptionResult {
             status: subscription.status.clone(),
             current_period_end: subscription.current_period_end,

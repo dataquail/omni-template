@@ -10,7 +10,11 @@ use crate::pattern::render;
 use crate::syntax::{is_cfg_test, line_of};
 use crate::tree::is_test_file;
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
+pub(super) fn compile(
+    manifest: &Manifest,
+    errors: &mut Vec<String>,
+    rules: &mut Vec<Box<dyn Rule>>,
+) {
     for rule in &manifest.grouped {
         rules.push(Box::new(Grouped {
             selector: Selector::new(&rule.id, &rule.messages, &rule.except, errors),
@@ -122,10 +126,7 @@ impl Rule for Grouped {
                     continue;
                 }
             };
-            let named = cx
-                .parsed(&group_path)
-                .map(grouped_names)
-                .unwrap_or_default();
+            let named = cx.parsed(&group_path).map_or_default(grouped_names);
             for (message, line) in impls {
                 if !named.contains(&message) {
                     out.push(self.finding(

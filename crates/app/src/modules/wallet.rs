@@ -21,6 +21,10 @@ fn declare_commands(options: BusOptions<Write>) -> BusOptions<Write> {
     options.declared_in::<WalletCommandGroup>()
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every module's `assemble` fills the same `ModuleEntry` slot, and others fail"
+)]
 fn assemble(modules: &Modules<'_>) -> Result<ModuleParts, AssemblyError> {
     Ok(ModuleParts {
         command_tables: vec![wallet(modules).commands.table()],

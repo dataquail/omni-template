@@ -12,7 +12,7 @@ pub struct Cli {
     /// Print each result as JSON on stdout.
     #[arg(long, global = true)]
     pub json: bool,
-    /// How to reach the application: `http` (APP_API_URL) or `in-process` (DATABASE_URL and the
+    /// How to reach the application: `http` (`APP_API_URL`) or `in-process` (`DATABASE_URL` and the
     /// server's environment).
     #[arg(long, global = true, env = "APP_TRANSPORT", default_value = "http")]
     pub transport: TransportKind,

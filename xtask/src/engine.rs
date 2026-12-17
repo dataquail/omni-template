@@ -8,7 +8,7 @@ use crate::tree::SourceTree;
 use crate::workspace::{CrateInfo, DepInfo, DepKind, Workspace};
 
 #[derive(Debug, Clone, PartialEq, Eq, PartialOrd, Ord)]
-pub struct Finding {
+pub(crate) struct Finding {
     pub file: String,
     pub line: usize,
     pub rule: String,
@@ -27,7 +27,7 @@ impl fmt::Display for Finding {
 /// What a rule's probe plants, in memory for the load-time self-check and on disk in a
 /// fixture copy for `arch-probes`.
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Mutation {
+pub(crate) enum Mutation {
     /// A file (or, with a trailing `/`, an empty folder).
     WriteFile {
         path: String,
@@ -74,17 +74,17 @@ pub enum Mutation {
 
 type PathCache = BTreeMap<(String, bool), std::rc::Rc<Vec<crate::syntax::PathRef>>>;
 
-pub struct Cx<'a> {
+pub(crate) struct Cx<'a> {
     pub tree: &'a SourceTree,
     pub workspace: &'a Workspace,
     pub parsed: BTreeMap<&'a str, Result<syn::File, String>>,
     pub shared: &'a Shared,
-    /// `collect_paths` per (file, include_tests), computed once however many rules read it.
+    /// `collect_paths` per (file, `include_tests`), computed once however many rules read it.
     pub paths: std::cell::RefCell<PathCache>,
 }
 
 impl Cx<'_> {
-    pub fn paths_of(
+    pub(crate) fn paths_of(
         &self,
         path: &str,
         file: &syn::File,
@@ -101,32 +101,32 @@ impl Cx<'_> {
         found
     }
 
-    pub fn parsed(&self, path: &str) -> Option<&syn::File> {
+    pub(crate) fn parsed(&self, path: &str) -> Option<&syn::File> {
         self.parsed
             .get(path)
             .and_then(|parsed| parsed.as_ref().ok())
     }
 
-    pub fn rust_files(&self) -> impl Iterator<Item = (&str, &syn::File)> {
+    pub(crate) fn rust_files(&self) -> impl Iterator<Item = (&str, &syn::File)> {
         self.parsed
             .iter()
             .filter_map(|(path, parsed)| parsed.as_ref().ok().map(|file| (*path, file)))
     }
 }
 
-pub struct CompiledKind {
+pub(crate) struct CompiledKind {
     pub kind: CrateKind,
     pub path: Pattern,
 }
 
-pub struct Shared {
+pub(crate) struct Shared {
     pub schema_by_module: BTreeMap<String, String>,
     pub kinds: Vec<CompiledKind>,
 }
 
 impl Shared {
     /// The crate kind whose path selects `dir`, the most literal pattern winning.
-    pub fn kind_of(&self, dir: &str) -> Option<(&CompiledKind, Captures)> {
+    pub(crate) fn kind_of(&self, dir: &str) -> Option<(&CompiledKind, Captures)> {
         self.kinds
             .iter()
             .filter_map(|kind| kind.path.captures(dir).map(|captures| (kind, captures)))
@@ -134,7 +134,7 @@ impl Shared {
     }
 
     /// Whether a package name is one some crate kind declares (a workspace crate).
-    pub fn is_workspace_name(&self, name: &str) -> bool {
+    pub(crate) fn is_workspace_name(&self, name: &str) -> bool {
         self.kinds.iter().any(|kind| {
             kind.kind
                 .package
@@ -144,7 +144,7 @@ impl Shared {
         })
     }
 
-    pub fn package_name_for(&self, dir: &str) -> String {
+    pub(crate) fn package_name_for(&self, dir: &str) -> String {
         self.kind_of(dir)
             .and_then(|(kind, captures)| {
                 kind.kind
@@ -173,7 +173,7 @@ fn wildcard_captures(template: &str) -> String {
     out
 }
 
-pub trait Rule {
+pub(crate) trait Rule {
     fn id(&self) -> &str;
     fn family(&self) -> &'static str;
     fn check(&self, cx: &Cx<'_>, out: &mut Vec<Finding>);
@@ -183,7 +183,7 @@ pub trait Rule {
     fn probe(&self) -> Mutation;
 }
 
-pub struct Engine {
+pub(crate) struct Engine {
     pub shared: Shared,
     pub rules: Vec<Box<dyn Rule>>,
     pub slack: Option<SlackConfig>,
@@ -194,7 +194,7 @@ pub struct Engine {
 /// The workspace, or — when `cargo metadata` itself refuses (a member glob matching a folder with
 /// no Cargo.toml, a broken manifest) — an empty one and a finding saying why, so the tree rules
 /// still run and name the folder.
-pub fn workspace_or_finding(root: &std::path::Path) -> (Workspace, Option<Finding>) {
+pub(crate) fn workspace_or_finding(root: &std::path::Path) -> (Workspace, Option<Finding>) {
     match Workspace::load(root) {
         Ok(workspace) => (workspace, None),
         Err(error) => (
@@ -216,9 +216,9 @@ pub fn workspace_or_finding(root: &std::path::Path) -> (Workspace, Option<Findin
 impl Engine {
     /// Compiles the manifest and runs every rule against its own probe; a rule that does not
     /// reject its probe enforces nothing, so the engine refuses to load.
-    pub fn load(text: &str) -> Result<Self, Vec<String>> {
+    pub(crate) fn load(text: &str) -> Result<Self, Vec<String>> {
         let manifest = Manifest::parse(text).map_err(|error| vec![error])?;
-        let mut engine = Self::compile(manifest)?;
+        let mut engine = Self::compile(&manifest)?;
         engine.kind_lines = text
             .lines()
             .enumerate()
@@ -235,7 +235,7 @@ impl Engine {
         }
     }
 
-    fn compile(manifest: Manifest) -> Result<Self, Vec<String>> {
+    fn compile(manifest: &Manifest) -> Result<Self, Vec<String>> {
         let mut errors = Vec::new();
         let mut kinds = Vec::new();
         for kind in &manifest.crates {
@@ -251,7 +251,7 @@ impl Engine {
             schema_by_module: manifest.schema_by_module.clone(),
             kinds,
         };
-        let rules = rules::compile(&manifest, &mut errors);
+        let rules = rules::compile(manifest, &mut errors);
         let mut seen = BTreeMap::new();
         for rule in &rules {
             if let Some(previous) = seen.insert(rule.id().to_owned(), rule.family()) {
@@ -274,7 +274,7 @@ impl Engine {
         }
     }
 
-    pub fn check(&self, tree: &SourceTree, workspace: &Workspace) -> Vec<Finding> {
+    pub(crate) fn check(&self, tree: &SourceTree, workspace: &Workspace) -> Vec<Finding> {
         let cx = self.context(tree, workspace);
         let mut findings = Vec::new();
         for (path, parsed) in &cx.parsed {
@@ -298,7 +298,12 @@ impl Engine {
         findings
     }
 
-    pub fn check_rule(&self, id: &str, tree: &SourceTree, workspace: &Workspace) -> Vec<Finding> {
+    pub(crate) fn check_rule(
+        &self,
+        id: &str,
+        tree: &SourceTree,
+        workspace: &Workspace,
+    ) -> Vec<Finding> {
         let cx = self.context(tree, workspace);
         let mut findings = Vec::new();
         for rule in self.rules.iter().filter(|rule| rule.id() == id) {
@@ -307,7 +312,7 @@ impl Engine {
         findings
     }
 
-    pub fn vacant(&self, tree: &SourceTree, workspace: &Workspace) -> Vec<String> {
+    pub(crate) fn vacant(&self, tree: &SourceTree, workspace: &Workspace) -> Vec<String> {
         let cx = self.context(tree, workspace);
         self.rules
             .iter()
@@ -347,7 +352,7 @@ impl Engine {
         failures
     }
 
-    pub fn plant_in_memory(&self, mutation: &Mutation) -> (SourceTree, Workspace) {
+    pub(crate) fn plant_in_memory(&self, mutation: &Mutation) -> (SourceTree, Workspace) {
         let mut tree = SourceTree::default();
         let mut workspace = Workspace::default();
         let synthetic = |dir: &str, deps: Vec<DepInfo>| CrateInfo {
@@ -401,16 +406,14 @@ impl Engine {
                 info.lints_workspace = false;
                 workspace.crates.push(info);
             }
-            Mutation::UndeclaredCrate { crate_dir } => {
+            Mutation::UndeclaredCrate { crate_dir }
+            | Mutation::DropDependency { crate_dir, .. } => {
                 workspace.crates.push(synthetic(crate_dir, Vec::new()));
             }
             Mutation::StrayManifest { crate_dir } => {
                 tree.add_file(&format!("{crate_dir}/Cargo.toml"), "[package]\n");
             }
             Mutation::AppendFile { path, content } => tree.add_file(path, content),
-            Mutation::DropDependency { crate_dir, .. } => {
-                workspace.crates.push(synthetic(crate_dir, Vec::new()));
-            }
             Mutation::CrateRoot { crate_dir, content } => {
                 let root = format!("{crate_dir}/src/lib.rs");
                 tree.add_file(&root, content);
@@ -424,7 +427,7 @@ impl Engine {
 }
 
 /// Whether `name` matches a crate-kind allowlist `template` under `captures`.
-pub fn entry_matches(template: &str, name: &str, captures: &Captures) -> bool {
+pub(crate) fn entry_matches(template: &str, name: &str, captures: &Captures) -> bool {
     render(template, captures)
         .ok()
         .and_then(|rendered| Pattern::path(&rendered).ok())
@@ -435,7 +438,7 @@ impl Engine {
     /// Allowlist entries no crate of their kind uses — each a grant nobody needs, which is how an
     /// allowlist widens unnoticed. Kinds with no crate (a tier declared ahead of its first crate)
     /// are vacant, not slack. Empty unless the count exceeds the manifest's `[slack] ceiling`.
-    pub fn slack(&self, workspace: &Workspace) -> Vec<Finding> {
+    pub(crate) fn slack(&self, workspace: &Workspace) -> Vec<Finding> {
         let Some(config) = &self.slack else {
             return Vec::new();
         };

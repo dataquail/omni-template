@@ -6,7 +6,11 @@ use crate::manifest::{Manifest, UsesRule};
 use crate::pattern::{Captures, Pattern, render};
 use crate::tree::is_test_file;
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
+pub(super) fn compile(
+    manifest: &Manifest,
+    errors: &mut Vec<String>,
+    rules: &mut Vec<Box<dyn Rule>>,
+) {
     for rule in &manifest.uses {
         rules.push(Box::new(Uses {
             selector: Selector::new(&rule.id, &rule.from, &rule.from_not, errors),

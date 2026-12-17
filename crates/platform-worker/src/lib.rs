@@ -159,8 +159,7 @@ async fn queue(
         .collect::<Vec<_>>();
     let dead_letter_queue = env
         .var("DOMAIN_EVENTS_DEAD_LETTER_QUEUE")
-        .map(|value| value.to_string())
-        .unwrap_or_default();
+        .map_or_default(|value| value.to_string());
     let runtime = &invocation.application.runtime;
 
     if batch.queue() == dead_letter_queue {
@@ -220,6 +219,10 @@ mod scheduled_export {
         wasm_bindgen = ::worker::wasm_bindgen,
         wasm_bindgen_futures = ::worker::wasm_bindgen_futures,
         js_sys = ::worker::js_sys
+    )]
+    #[expect(
+        unreachable_pub,
+        reason = "a wasm-bindgen export: the host calls it, not the crate"
     )]
     pub async fn scheduled(
         event: ::worker::worker_sys::ScheduledEvent,
