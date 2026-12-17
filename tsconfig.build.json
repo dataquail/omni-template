@@ -5,10 +5,5 @@
   // `pnpm build` script then runs each package's own build as a no-op. Listing only
   // some of them left the rest to the script's `--parallel` step, where two packages
   // needing the same dependency race to write its .tsbuildinfo.
-  "references": [
-    { "path": "packages/contracts/tsconfig.build.json" },
-    { "path": "packages/api-client/tsconfig.build.json" },
-    { "path": "packages/cli/tsconfig.build.json" },
-    { "path": "packages/mcp/tsconfig.build.json" }
-  ]
+  "references": [{ "path": "packages/contracts/tsconfig.build.json" }]
 }

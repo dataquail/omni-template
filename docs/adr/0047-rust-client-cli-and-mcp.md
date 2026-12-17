@@ -45,7 +45,9 @@ transports: HTTP to a deployed server, and in-process for local-first use over a
 - **The token lives in the OS keychain**, through `keyring` 4 (`v1`: Keychain Services, the Windows
   Credential Manager, the Secret Service with `crypto-rust` — no openssl). `KeychainSecretStore`
   takes any keyring-core `CredentialStore`: `platform()` in the binaries, keyring-core's in-memory
-  `mock::Store` under test, so no test and no CI job touches a real keychain.
+  `mock::Store` under test, so no test and no CI job touches a real keychain. The binaries open it
+  lazily (`LazySecretStore`): `--help` and a run with `APP_API_TOKEN` never touch it, and a host
+  without one gets `UnavailableSecretStore`, whose error names `APP_API_TOKEN`.
 - **`APP_API_TOKEN` wins** over the keychain, as it did in TS, so CI and MCP clients need neither a
   sign-in nor a keychain. `APP_API_URL` (default `http://localhost:3001`) selects the server.
 - **The default organization is not a secret**: `config.json` in `$XDG_CONFIG_HOME/org-cli` (else
@@ -78,6 +80,8 @@ transports: HTTP to a deployed server, and in-process for local-first use over a
 
 - `packages/api-client`, `packages/cli` and `packages/mcp` are deleted; `pnpm smoke:bins` and the
   "CLI and MCP binaries" CI job build and run the Rust binaries.
+  Their lint probes and edge rows moved to `@org/identity` and `@org/infra`; `CliApi.ts` stays in
+  `@org/contracts` as the wire the golden fixtures pin, an orphan entry for that reason.
 - A new CLI endpoint is a row in `contracts::endpoints`, a `Client` method, a command and a tool.
 - `platform-native` gains `async-trait` and `tower` (the in-memory router), and `client` is a new
   crate kind in `crates/architecture.toml` that may not name the application.

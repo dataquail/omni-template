@@ -111,18 +111,32 @@ the native target needs its own identity provider is decided in this phase, not 
 
 Exit: `pnpm test:acceptance` passes against the native binary as well as the Workers stack.
 
-## Phase 4 — Client crate, CLI and MCP in Rust
+## Phase 4 — Client crate, CLI and MCP in Rust (done, ADR-0047)
 
-- A `client` crate: a typed `Client` with two transports — in-process (the buses directly,
-  for local-first use with an embedded database) and HTTP (built from `contracts`).
-- `cli`: clap (derive), device-flow sign-in through `openidconnect`, credentials in the OS
-  keychain (`keyring`), `--json` output.
-- `mcp`: `rmcp` (official SDK), stdio and streamable HTTP, one tool per published command or
-  query.
-- Delete `packages/cli`, `packages/mcp` and `packages/api-client` once the Rust binaries pass the
-  same smoke and acceptance checks (`smoke:bins` moves to the Rust binaries).
-
-Exit: the CLI and MCP server work against both transports; no TS CLI, MCP or api-client remains.
+- [x] A `client` crate: the typed client of the CLI surface over `runtime`'s `HttpClient`, so
+      both transports are one seam. HTTP is reqwest; in-process is `platform-native`'s
+      `InProcessHttpClient`, which composes the application once (`compose_in_process`) and
+      answers each request through the production router in memory. Authentication,
+      authorization and the contract error mapping are therefore the production ones, not the
+      buses called directly.
+- [x] `cli` (`org`): clap derive, the TS command surface (`auth login [--with-token] | status |
+  logout`, `orgs list`, `todos list | create | complete | remove`, `config set-org`),
+      `--json`, `--transport http | in-process`. Device-flow sign-in speaks the server's own
+      `cliAuth` grant (the TS CLI's wire), not `openidconnect`: the server is the CLI's
+      authority and issues the `pat_` token; the OIDC issuer is never the CLI's peer.
+      Credentials live in the OS keychain (`keyring`, a mock store in tests, opened lazily);
+      `APP_API_TOKEN` wins over it; the default org sits in `config.json`.
+- [x] `mcp` (`org-mcp`): `rmcp`, stdio and streamable HTTP (`--http <addr>`, `/mcp`); the five
+      tools of the TS server, one per CLI endpoint; expected failures are `isError` results.
+- [x] `packages/cli`, `packages/mcp` and `packages/api-client` deleted; `smoke:bins` and the
+      "CLI and MCP binaries" CI job build and run the Rust binaries. The Playwright acceptance
+      suite never exercised the CLI, so no acceptance check moved.
+- [x] Verified by hand against a migrated Postgres: `org` and `org-mcp` (stdio and streamable
+      HTTP) over the HTTP transport to `omni-server` and over the in-process transport.
+- [ ] An embedded database for local-first use. The in-process transport takes `DATABASE_URL`
+      to a running Postgres; nothing embeds one.
+- [ ] Device approval end to end: covered by tests up to the pending grant, since approving one
+      needs a web session from the identity Worker.
 
 ## Phase 5 — Factory safety rails
 

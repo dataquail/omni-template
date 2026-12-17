@@ -16,11 +16,8 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const PROJECTS = [
   "packages/contracts/tsconfig.src.json",
   "packages/contracts/tsconfig.test.json",
-  "packages/api-client/tsconfig.src.json",
   "packages/infra/tsconfig.src.json",
   "packages/infra/tsconfig.test.json",
-  "packages/cli/tsconfig.src.json",
-  "packages/mcp/tsconfig.src.json",
   "packages/web/tsconfig.json",
 ].filter((project) => existsSync(join(ROOT, project)));
 

@@ -47,9 +47,6 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 | `@org/contracts`    | Shared HTTP API contracts, schemas, errors — the wire the Rust server serves byte for byte. |
 | `@org/infra`        | The Alchemy stack (Neon, Hyperdrive, Queues); the only package that names Alchemy.          |
 | `@org/identity`     | The identity Worker: Better Auth as the OIDC issuer; the only package naming it.            |
-| `@org/cli`          | Command-line client (device-flow auth, organizations, todos).                               |
-| `@org/mcp`          | MCP (stdio) server exposing the CLI surface as tools.                                       |
-| `@org/api-client`   | Shared typed client + credential store for the CLI and MCP.                                 |
 | `@org/acceptance`   | Playwright acceptance tests (specs / drivers / pages / infrastructure).                     |
 | `@org/test-drivers` | Tier-agnostic page-driver contracts + per-tier adapters (Playwright / RTL).                 |
 

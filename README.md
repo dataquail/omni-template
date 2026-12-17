@@ -4,13 +4,12 @@ An owned, one-size-fits-most starter: a Rust modular monolith (DDD, CQRS, hexago
 
 Today it is a monorepo of three Cloudflare Workers and the packages they share, declared and deployed by one Alchemy stack. The server is Rust; everything else is TypeScript on Effect v4.
 
-- `crates/`: the server — a Rust workspace ([ADR-0041](docs/adr/0041-server-in-rust.md)) compiled to wasm and run as a Cloudflare Worker with workers-rs (`crates/platform-worker`, [ADR-0043](docs/adr/0043-rust-server-hosting.md)); the BFF / API and the auth authority (ADR-0034). Its modules, libraries (`cqrs`, `unit-of-work`, `authz`), database kernel and migrations, and cron jobs all live there; see [crates/modules/README.md](crates/modules/README.md)
+- `crates/`: the server — a Rust workspace ([ADR-0041](docs/adr/0041-server-in-rust.md)) compiled to wasm and run as a Cloudflare Worker with workers-rs (`crates/platform-worker`, [ADR-0043](docs/adr/0043-rust-server-hosting.md)); the BFF / API and the auth authority (ADR-0034). Its modules, libraries (`cqrs`, `unit-of-work`, `authz`), database kernel and migrations, and cron jobs all live there; see [crates/modules/README.md](crates/modules/README.md). It also builds `org`, the command-line client, and `org-mcp`, its MCP server ([ADR-0047](docs/adr/0047-rust-client-cli-and-mcp.md); `crates/cli`, `crates/mcp`)
 - `packages/web`: the SvelteKit app, a Cloudflare Worker that proxies `/api/*` to the server over a service binding (see [ADR-0037](docs/adr/0037-sveltekit-renderer-on-workers.md))
 - `packages/components`: the Svelte 5 component library (primitives + patterns) and its Storybook ([ADR-0015](docs/adr/0015-frontend-component-library.md), [ADR-0036](docs/adr/0036-svelte-component-library-and-its-lint.md))
 - `packages/identity`: the identity Worker — Better Auth as the OIDC issuer the server signs users in against
 - `packages/infra`: the Alchemy stack (Neon, Hyperdrive, Queues, the three Workers, the zone's rules)
 - `packages/contracts`: the HTTP API contracts the clients consume and the Rust server serves byte for byte (`crates/contracts` mirrors them)
-- `packages/cli`, `packages/mcp`, `packages/api-client`: the command-line client, its MCP server, and the typed client they share
 - `packages/acceptance`: the Playwright acceptance suite
 
 ## Prerequisites

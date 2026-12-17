@@ -128,13 +128,13 @@ const REFUSED = [
     "node_modules/.pnpm/x/node_modules/bits-ui/dist/index.js",
   ],
   [
-    "the CLI importing @effect/sql-pg",
-    "packages/cli/src/main.ts",
+    "identity's router importing @effect/sql-pg",
+    "packages/identity/src/http/identity-router.ts",
     "node_modules/.pnpm/x/node_modules/@effect/sql-pg/dist/index.js",
   ],
   [
-    "the CLI importing effect/rpc",
-    "packages/cli/src/main.ts",
+    "the web app's Model importing effect/rpc",
+    "packages/web/services/atom/api-atoms.shared.ts",
     "node_modules/.pnpm/effect@4/node_modules/effect/dist/rpc/RpcClient.js",
   ],
   [
@@ -143,8 +143,8 @@ const REFUSED = [
     "node_modules/.pnpm/x/node_modules/alchemy/lib/Cloudflare/index.js",
   ],
   [
-    "the CLI importing Better Auth",
-    "packages/cli/src/main.ts",
+    "the web app's Model importing Better Auth",
+    "packages/web/services/atom/api-atoms.shared.ts",
     "node_modules/.pnpm/x/node_modules/better-auth/dist/index.mjs",
   ],
   [
@@ -152,7 +152,11 @@ const REFUSED = [
     "packages/identity/src/auth/identity-auth.ts",
     "node_modules/.pnpm/x/node_modules/@cloudflare/workers-types/index.d.ts",
   ],
-  ["mcp reaching into the CLI", "packages/mcp/src/main.ts", "packages/cli/src/commands/todos.ts"],
+  [
+    "the stack reaching into identity",
+    "packages/infra/src/stage.ts",
+    "packages/identity/src/http/identity-router.ts",
+  ],
   ["contracts reaching an undeclared package", "packages/contracts/src/Policy.ts", NPM("zod")],
 ];
 
@@ -170,14 +174,14 @@ const ALLOWED = [
     "node_modules/.pnpm/x/node_modules/better-auth/dist/index.mjs",
   ],
   [
-    "api-client using the contracts (LEGAL)",
-    "packages/api-client/src/client.ts",
-    "packages/contracts/src/CliApi.ts",
+    "the web app's Model using the contracts (LEGAL)",
+    "packages/web/services/atom/api-atoms.shared.ts",
+    "packages/contracts/src/DomainApi.ts",
   ],
   [
-    "the CLI using api-client (LEGAL)",
-    "packages/cli/src/main.ts",
-    "packages/api-client/src/index.ts",
+    "identity's router using its auth port (LEGAL)",
+    "packages/identity/src/http/identity-router.ts",
+    "packages/identity/src/auth/identity-auth-port.ts",
   ],
   [
     "the identity Worker entrypoint naming the Workers binding types (LEGAL)",
@@ -239,24 +243,40 @@ const GRAPH = [
     [["packages/contracts/src/Policy.ts", "packages/web/services/atom/api-atoms.shared.ts"]],
   ],
   [
-    "two CLI files importing each other",
+    "two identity files importing each other",
     "no-cycles",
     [
-      ["packages/cli/src/commands/auth.ts", "packages/cli/src/internal.ts"],
-      ["packages/cli/src/internal.ts", "packages/cli/src/commands/auth.ts"],
+      [
+        "packages/identity/src/http/identity-router.ts",
+        "packages/identity/src/auth/identity-auth-port.ts",
+      ],
+      [
+        "packages/identity/src/auth/identity-auth-port.ts",
+        "packages/identity/src/http/identity-router.ts",
+      ],
     ],
   ],
   [
-    "a CLI file nothing imports",
+    "an identity file nothing imports",
     "no-orphans",
-    [["packages/cli/src/main.ts", "packages/cli/src/internal.ts"]],
-    ["packages/cli/src/commands/zzorphan.ts"],
+    [
+      [
+        "packages/identity/src/platform/worker/identity-worker.ts",
+        "packages/identity/src/http/identity-router.ts",
+      ],
+    ],
+    ["packages/identity/src/http/zzorphan.ts"],
   ],
   [
-    "the CLI's bin, which nothing imports (LEGAL)",
+    "the identity Worker's entrypoint, which nothing imports (LEGAL)",
     null,
-    [["packages/cli/src/main.ts", "packages/cli/src/internal.ts"]],
-    ["packages/cli/src/main.ts"],
+    [
+      [
+        "packages/identity/src/platform/worker/identity-worker.ts",
+        "packages/identity/src/http/identity-router.ts",
+      ],
+    ],
+    ["packages/identity/src/platform/worker/identity-worker.ts"],
   ],
   [
     "web reaching the contracts package (LEGAL)",

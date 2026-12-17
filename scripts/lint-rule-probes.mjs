@@ -25,7 +25,7 @@ const PROBES = [
     // The surface family: what a file may export. A default export where the
     // manifest admits none, and a star re-export where it admits none.
     rule: "architecture/surface",
-    file: "packages/cli/src/zzprobe-default.ts",
+    file: "packages/identity/src/zzprobe-default.ts",
     source: "const probe = 1;\nexport default probe;\n",
   },
   {
@@ -35,13 +35,13 @@ const PROBES = [
   },
   {
     rule: "local/no-array-push-spread",
-    file: "packages/cli/src/zzprobe-push.ts",
+    file: "packages/identity/src/zzprobe-push.ts",
     source:
       "const items: Array<number> = [];\nconst target: Array<number> = [];\ntarget.push(...items);\n\nexport const probe = target;\n",
   },
   {
     rule: "architecture/exports",
-    file: "packages/cli/src/zzprobe-effect-ns.ts",
+    file: "packages/identity/src/zzprobe-effect-ns.ts",
     source: 'import { Effect } from "effect";\n\nexport const probe = Effect;\n',
   },
   {
@@ -50,7 +50,7 @@ const PROBES = [
     // every install. This probe is what catches a reinstall that silently
     // dropped it.
     rule: "effecttsgo/floating-effect",
-    file: "packages/cli/src/zzprobe-floating-effect.ts",
+    file: "packages/identity/src/zzprobe-floating-effect.ts",
     source:
       'import * as Effect from "effect/Effect";\n\n' +
       "export const probe = (): void => {\n" +
@@ -61,23 +61,23 @@ const PROBES = [
     // The jsPlugins load by path or package; a plugin that fails to load takes
     // every rule it ships with it, so one probe per plugin.
     rule: "effect/noTernary",
-    file: "packages/cli/src/zzprobe-no-ternary.ts",
+    file: "packages/identity/src/zzprobe-no-ternary.ts",
     source: "export const probe = (flag: boolean): number => (flag ? 1 : 2);\n",
   },
   {
     rule: "effect-oxc/no-js-extension-imports",
-    file: "packages/cli/src/zzprobe-js-extension.ts",
+    file: "packages/identity/src/zzprobe-js-extension.ts",
     source: 'export { probe } from "./zzprobe-target.js";\n',
   },
   {
     rule: "anti-slop/no-reflect-get",
-    file: "packages/cli/src/zzprobe-reflect-get.ts",
+    file: "packages/identity/src/zzprobe-reflect-get.ts",
     source:
       'export const probe = (owner: { readonly a: number }): number => Reflect.get(owner, "a");\n',
   },
   {
     rule: "anti-slop-effect/no-manual-tag-comparison",
-    file: "packages/cli/src/zzprobe-manual-tag.ts",
+    file: "packages/identity/src/zzprobe-manual-tag.ts",
     source:
       'export const probe = (value: { readonly _tag: "A" | "B" }): boolean => value._tag === "A";\n',
   },
@@ -89,7 +89,7 @@ const PROBES = [
   },
   {
     rule: "local/no-relative-import-outside-package",
-    file: "packages/cli/src/zzprobe-outside-pkg.ts",
+    file: "packages/identity/src/zzprobe-outside-pkg.ts",
     source:
       'import { probe as p } from "../../contracts/src/index.js";\n\nexport const probe = p;\n',
   },
@@ -118,25 +118,25 @@ const PROBES = [
     // resolver failing open would disarm every rule at once without changing a
     // single line of config.
     rule: "architecture/imports",
-    file: "packages/cli/src/zzprobe-unresolved.ts",
+    file: "packages/identity/src/zzprobe-unresolved.ts",
     source: 'import { probe } from "@org/definitely-not-a-real-package";\n\nexport { probe };\n',
   },
   {
     // A repo-wide deny shares its rule id with every import allowlist, so these
-    // three are matched on their message: a CLI file also breaks the CLI's
-    // own allowlist, and that finding alone must not pass the probe. Alchemy is
+    // three are matched on their message: an identity file also breaks
+    // identity's own allowlist, and that finding alone must not pass the probe. Alchemy is
     // installed only under @org/infra, so the probe reaches it by path — the
     // rule matches the resolved file, whatever the specifier.
     rule: "architecture/imports",
     message: "Alchemy is infrastructure-as-code and stays in @org/infra.",
-    file: "packages/cli/src/zzprobe-alchemy.ts",
+    file: "packages/identity/src/zzprobe-alchemy.ts",
     source:
       'import * as Alchemy from "../../infra/node_modules/alchemy/lib/index.js";\n\nexport const probe = Alchemy;\n',
   },
   {
     rule: "architecture/imports",
     message: "Better Auth is the identity provider's implementation and stays in @org/identity.",
-    file: "packages/cli/src/zzprobe-better-auth.ts",
+    file: "packages/infra/src/zzprobe-better-auth.ts",
     source:
       'import { betterAuth } from "../../identity/node_modules/better-auth/dist/index.mjs";\n\nexport const probe = betterAuth;\n',
   },
@@ -144,7 +144,7 @@ const PROBES = [
     rule: "architecture/imports",
     message:
       "Only a Worker entrypoint, in a platform/worker/ folder, may import cloudflare:workers",
-    file: "packages/cli/src/zzprobe-workers.ts",
+    file: "packages/identity/src/zzprobe-workers.ts",
     source: 'import { env } from "cloudflare:workers";\n\nexport const probe = env;\n',
   },
   {
@@ -232,12 +232,12 @@ const PROBES = [
     // Circularity is the one dependency-cruiser rule with no per-file
     // equivalent; oxlint's own rule replaced it, so it needs the same proof.
     rule: "import/no-cycle",
-    file: "packages/cli/src/zzprobe-cycle-a.ts",
+    file: "packages/identity/src/zzprobe-cycle-a.ts",
     source: 'import { b } from "./zzprobe-cycle-b.js";\n\nexport const a = () => b;\n',
   },
   {
     rule: "import/no-cycle",
-    file: "packages/cli/src/zzprobe-cycle-b.ts",
+    file: "packages/identity/src/zzprobe-cycle-b.ts",
     source: 'import { a } from "./zzprobe-cycle-a.js";\n\nexport const b = () => a;\n',
   },
 ];

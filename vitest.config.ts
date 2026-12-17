@@ -28,8 +28,7 @@ export default defineConfig({
       provider: "v8",
       reporter: isMergedRun ? ["text-summary", "html", "lcov", "json-summary"] : ["text-summary"],
       // Only the packages that carry a Vitest suite. A package whose tests live
-      // at another tier (@org/acceptance) or that
-      // has none yet (@org/cli, @org/mcp, @org/api-client) would report 0% and
+      // at another tier (@org/acceptance) would report 0% and
       // turn the gate into noise instead of signal. @org/contracts has no suite
       // of its own; crates/contracts' golden fixtures pin it.
       include: [

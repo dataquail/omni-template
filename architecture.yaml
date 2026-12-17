@@ -78,7 +78,7 @@ limits:
   unrestricted: 0
   partial: 0
   coverage: { imports: 0.94, structure: 0.79, members: 0.40, surface: 0.94, graph: 1 }
-  conformance: { residue: 0, vacant: 0, slack: 4, concentration: 0 }
+  conformance: { residue: 0, vacant: 0, slack: 2, concentration: 0 }
 
 aliases:
   "~": packages
@@ -199,9 +199,8 @@ graph:
         # Vitest resolves `$app/*` to these stubs by alias; the graph resolves it to Kit.
         - "~/web/test/kit/**"
         - "~/acceptance/playwright.config.ts"
-        # Process entrypoints and package bins.
-        - "~/cli/src/main.ts"
-        - "~/mcp/src/main.ts"
+        # The golden-fixture generator loads the CLI's contract, which the Rust client speaks.
+        - "~/contracts/src/CliApi.ts"
         # The Alchemy CLI loads the stack by convention, and the identity Worker by path.
         - "~/infra/alchemy.run.ts"
         - "~/identity/src/platform/worker/identity-worker.ts"
@@ -222,12 +221,9 @@ graph:
         dependency of every client.
       from: "~/contracts/**"
       to:
-        - "~/api-client/**"
-        - "~/cli/**"
         - "~/components/**"
         - "~/identity/**"
         - "~/infra/**"
-        - "~/mcp/**"
         - "~/web/**"
 
 # Fragments the tree reuses. `{ use: <name> }` anywhere below is replaced by a
@@ -263,9 +259,6 @@ defs:
 # repo, and this list is the index of every file that takes part.
 tree:
   "~/contracts/": { include: packages/contracts/architecture.yaml }
-  "~/api-client/": { include: packages/api-client/architecture.yaml }
-  "~/cli/": { include: packages/cli/architecture.yaml }
-  "~/mcp/": { include: packages/mcp/architecture.yaml }
   "~/infra/": { include: packages/infra/architecture.yaml }
   "~/identity/": { include: packages/identity/architecture.yaml }
   "~/components/": { include: packages/components/architecture.yaml }
