@@ -83,13 +83,22 @@ jobs:
       - uses: ./.github/actions/setup
       - run: pnpm -F @org/components run build-storybook
 
+  # The Rust `org` and `org-mcp` (ADR-0047), run the way a user runs them.
   binaries:
     name: CLI and MCP binaries
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: ./.github/actions/setup
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+      - name: Install Node
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - uses: ./.github/actions/setup-rust
+        with:
+          cache-key: binaries
       - run: pnpm smoke:bins
 
   # The Rust server (ADR-0041): fmt, clippy, the unit suite, `cargo xtask arch`, cargo-deny and

@@ -32,6 +32,8 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 | `database`                                   | the Postgres client, row decoding, `migrations/*.sql` and the migrator bin; the only crate naming the driver  |
 | `contracts`                                  | the Rust mirror of `packages/contracts`' wire types, pinned by golden fixtures                                |
 | `client`                                     | the typed `CliApi` over HTTP or the app in-process, and the credential store (keychain), ADR-0047             |
+| `cli`                                        | `org`, the command-line client: clap over `client`, by HTTP or in-process, `--json`, ADR-0047                 |
+| `mcp`                                        | `org-mcp`, the MCP server: one `rmcp` tool per CLI endpoint, stdio or streamable HTTP, ADR-0047               |
 | `jobs`                                       | cron jobs (session purge), run by the Worker's `scheduled` handler                                            |
 | `test-support`                               | the test composition root: integration database, `ServerSuite`, in-memory HTTP client, fakes                  |
 | `xtask`                                      | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`, `mutants`, `new`                                 |
@@ -88,7 +90,7 @@ describe their design; each crate's README is its reference.
 | `pnpm dev`                                                   | builds the server Worker, then `alchemy dev`: SvelteKit Worker :3000, server Worker :3001, identity Worker :3002, queues, crons                                                                                                                   |
 | `pnpm test:acceptance`                                       | Playwright against its own `alchemy dev` stack (stop `pnpm dev` first), or a deployed `pr-<n>` stage with `ACCEPTANCE_BASE_URL`                                                                                                                   |
 | `pnpm test:workers`                                          | workerd smoke tests of the server Worker's `fetch` / `queue` / `scheduled`; builds it first, needs the docker Postgres and free dev ports                                                                                                         |
-| `pnpm smoke:bins`                                            | bundles `org` and `org-mcp` with esbuild and runs each the way a user does (`--help`, an MCP `initialize`)                                                                                                                                        |
+| `pnpm smoke:bins`                                            | builds the Rust `org` and `org-mcp` and runs each the way a user does (`--help`, an offline call, an MCP `initialize`)                                                                                                                            |
 | `pnpm effect:source`                                         | clone/refresh the Effect v4 source at `reference/effect` (gitignored, pinned to our version)                                                                                                                                                      |
 
 ## Always in scope

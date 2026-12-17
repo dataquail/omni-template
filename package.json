@@ -65,7 +65,7 @@
     "architecture:campaigns": "architecture campaigns packages",
     "architecture:facts": "architecture facts",
     "architecture:browser": "goodbones-browser",
-    "smoke:bins": "pnpm -F @org/cli bundle && pnpm -F @org/mcp bundle && node scripts/smoke-bins.mjs"
+    "smoke:bins": "cargo build --workspace --all-features --bin org --bin org-mcp && node scripts/smoke-bins.mjs"
   },
   "devDependencies": {
     "@babel/cli": "^7.29.7",
