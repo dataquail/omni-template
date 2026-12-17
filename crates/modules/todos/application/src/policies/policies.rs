@@ -40,7 +40,7 @@ pub fn todo_policies(
     platform_roles: Arc<dyn PlatformRoles>,
     organization_access: Arc<dyn OrganizationAccess>,
 ) -> PolicyContribution<AppAuthz> {
-    let member_check = || -> BoxCheck<AppAuthz, TodoOrgContext> {
+    let member_check = move || -> BoxCheck<AppAuthz, TodoOrgContext> {
         any_of(vec![
             is_todo_super_admin_check(Arc::clone(&platform_roles)),
             is_todo_org_member_check(Arc::clone(&organization_access)),

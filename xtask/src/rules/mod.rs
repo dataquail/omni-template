@@ -11,13 +11,18 @@ mod uses;
 
 /// A set of path patterns minus exceptions.
 #[derive(Debug, Clone)]
-pub struct Selector {
+pub(crate) struct Selector {
     include: Vec<Pattern>,
     exclude: Vec<Pattern>,
 }
 
 impl Selector {
-    pub fn new(id: &str, include: &[String], exclude: &[String], errors: &mut Vec<String>) -> Self {
+    pub(crate) fn new(
+        id: &str,
+        include: &[String],
+        exclude: &[String],
+        errors: &mut Vec<String>,
+    ) -> Self {
         let mut compile = |patterns: &[String]| {
             patterns
                 .iter()
@@ -38,7 +43,7 @@ impl Selector {
         Self { include, exclude }
     }
 
-    pub fn captures(&self, path: &str) -> Option<Captures> {
+    pub(crate) fn captures(&self, path: &str) -> Option<Captures> {
         if self.exclude.iter().any(|pattern| pattern.is_match(path)) {
             return None;
         }
@@ -48,7 +53,7 @@ impl Selector {
     }
 }
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>) -> Vec<Box<dyn Rule>> {
+pub(crate) fn compile(manifest: &Manifest, errors: &mut Vec<String>) -> Vec<Box<dyn Rule>> {
     let mut rules: Vec<Box<dyn Rule>> = Vec::new();
     crates::compile(manifest, errors, &mut rules);
     layout::compile(manifest, errors, &mut rules);

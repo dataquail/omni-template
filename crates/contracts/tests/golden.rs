@@ -258,15 +258,15 @@ fn a_generic_error_built_without_a_message_still_encodes_one() {
 }
 
 fn without_nulls(value: Value) -> Value {
-    match value {
-        Value::Object(object) => Value::Object(
-            object
-                .into_iter()
-                .filter(|(_, value)| !value.is_null())
-                .collect(),
-        ),
-        other => other,
-    }
+    let Value::Object(object) = value else {
+        return value;
+    };
+    Value::Object(
+        object
+            .into_iter()
+            .filter(|(_, value)| !value.is_null())
+            .collect(),
+    )
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -286,13 +286,13 @@ fn check_inputs<T: Serialize + DeserializeOwned + Validate>(name: &str, input: I
             }
             Input::Query => {
                 decode::decode_query(raw.as_object().unwrap().iter().flat_map(|(key, value)| {
-                    match value {
-                        Value::Array(values) => values
-                            .iter()
-                            .map(|value| (key.clone(), value.as_str().unwrap().to_owned()))
-                            .collect::<Vec<_>>(),
-                        value => vec![(key.clone(), value.as_str().unwrap().to_owned())],
-                    }
+                    let values = value
+                        .as_array()
+                        .map_or(std::slice::from_ref(value), Vec::as_slice);
+                    values
+                        .iter()
+                        .map(|value| (key.clone(), value.as_str().unwrap().to_owned()))
+                        .collect::<Vec<_>>()
                 }))
             }
         };

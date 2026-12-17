@@ -23,7 +23,9 @@ fn todo_not_found(todo_id: TodoId) -> HttpFailure {
 fn authz_failure(todo_id: TodoId) -> impl FnOnce(ScopedAuthzError<AppAuthz>) -> HttpFailure {
     move |error| match error {
         AuthzError::ResourceMissing(_) => todo_not_found(todo_id),
-        other => other.into_http_failure(),
+        other @ (AuthzError::Denied(_)
+        | AuthzError::CheckFailure(_)
+        | AuthzError::Misconfigured(_)) => other.into_http_failure(),
     }
 }
 

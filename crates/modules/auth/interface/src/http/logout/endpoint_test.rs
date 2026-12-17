@@ -4,8 +4,6 @@
 use platform_infra::auth::CookieCodec;
 use pretty_assertions::assert_eq;
 
-use super::endpoint::logout_endpoint;
-
 const SECRET: &str = "secret-of-at-least-32-bytes-padding-padding";
 
 fn flip_last_char(value: &str) -> String {
@@ -15,11 +13,6 @@ fn flip_last_char(value: &str) -> String {
     } else {
         format!("{body}A")
     }
-}
-
-#[test]
-fn exports_a_callable_endpoint_factory() {
-    let _endpoint = logout_endpoint;
 }
 
 #[test]

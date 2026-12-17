@@ -22,7 +22,7 @@ struct Args {
     /// Serve streamable HTTP at `http://<ADDR>/mcp` instead of stdio.
     #[arg(long, value_name = "ADDR")]
     http: Option<SocketAddr>,
-    /// How to reach the application: `http` (APP_API_URL) or `in-process` (DATABASE_URL and the
+    /// How to reach the application: `http` (`APP_API_URL`) or `in-process` (`DATABASE_URL` and the
     /// server's environment).
     #[arg(long, env = "APP_TRANSPORT", default_value = "http")]
     transport: TransportKind,

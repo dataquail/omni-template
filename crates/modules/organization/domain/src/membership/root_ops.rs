@@ -10,6 +10,7 @@ pub struct Outcome {
     pub events: Vec<MembershipCreated>,
 }
 
+#[derive(Clone, Copy)]
 pub struct CreateInput {
     pub user_id: UserId,
     pub organization_id: OrganizationId,

@@ -20,6 +20,8 @@ pub fn organization_authz_failure(
 ) -> impl FnOnce(ScopedAuthzError<AppAuthz>) -> HttpFailure {
     move |error| match error {
         AuthzError::ResourceMissing(_) => organization_not_found(organization_id),
-        other => other.into_http_failure(),
+        other @ (AuthzError::Denied(_)
+        | AuthzError::CheckFailure(_)
+        | AuthzError::Misconfigured(_)) => other.into_http_failure(),
     }
 }

@@ -60,8 +60,7 @@ pub fn update_address(
     let current = |field: fn(&AddressValueObject) -> &str| {
         user.address
             .as_ref()
-            .map(|address| field(address).to_owned())
-            .unwrap_or_default()
+            .map_or_default(|address| field(address).to_owned())
     };
     let address = AddressValueObject::new(
         input

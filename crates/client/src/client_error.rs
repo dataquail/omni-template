@@ -45,7 +45,10 @@ impl ClientError {
     pub fn tag(&self) -> Option<&str> {
         match self {
             Self::Api { tag, .. } => Some(tag),
-            _ => None,
+            Self::Unexpected { .. }
+            | Self::Unreachable { .. }
+            | Self::Decode(_)
+            | Self::InvalidRequest(_) => None,
         }
     }
 

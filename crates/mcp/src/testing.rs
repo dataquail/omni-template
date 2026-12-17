@@ -65,7 +65,7 @@ impl HttpClient for FakeServer {
 
 pub(crate) fn server(fake: &Arc<FakeServer>, env_token: Option<&str>) -> OrgMcpServer {
     OrgMcpServer::new(
-        Client::new(fake.clone(), "http://api.test"),
+        Client::new(Arc::<FakeServer>::clone(fake), "http://api.test"),
         Credentials::new(
             Arc::new(KeychainSecretStore::over(mock::Store::new().unwrap())),
             None,

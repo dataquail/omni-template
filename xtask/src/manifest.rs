@@ -6,7 +6,7 @@ use serde::Deserialize;
 /// (what to do, not only what is wrong) and a `probe` it must reject.
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Manifest {
+pub(crate) struct Manifest {
     pub version: u32,
     #[serde(default)]
     pub schema_by_module: BTreeMap<String, String>,
@@ -40,14 +40,14 @@ pub struct Manifest {
 /// Allowlist entries no crate of the kind uses (goodbones' conformance `slack`), held to a ceiling.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct SlackConfig {
+pub(crate) struct SlackConfig {
     pub ceiling: usize,
     pub message: String,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrateKind {
+pub(crate) struct CrateKind {
     pub id: String,
     pub path: String,
     #[serde(default)]
@@ -72,7 +72,7 @@ pub struct CrateKind {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrateProbe {
+pub(crate) struct CrateProbe {
     pub path: String,
     pub dependency: String,
     #[serde(default)]
@@ -83,7 +83,7 @@ pub struct CrateProbe {
 /// explicitly or through its default features.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrateFeatureRule {
+pub(crate) struct CrateFeatureRule {
     pub id: String,
     pub crates: String,
     pub dependency: String,
@@ -94,14 +94,14 @@ pub struct CrateFeatureRule {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrateFeatureProbe {
+pub(crate) struct CrateFeatureProbe {
     pub path: String,
     pub features: Vec<String>,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum CrateCheckKind {
+pub(crate) enum CrateCheckKind {
     DeclaredKind,
     WorkspaceMember,
     NoRenamedWorkspaceDeps,
@@ -113,7 +113,7 @@ pub enum CrateCheckKind {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrateCheck {
+pub(crate) struct CrateCheck {
     pub id: String,
     pub check: CrateCheckKind,
     pub message: String,
@@ -122,7 +122,7 @@ pub struct CrateCheck {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct CrateCheckProbe {
+pub(crate) struct CrateCheckProbe {
     pub path: String,
     #[serde(default)]
     pub dependency: Option<String>,
@@ -130,7 +130,7 @@ pub struct CrateCheckProbe {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct FolderRule {
+pub(crate) struct FolderRule {
     pub id: String,
     pub path: String,
     pub message: String,
@@ -144,14 +144,14 @@ pub struct FolderRule {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum ModTreeCheck {
+pub(crate) enum ModTreeCheck {
     Declared,
     TestsAreCfgTest,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct ModTreeRule {
+pub(crate) struct ModTreeRule {
     pub id: String,
     pub check: ModTreeCheck,
     pub paths: Vec<String>,
@@ -161,7 +161,7 @@ pub struct ModTreeRule {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct RequiresRule {
+pub(crate) struct RequiresRule {
     pub id: String,
     pub files: Vec<String>,
     #[serde(default)]
@@ -176,14 +176,14 @@ pub struct RequiresRule {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum NamingCheck {
+pub(crate) enum NamingCheck {
     SnakeCase,
     Declares,
 }
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct NamingRule {
+pub(crate) struct NamingRule {
     pub id: String,
     pub check: NamingCheck,
     pub paths: Vec<String>,
@@ -198,7 +198,7 @@ pub struct NamingRule {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum SurfaceCheck {
+pub(crate) enum SurfaceCheck {
     OneHandler,
     ModulesOnly,
     DeclarationsOnly,
@@ -208,7 +208,7 @@ pub enum SurfaceCheck {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct SurfaceRule {
+pub(crate) struct SurfaceRule {
     pub id: String,
     pub check: SurfaceCheck,
     pub paths: Vec<String>,
@@ -227,7 +227,7 @@ pub struct SurfaceRule {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct UsesRule {
+pub(crate) struct UsesRule {
     pub id: String,
     pub from: Vec<String>,
     #[serde(default)]
@@ -243,7 +243,7 @@ pub struct UsesRule {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "kebab-case")]
-pub enum MembersCheck {
+pub(crate) enum MembersCheck {
     BannedCalls,
     NoAsync,
     /// Any `unsafe` token — block, fn, impl, trait, extern — in code, tests and macro bodies.
@@ -261,7 +261,7 @@ pub enum MembersCheck {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct MembersRule {
+pub(crate) struct MembersRule {
     pub id: String,
     pub check: MembersCheck,
     pub paths: Vec<String>,
@@ -285,7 +285,7 @@ pub struct MembersRule {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct SqlRule {
+pub(crate) struct SqlRule {
     pub id: String,
     pub paths: Vec<String>,
     #[serde(default)]
@@ -298,7 +298,7 @@ pub struct SqlRule {
 /// the `group` file (a template over the `messages` captures).
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct GroupedRule {
+pub(crate) struct GroupedRule {
     pub id: String,
     pub messages: Vec<String>,
     #[serde(default)]
@@ -311,7 +311,7 @@ pub struct GroupedRule {
 /// A file planted at `path` with `source` (empty when omitted).
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct SourceProbe {
+pub(crate) struct SourceProbe {
     pub path: String,
     #[serde(default)]
     pub source: String,
@@ -321,13 +321,13 @@ pub struct SourceProbe {
 }
 
 impl SourceProbe {
-    pub fn content(&self) -> String {
+    pub(crate) fn content(&self) -> String {
         self.source.repeat(self.repeat.unwrap_or(1))
     }
 }
 
 impl Manifest {
-    pub fn parse(text: &str) -> Result<Self, String> {
+    pub(crate) fn parse(text: &str) -> Result<Self, String> {
         let manifest: Self = toml::from_str(text).map_err(|error| error.to_string())?;
         if manifest.version != 1 {
             return Err(format!("unsupported manifest version {}", manifest.version));

@@ -29,7 +29,7 @@ pub fn billing_policies(
     platform_roles: Arc<dyn PlatformRoles>,
     organizations: Arc<dyn OrganizationAccess>,
 ) -> PolicyContribution<AppAuthz> {
-    let super_admin = || is_billing_super_admin_check(Arc::clone(&platform_roles));
+    let super_admin = move || is_billing_super_admin_check(Arc::clone(&platform_roles));
     PolicyContribution::new()
         .scoped::<BillingResource>(
             Action::Read,

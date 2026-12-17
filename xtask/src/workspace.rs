@@ -4,14 +4,14 @@ use std::path::Path;
 use cargo_metadata::{DependencyKind, MetadataCommand};
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub enum DepKind {
+pub(crate) enum DepKind {
     Normal,
     Dev,
     Build,
 }
 
 impl DepKind {
-    pub fn label(self) -> &'static str {
+    pub(crate) fn label(self) -> &'static str {
         match self {
             Self::Normal => "dependency",
             Self::Dev => "dev-dependency",
@@ -21,7 +21,7 @@ impl DepKind {
 }
 
 #[derive(Debug, Clone)]
-pub struct DepInfo {
+pub(crate) struct DepInfo {
     pub name: String,
     pub kind: DepKind,
     pub workspace: bool,
@@ -33,7 +33,7 @@ pub struct DepInfo {
 }
 
 #[derive(Debug, Clone)]
-pub struct CrateInfo {
+pub(crate) struct CrateInfo {
     pub name: String,
     /// Repo-relative directory holding the crate's Cargo.toml.
     pub dir: String,
@@ -49,7 +49,12 @@ pub struct CrateInfo {
 impl CrateInfo {
     /// Whether enabling `requested` (plus `default`, when `default_features`) turns `feature` on,
     /// following `[features]` entries transitively.
-    pub fn enables(&self, requested: &[String], default_features: bool, feature: &str) -> bool {
+    pub(crate) fn enables(
+        &self,
+        requested: &[String],
+        default_features: bool,
+        feature: &str,
+    ) -> bool {
         let mut pending: Vec<String> = requested.to_vec();
         if default_features {
             pending.push("default".to_owned());
@@ -70,12 +75,12 @@ impl CrateInfo {
 }
 
 #[derive(Debug, Default, Clone)]
-pub struct Workspace {
+pub(crate) struct Workspace {
     pub crates: Vec<CrateInfo>,
 }
 
 impl Workspace {
-    pub fn load(root: &Path) -> Result<Self, String> {
+    pub(crate) fn load(root: &Path) -> Result<Self, String> {
         let metadata = MetadataCommand::new()
             .manifest_path(root.join("Cargo.toml"))
             .no_deps()
@@ -144,7 +149,7 @@ impl Workspace {
     }
 }
 
-pub fn lints_workspace(manifest: &str) -> bool {
+pub(crate) fn lints_workspace(manifest: &str) -> bool {
     manifest
         .parse::<toml::Table>()
         .ok()
@@ -153,7 +158,7 @@ pub fn lints_workspace(manifest: &str) -> bool {
 }
 
 /// The 1-based line of a manifest that declares `dependency`, or 1.
-pub fn manifest_line(manifest: &str, dependency: &str) -> usize {
+pub(crate) fn manifest_line(manifest: &str, dependency: &str) -> usize {
     manifest
         .lines()
         .position(|line| {

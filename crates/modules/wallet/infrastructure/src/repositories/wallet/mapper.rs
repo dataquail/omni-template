@@ -17,6 +17,10 @@ pub struct UnstorableBalance {
 /// 2^63, the first whole value past `i64::MAX`.
 const BIGINT_BOUND: f64 = 9_223_372_036_854_775_808.0;
 
+#[expect(
+    clippy::cast_precision_loss,
+    reason = "the balance is a JavaScript number, as the TS server read the bigint column"
+)]
 pub fn to_domain(row: WalletRow) -> WalletRoot {
     WalletRoot {
         id: WalletId::new(row.id),
@@ -27,6 +31,10 @@ pub fn to_domain(row: WalletRow) -> WalletRoot {
     }
 }
 
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "the guard above admits only whole values inside i64"
+)]
 pub fn to_persistence(wallet: &WalletRoot) -> Result<WalletRow, UnstorableBalance> {
     let storable = wallet.balance.fract() == 0.0
         && wallet.balance >= -BIGINT_BOUND

@@ -1,6 +1,6 @@
 use std::str::FromStr;
 
-use client::{Client, ClientError, Credentials};
+use client::{Client, Credentials};
 use contracts::ids::{OrganizationId, TodoId};
 use rmcp::handler::server::router::tool::ToolRouter;
 use rmcp::handler::server::wrapper::Parameters;
@@ -50,17 +50,13 @@ fn json<T: Serialize>(value: &T) -> CallToolResult {
     ))
 }
 
-fn client_failed(error: ClientError) -> String {
-    error.describe()
-}
-
 fn id<T: FromStr>(name: &str, raw: &str) -> Result<T, String> {
     raw.parse()
         .map_err(|_| format!("{name} {raw:?} is not a valid id."))
 }
 
-fn answered(outcome: Outcome) -> Result<CallToolResult, ErrorData> {
-    Ok(outcome.unwrap_or_else(failed))
+fn answered(outcome: Outcome) -> CallToolResult {
+    outcome.unwrap_or_else(failed)
 }
 
 /// The tools, over a client and the credentials resolved on every call.
@@ -94,17 +90,17 @@ impl OrgMcpServer {
 
     #[tool(description = "List the organizations the authenticated user belongs to.")]
     async fn list_organizations(&self) -> Result<CallToolResult, ErrorData> {
-        answered(
+        Ok(answered(
             async {
                 let organizations = self
                     .authed()?
                     .list_my_organizations()
                     .await
-                    .map_err(client_failed)?;
+                    .map_err(|error| error.describe())?;
                 Ok(json(&organizations))
             }
             .await,
-        )
+        ))
     }
 
     #[tool(description = "List the todos in an organization.")]
@@ -112,18 +108,18 @@ impl OrgMcpServer {
         &self,
         Parameters(arguments): Parameters<OrgArguments>,
     ) -> Result<CallToolResult, ErrorData> {
-        answered(
+        Ok(answered(
             async {
                 let org: OrganizationId = id("orgId", &arguments.org_id)?;
                 let todos = self
                     .authed()?
                     .list_todos(org)
                     .await
-                    .map_err(client_failed)?;
+                    .map_err(|error| error.describe())?;
                 Ok(json(&todos))
             }
             .await,
-        )
+        ))
     }
 
     #[tool(description = "Create a todo in an organization.")]
@@ -131,18 +127,18 @@ impl OrgMcpServer {
         &self,
         Parameters(arguments): Parameters<CreateTodoArguments>,
     ) -> Result<CallToolResult, ErrorData> {
-        answered(
+        Ok(answered(
             async {
                 let org: OrganizationId = id("orgId", &arguments.org_id)?;
                 let todo = self
                     .authed()?
                     .create_todo(org, &arguments.title)
                     .await
-                    .map_err(client_failed)?;
+                    .map_err(|error| error.describe())?;
                 Ok(json(&todo))
             }
             .await,
-        )
+        ))
     }
 
     #[tool(description = "Mark a todo as done.")]
@@ -150,7 +146,7 @@ impl OrgMcpServer {
         &self,
         Parameters(arguments): Parameters<TodoArguments>,
     ) -> Result<CallToolResult, ErrorData> {
-        answered(
+        Ok(answered(
             async {
                 let org: OrganizationId = id("orgId", &arguments.org_id)?;
                 let todo: TodoId = id("todoId", &arguments.todo_id)?;
@@ -158,11 +154,11 @@ impl OrgMcpServer {
                     .authed()?
                     .complete_todo(org, todo)
                     .await
-                    .map_err(client_failed)?;
+                    .map_err(|error| error.describe())?;
                 Ok(json(&completed))
             }
             .await,
-        )
+        ))
     }
 
     #[tool(description = "Delete a todo from an organization.")]
@@ -170,20 +166,20 @@ impl OrgMcpServer {
         &self,
         Parameters(arguments): Parameters<TodoArguments>,
     ) -> Result<CallToolResult, ErrorData> {
-        answered(
+        Ok(answered(
             async {
                 let org: OrganizationId = id("orgId", &arguments.org_id)?;
                 let todo: TodoId = id("todoId", &arguments.todo_id)?;
                 self.authed()?
                     .remove_todo(org, todo)
                     .await
-                    .map_err(client_failed)?;
+                    .map_err(|error| error.describe())?;
                 Ok(CallToolResult::success(text(format!(
                     "Removed todo {todo}."
                 ))))
             }
             .await,
-        )
+        ))
     }
 }
 

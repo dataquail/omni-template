@@ -33,7 +33,7 @@ async fn returns_codes_and_persists_a_pending_grant_keyed_by_the_device_code_has
     .await
     .unwrap();
 
-    assert!(!started.device_code.is_empty());
+    assert_ne!(started.device_code, "");
     assert!(is_user_code(&started.user_code), "{}", started.user_code);
     let stored = grants
         .find_one(&with_code_hash(credential_hash(&started.device_code)))

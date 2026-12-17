@@ -146,6 +146,10 @@ fn shared(deps: &Deps) -> impl Fn() -> Deps + use<> {
 }
 
 /// This module's slice of the write-side dispatch surface.
+#[expect(
+    clippy::too_many_lines,
+    reason = "one binding per command in the group"
+)]
 pub fn organization_commands(
     dependencies: OrganizationCommandDependencies,
 ) -> Dispatcher<OrganizationCommandGroup> {

@@ -412,8 +412,8 @@ proptest! {
         let accepted = accepted(&invitation, closed_at);
         let revoked = revoked(&invitation, closed_at);
 
-        prop_assert_eq!(revoke(&accepted, now).err(), already_accepted.clone());
-        prop_assert_eq!(revoke(&revoked, now).err(), already_revoked.clone());
+        prop_assert_eq!(&revoke(&accepted, now).err(), &already_accepted);
+        prop_assert_eq!(&revoke(&revoked, now).err(), &already_revoked);
         prop_assert_eq!(reissue(&accepted, reissue_input()).err(), already_accepted);
         prop_assert_eq!(reissue(&revoked, reissue_input()).err(), already_revoked);
     }

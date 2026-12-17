@@ -17,7 +17,7 @@ pub struct DateTimeUtc(OffsetDateTime);
 impl DateTimeUtc {
     pub fn new(instant: OffsetDateTime) -> Self {
         let utc = instant.to_offset(UtcOffset::UTC);
-        let truncated = utc.replace_nanosecond(utc.millisecond() as u32 * 1_000_000);
+        let truncated = utc.replace_nanosecond(u32::from(utc.millisecond()) * 1_000_000);
         Self(truncated.unwrap_or(utc))
     }
 
@@ -92,9 +92,7 @@ mod tests {
     use super::*;
 
     fn at(millis: i64) -> String {
-        DateTimeUtc::from_unix_millis(millis)
-            .map(|instant| instant.to_string())
-            .unwrap_or_default()
+        DateTimeUtc::from_unix_millis(millis).map_or_default(|instant| instant.to_string())
     }
 
     #[test]

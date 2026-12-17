@@ -1,6 +1,6 @@
 //! The ECMAScript string and number semantics Effect's schemas are written in.
 
-/// `String.prototype.trim`'s set: WhiteSpace plus LineTerminator. It differs from Rust's
+/// `String.prototype.trim`'s set: `WhiteSpace` plus `LineTerminator`. It differs from Rust's
 /// `char::is_whitespace`, which includes U+0085 and excludes U+FEFF.
 pub fn is_whitespace(c: char) -> bool {
     matches!(
@@ -37,12 +37,17 @@ pub fn length(value: &str) -> usize {
 pub const MAX_SAFE_INTEGER: f64 = 9_007_199_254_740_991.0;
 
 /// `Number.isSafeInteger`, which is what `Schema.isInt` checks.
+#[expect(
+    clippy::float_cmp,
+    clippy::cast_possible_truncation,
+    reason = "an exact integrality test, and the cast it guards"
+)]
 pub fn safe_integer(value: f64) -> Option<i64> {
     let integral = value.is_finite() && value.trunc() == value && value.abs() <= MAX_SAFE_INTEGER;
     integral.then_some(value as i64)
 }
 
-/// `Number(string)`: the StringToNumber grammar, which `Schema.NumberFromString` decodes with.
+/// `Number(string)`: the `StringToNumber` grammar, which `Schema.NumberFromString` decodes with.
 pub fn number_from_string(input: &str) -> f64 {
     let trimmed = trim(input);
     if trimmed.is_empty() {
@@ -111,6 +116,10 @@ mod tests {
     use super::*;
 
     #[test]
+    #[expect(
+        clippy::float_cmp,
+        reason = "JavaScript parses these exactly; an epsilon would hide a wrong digit"
+    )]
     fn number_from_string_follows_string_to_number() {
         let cases: [(&str, f64); 14] = [
             ("", 0.0),

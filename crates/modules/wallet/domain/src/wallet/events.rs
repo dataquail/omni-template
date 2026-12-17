@@ -49,7 +49,12 @@ pub(crate) mod js_number {
     /// 2^53: past it an `f64` no longer holds every integer, and JavaScript would not either.
     const MAX_SAFE: f64 = 9_007_199_254_740_992.0;
 
-    pub fn serialize<S: Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
+    #[expect(
+        clippy::trivially_copy_pass_by_ref,
+        clippy::cast_possible_truncation,
+        reason = "serde's `serialize_with` signature; the cast is guarded by the whole-value test"
+    )]
+    pub(crate) fn serialize<S: Serializer>(value: &f64, serializer: S) -> Result<S::Ok, S::Error> {
         if value.fract() == 0.0 && value.abs() <= MAX_SAFE {
             serializer.serialize_i64(*value as i64)
         } else {
@@ -57,7 +62,7 @@ pub(crate) mod js_number {
         }
     }
 
-    pub fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<f64, D::Error> {
+    pub(crate) fn deserialize<'de, D: Deserializer<'de>>(deserializer: D) -> Result<f64, D::Error> {
         f64::deserialize(deserializer)
     }
 }

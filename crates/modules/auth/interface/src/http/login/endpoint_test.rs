@@ -2,7 +2,6 @@
 // (acceptance auth.setup and login.spec); this file pins the PKCE cookie's name, TTL and codec.
 use pretty_assertions::assert_eq;
 
-use super::endpoint::login_endpoint;
 use crate::http::oidc_pkce_cookie_util::{
     PKCE_COOKIE_MAX_AGE_MS, PKCE_COOKIE_NAME, PkcePayload, decode_pkce_payload, encode_pkce_payload,
 };
@@ -11,11 +10,6 @@ use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 
 fn base64url(raw: &str) -> String {
     URL_SAFE_NO_PAD.encode(raw)
-}
-
-#[test]
-fn exports_a_callable_endpoint_factory() {
-    let _endpoint = login_endpoint;
 }
 
 #[test]

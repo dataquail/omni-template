@@ -3,9 +3,13 @@ use crate::manifest::{CrateCheck, CrateCheckKind, CrateFeatureRule, CrateKind, M
 use crate::pattern::{Pattern, render};
 use crate::syntax::has_inner_forbid_unsafe;
 use crate::tree::{basename, parent_of};
-use crate::workspace::{DepKind, manifest_line};
+use crate::workspace::{CrateInfo, DepInfo, DepKind, manifest_line};
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
+pub(super) fn compile(
+    manifest: &Manifest,
+    errors: &mut Vec<String>,
+    rules: &mut Vec<Box<dyn Rule>>,
+) {
     for rule in &manifest.crate_feature {
         match Pattern::path(&rule.crates) {
             Ok(crates) => rules.push(Box::new(FeatureRule {
@@ -32,18 +36,66 @@ struct KindRule {
 }
 
 impl KindRule {
-    fn allowed(
-        &self,
-        templates: &[String],
-        name: &str,
-        captures: &crate::pattern::Captures,
-    ) -> bool {
+    fn allowed(templates: &[String], name: &str, captures: &crate::pattern::Captures) -> bool {
         templates.iter().any(|template| {
             render(template, captures)
                 .ok()
                 .and_then(|rendered| Pattern::path(&rendered).ok())
                 .is_some_and(|pattern| pattern.is_match(name))
         })
+    }
+
+    fn check_optional(
+        &self,
+        info: &CrateInfo,
+        dep: &DepInfo,
+        manifest_path: &str,
+        out: &mut Vec<Finding>,
+    ) {
+        let Some(features) = self.kind.optional.get(&dep.name) else {
+            return;
+        };
+        let enabling: Vec<&String> = info
+            .features
+            .iter()
+            .filter(|(_, implied)| {
+                implied.iter().any(|entry| {
+                    entry == &format!("dep:{}", dep.name)
+                        || entry == &dep.name
+                        || entry.starts_with(&format!("{}/", dep.name))
+                })
+            })
+            .map(|(feature, _)| feature)
+            .filter(|feature| !features.contains(feature))
+            .collect();
+        if !dep.optional || !enabling.is_empty() {
+            out.push(Finding {
+                file: manifest_path.to_owned(),
+                line: manifest_line(&info.manifest, &dep.name),
+                rule: self.kind.id.clone(),
+                detail: format!(
+                    "`{}` takes `{}` {}; a {} crate takes it only as an optional \
+                     dependency of its {} feature",
+                    info.name,
+                    dep.name,
+                    if dep.optional {
+                        format!(
+                            "through {}",
+                            enabling
+                                .iter()
+                                .map(|f| format!("`{f}`"))
+                                .collect::<Vec<_>>()
+                                .join(", ")
+                        )
+                    } else {
+                        "unconditionally".to_owned()
+                    },
+                    self.kind.id,
+                    features.join("/")
+                ),
+                message: self.kind.message.clone(),
+            });
+        }
     }
 }
 
@@ -112,52 +164,10 @@ impl Rule for KindRule {
                         message: self.kind.message.clone(),
                     });
                 }
-                if let Some(features) = self.kind.optional.get(&dep.name)
-                    && !dev
-                {
-                    let enabling: Vec<&String> = info
-                        .features
-                        .iter()
-                        .filter(|(_, implied)| {
-                            implied.iter().any(|entry| {
-                                entry == &format!("dep:{}", dep.name)
-                                    || entry == &dep.name
-                                    || entry.starts_with(&format!("{}/", dep.name))
-                            })
-                        })
-                        .map(|(feature, _)| feature)
-                        .filter(|feature| !features.contains(feature))
-                        .collect();
-                    if !dep.optional || !enabling.is_empty() {
-                        out.push(Finding {
-                            file: manifest_path.clone(),
-                            line: manifest_line(&info.manifest, &dep.name),
-                            rule: self.kind.id.clone(),
-                            detail: format!(
-                                "`{}` takes `{}` {}; a {} crate takes it only as an optional \
-                                 dependency of its {} feature",
-                                info.name,
-                                dep.name,
-                                if dep.optional {
-                                    format!(
-                                        "through {}",
-                                        enabling
-                                            .iter()
-                                            .map(|f| format!("`{f}`"))
-                                            .collect::<Vec<_>>()
-                                            .join(", ")
-                                    )
-                                } else {
-                                    "unconditionally".to_owned()
-                                },
-                                self.kind.id,
-                                features.join("/")
-                            ),
-                            message: self.kind.message.clone(),
-                        });
-                    }
+                if !dev {
+                    self.check_optional(info, dep, &manifest_path, out);
                 }
-                if !self.allowed(&templates, &dep.name, &captures) {
+                if !Self::allowed(&templates, &dep.name, &captures) {
                     out.push(Finding {
                         file: manifest_path.clone(),
                         line: manifest_line(&info.manifest, &dep.name),

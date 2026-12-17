@@ -35,7 +35,7 @@ async fn create_org(server: &TestServer, name: &str) -> OrganizationId {
 }
 
 /// Seeded directly: the caller cannot create a todo in an organization it does not belong to,
-/// and the resolver must find a real todo so the denial comes from the policy, not from NotFound.
+/// and the resolver must find a real todo so the denial comes from the policy, not from `NotFound`.
 async fn seed_foreign_todo(server: &TestServer) -> (Uuid, Uuid) {
     let org_id = Uuid::from_u128(0x1111_1111_1111_1111_1111_1111_1111_1111);
     let todo_id = Uuid::from_u128(0x3333_3333_3333_3333_3333_3333_3333_3333);

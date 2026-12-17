@@ -1,7 +1,7 @@
 use database::Database;
 use database::testing::{test_database, truncate};
 
-pub async fn emptied(tables: &[&str]) -> Database {
+pub(crate) async fn emptied(tables: &[&str]) -> Database {
     let database = test_database().await;
     truncate(&database, tables).await;
     database

@@ -35,15 +35,20 @@ pub fn role_commands(
     let event_bus: EventBus = runtime.event_bus().clone();
     let unit_of_work: UnitOfWork = runtime.unit_of_work().clone();
     let (grant_roles, grant_bus, grant_uow) =
-        (roles.clone(), event_bus.clone(), unit_of_work.clone());
+        (Arc::clone(&roles), event_bus.clone(), unit_of_work.clone());
     Dispatcher::new(
         handlers_of(RoleCommandHandlers {
             grant_role: handler(move |command: GrantRoleCommand| {
-                let (roles, bus, uow) = (grant_roles.clone(), grant_bus.clone(), grant_uow.clone());
+                let (roles, bus, uow) = (
+                    Arc::clone(&grant_roles),
+                    grant_bus.clone(),
+                    grant_uow.clone(),
+                );
                 async move { grant_role_handler(&*roles, &bus, &uow, command).await }
             }),
             revoke_role: handler(move |command: RevokeRoleCommand| {
-                let (roles, bus, uow) = (roles.clone(), event_bus.clone(), unit_of_work.clone());
+                let (roles, bus, uow) =
+                    (Arc::clone(&roles), event_bus.clone(), unit_of_work.clone());
                 async move { revoke_role_handler(&*roles, &bus, &uow, command).await }
             }),
         }),

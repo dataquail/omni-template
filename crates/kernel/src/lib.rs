@@ -1,4 +1,5 @@
 #![forbid(unsafe_code)]
+#![warn(missing_debug_implementations)]
 //! The shared kernel of the server (`globals/application`): what a domain crate may name, plus
 //! the application-tier ports. See `README.md`.
 

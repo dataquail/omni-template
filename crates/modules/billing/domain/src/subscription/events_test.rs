@@ -15,12 +15,12 @@ fn ids() -> (SubscriptionId, OrganizationId) {
     )
 }
 
-fn round_trips<E>(event: &E, expected: serde_json::Value)
+fn round_trips<E>(event: &E, expected: &serde_json::Value)
 where
     E: serde::Serialize + serde::de::DeserializeOwned + PartialEq + std::fmt::Debug,
 {
     let encoded = serde_json::to_value(event).unwrap();
-    assert_eq!(encoded, expected);
+    assert_eq!(&encoded, expected);
     assert_eq!(&serde_json::from_value::<E>(encoded).unwrap(), event);
 }
 
@@ -34,7 +34,7 @@ fn subscription_events_travel_in_the_ts_payload_shape() {
             stripe_subscription_id: "sub_x".to_owned(),
             status: "active".to_owned(),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "SubscriptionStarted",
             "subscriptionId": SUBSCRIPTION,
             "organizationId": ORG,
@@ -49,7 +49,7 @@ fn subscription_events_travel_in_the_ts_payload_shape() {
             status: "past_due".to_owned(),
             previous_status: "active".to_owned(),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "SubscriptionStatusChanged",
             "subscriptionId": SUBSCRIPTION,
             "organizationId": ORG,
@@ -62,7 +62,7 @@ fn subscription_events_travel_in_the_ts_payload_shape() {
             subscription_id,
             organization_id,
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "SubscriptionCanceled",
             "subscriptionId": SUBSCRIPTION,
             "organizationId": ORG,

@@ -1,4 +1,12 @@
 #![forbid(unsafe_code)]
+#![expect(
+    clippy::wildcard_enum_match_arm,
+    reason = "syn's enums are non-exhaustive; a visitor matches the shapes it reads and skips the rest"
+)]
+#![expect(
+    clippy::case_sensitive_file_extension_comparisons,
+    reason = "paths are matched exactly as Cargo reads them; `.RS` is not a Rust file"
+)]
 
 mod coverage;
 mod engine;

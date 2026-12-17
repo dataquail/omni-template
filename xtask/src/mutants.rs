@@ -22,19 +22,19 @@ struct Outcomes {
 }
 
 #[derive(Debug, PartialEq, Eq)]
-pub enum Verdict {
+pub(crate) enum Verdict {
     NothingToJudge,
     Score(u32),
 }
 
-pub fn verdict(caught: u32, missed: u32, timeout: u32) -> Verdict {
+pub(crate) fn verdict(caught: u32, missed: u32, timeout: u32) -> Verdict {
     (caught * 100)
         .checked_div(caught + missed + timeout)
         .map_or(Verdict::NothingToJudge, Verdict::Score)
 }
 
 /// Runs cargo-mutants (over `--in-diff` when given) and holds the caught ratio to the floor.
-pub fn run(root: &Path, args: &[String], out: &mut impl Write) -> Result<bool, String> {
+pub(crate) fn run(root: &Path, args: &[String], out: &mut impl Write) -> Result<bool, String> {
     let text = std::fs::read_to_string(root.join(CONFIG))
         .map_err(|error| format!("reading {CONFIG}: {error}"))?;
     let config: MutantsConfig =

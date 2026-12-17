@@ -48,11 +48,8 @@ pub async fn poll_device_grant_handler(
             }
             return Err(PollDeviceGrantError::DeviceGrantExpired(DeviceGrantExpired {}).into());
         }
-        let user_id = match (grant.status, grant.user_id) {
-            (DeviceGrantStatus::Approved, Some(user_id)) => user_id,
-            _ => {
-                return Err(PollDeviceGrantError::DeviceGrantPending(DeviceGrantPending {}).into());
-            }
+        let (DeviceGrantStatus::Approved, Some(user_id)) = (grant.status, grant.user_id) else {
+            return Err(PollDeviceGrantError::DeviceGrantPending(DeviceGrantPending {}).into());
         };
         let minted = mint_api_token_core(
             deps.tokens,

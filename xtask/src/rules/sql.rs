@@ -9,7 +9,11 @@ use crate::manifest::{Manifest, SqlRule};
 use crate::syntax::string_literals;
 use crate::tree::is_test_file;
 
-pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
+pub(super) fn compile(
+    manifest: &Manifest,
+    errors: &mut Vec<String>,
+    rules: &mut Vec<Box<dyn Rule>>,
+) {
     for rule in &manifest.sql {
         if !rule.paths.iter().all(|path| path.contains("{module}")) {
             errors.push(format!("[{}] every path must capture {{module}}", rule.id));
@@ -49,13 +53,13 @@ static LINE_COMMENT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?m
 static BLOCK_COMMENT: LazyLock<Option<Regex>> = LazyLock::new(|| Regex::new(r"(?s)/\*.*?\*/").ok());
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum SqlProblem {
+pub(super) enum SqlProblem {
     Unqualified { table: String },
     ForeignSchema { schema: String, table: String },
 }
 
 /// The table references of one SQL statement that do not address `own_schema`.
-pub fn sql_problems(text: &str, own_schema: &str) -> Vec<SqlProblem> {
+pub(super) fn sql_problems(text: &str, own_schema: &str) -> Vec<SqlProblem> {
     let (Some(start), Some(reference), Some(cte), Some(line), Some(block)) = (
         SQL_START.as_ref(),
         TABLE_REFERENCE.as_ref(),
@@ -96,7 +100,7 @@ pub fn sql_problems(text: &str, own_schema: &str) -> Vec<SqlProblem> {
                 if NOT_A_TABLE.contains(&lower.as_str()) || local_names.contains(&lower) {
                     continue;
                 }
-                if reported.insert(lower.clone()) {
+                if reported.insert(lower) {
                     problems.push(SqlProblem::Unqualified { table });
                 }
             }

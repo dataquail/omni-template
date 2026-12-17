@@ -24,7 +24,7 @@ pub(crate) struct Modules<'a> {
 }
 
 impl<'a> Modules<'a> {
-    pub fn new(
+    pub(crate) fn new(
         runtime: &'a CqrsRuntime,
         clock: Arc<dyn Clock>,
         crypto: Arc<dyn Crypto>,
@@ -45,7 +45,7 @@ impl<'a> Modules<'a> {
 
     /// The module of type `M`, built by `build` the first time it is asked for. The cache is not
     /// borrowed while `build` runs, so a module may ask for the modules it reaches.
-    pub fn get_or_build<M: 'static>(&self, build: impl FnOnce(&Self) -> M) -> Rc<M> {
+    pub(crate) fn get_or_build<M: 'static>(&self, build: impl FnOnce(&Self) -> M) -> Rc<M> {
         let cached = self.built.borrow().get(&TypeId::of::<M>()).cloned();
         if let Some(module) = cached.and_then(|module| module.downcast::<M>().ok()) {
             return module;

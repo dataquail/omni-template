@@ -88,7 +88,7 @@ async fn applies_the_reported_status_and_dispatches_subscription_status_changed(
             .events
             .all()
             .iter()
-            .map(|event| event.tag())
+            .map(omni_cqrs::AnyEvent::tag)
             .collect::<Vec<_>>(),
         vec!["SubscriptionStatusChanged"]
     );

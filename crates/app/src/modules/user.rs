@@ -27,6 +27,10 @@ fn declare_queries(options: BusOptions<Read>) -> BusOptions<Read> {
     options.declared_in::<UserQueryGroup>()
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "every module's `assemble` fills the same `ModuleEntry` slot, and others fail"
+)]
 fn assemble(modules: &Modules<'_>) -> Result<ModuleParts, AssemblyError> {
     let user = user(modules);
     Ok(ModuleParts {

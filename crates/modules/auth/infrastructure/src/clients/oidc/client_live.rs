@@ -227,10 +227,10 @@ impl OidcClientLive {
             return Err(bare("unexpected JWT \"aud\" (audience) claim value"));
         }
         let now = self.clock.now().unix_timestamp();
-        if !claims
+        if claims
             .get("exp")
             .and_then(Value::as_i64)
-            .is_some_and(|expires| expires > now)
+            .is_none_or(|expires| expires <= now)
         {
             return Err(bare("unexpected JWT \"exp\" (expiration time) claim value"));
         }

@@ -1,3 +1,4 @@
+use std::fmt::Write as _;
 use std::sync::{Arc, Mutex};
 
 use billing_domain::ports::clients::billing_gateway_client::{
@@ -54,8 +55,10 @@ fn sign(payload: &str) -> String {
         .finalize()
         .into_bytes()
         .iter()
-        .map(|byte| format!("{byte:02x}"))
-        .collect();
+        .fold(String::new(), |mut hex, byte| {
+            let _ = write!(hex, "{byte:02x}");
+            hex
+        });
     format!("t={SIGNED_AT},v1={digest}")
 }
 

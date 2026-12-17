@@ -23,7 +23,7 @@ pub struct CreateTodoPayload {
 impl Validate for CreateTodoPayload {
     fn validate(self) -> Result<Self, String> {
         Ok(Self {
-            title: check::trimmed_non_empty("title", self.title)?,
+            title: check::trimmed_non_empty("title", &self.title)?,
         })
     }
 }
@@ -37,7 +37,7 @@ pub struct UpdateTodoPayload {
 impl Validate for UpdateTodoPayload {
     fn validate(self) -> Result<Self, String> {
         Ok(Self {
-            title: check::trimmed_non_empty("title", self.title)?,
+            title: check::trimmed_non_empty("title", &self.title)?,
             completed: self.completed,
         })
     }

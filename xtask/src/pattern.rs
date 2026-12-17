@@ -1,24 +1,25 @@
 use std::collections::BTreeMap;
+use std::fmt::Write as _;
 
 use regex::Regex;
 
-pub type Captures = BTreeMap<String, String>;
+pub(crate) type Captures = BTreeMap<String, String>;
 
 /// A glob over separator-delimited paths: `*` is part of one segment, `**` any number of
 /// segments (`a/**` matches `a` itself), `{name}` captures one segment (or part of one), and
 /// `\*` is a literal `*` segment, which is how a glob import (`use x::*`) is named.
 #[derive(Debug, Clone)]
-pub struct Pattern {
+pub(crate) struct Pattern {
     regex: Regex,
     literal_segments: usize,
 }
 
 impl Pattern {
-    pub fn path(raw: &str) -> Result<Self, String> {
+    pub(crate) fn path(raw: &str) -> Result<Self, String> {
         Self::compile(raw, "/")
     }
 
-    pub fn rust_path(raw: &str) -> Result<Self, String> {
+    pub(crate) fn rust_path(raw: &str) -> Result<Self, String> {
         Self::compile(raw, "::")
     }
 
@@ -34,10 +35,14 @@ impl Pattern {
             if *segment == "**" {
                 match (index == 0, index == last) {
                     (true, true) => source.push_str(".*"),
-                    (false, true) => source.push_str(&format!("(?:{escaped_separator}.*)?")),
-                    (true, false) => source.push_str(&format!("(?:.+?{escaped_separator})?")),
+                    (false, true) => {
+                        let _ = write!(source, "(?:{escaped_separator}.*)?");
+                    }
+                    (true, false) => {
+                        let _ = write!(source, "(?:.+?{escaped_separator})?");
+                    }
                     (false, false) => {
-                        source.push_str(&format!("{escaped_separator}(?:.+?{escaped_separator})?"))
+                        let _ = write!(source, "{escaped_separator}(?:.+?{escaped_separator})?");
                     }
                 }
                 suppress_separator = index != last;
@@ -65,11 +70,11 @@ impl Pattern {
     }
 
     /// How specific the pattern is: a folder pattern with more literal segments beats a capture.
-    pub fn specificity(&self) -> usize {
+    pub(crate) fn specificity(&self) -> usize {
         self.literal_segments
     }
 
-    pub fn captures(&self, subject: &str) -> Option<Captures> {
+    pub(crate) fn captures(&self, subject: &str) -> Option<Captures> {
         let found = self.regex.captures(subject)?;
         let mut captures = Captures::new();
         for name in self.regex.capture_names().flatten() {
@@ -80,7 +85,7 @@ impl Pattern {
         Some(captures)
     }
 
-    pub fn is_match(&self, subject: &str) -> bool {
+    pub(crate) fn is_match(&self, subject: &str) -> bool {
         self.regex.is_match(subject)
     }
 }
@@ -99,7 +104,9 @@ fn segment_regex(
     let mut chars = segment.chars().peekable();
     while let Some(character) = chars.next() {
         match character {
-            '*' => out.push_str(&format!("{not_separator}*")),
+            '*' => {
+                let _ = write!(out, "{not_separator}*");
+            }
             '?' => out.push_str(not_separator),
             '{' => {
                 let mut name = String::new();
@@ -118,7 +125,7 @@ fn segment_regex(
                     return Err(format!("pattern `{raw}` captures `{{{name}}}` twice"));
                 }
                 names.push(name.clone());
-                out.push_str(&format!("(?P<{name}>{not_separator}+)"));
+                let _ = write!(out, "(?P<{name}>{not_separator}+)");
             }
             other => out.push_str(&regex::escape(&other.to_string())),
         }
@@ -127,7 +134,7 @@ fn segment_regex(
 }
 
 /// Substitutes `{name}` (and `{name|pascal}`) from captures into a template.
-pub fn render(template: &str, captures: &Captures) -> Result<String, String> {
+pub(crate) fn render(template: &str, captures: &Captures) -> Result<String, String> {
     let mut out = String::new();
     let mut chars = template.chars();
     while let Some(character) = chars.next() {
@@ -164,7 +171,7 @@ pub fn render(template: &str, captures: &Captures) -> Result<String, String> {
     Ok(out)
 }
 
-pub fn pascal_case(snake: &str) -> String {
+pub(crate) fn pascal_case(snake: &str) -> String {
     snake
         .split(['_', '-'])
         .filter(|part| !part.is_empty())
@@ -178,7 +185,7 @@ pub fn pascal_case(snake: &str) -> String {
         .collect()
 }
 
-pub fn is_snake_case(name: &str) -> bool {
+pub(crate) fn is_snake_case(name: &str) -> bool {
     let mut chars = name.chars();
     matches!(chars.next(), Some(first) if first.is_ascii_lowercase())
         && name

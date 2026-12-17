@@ -4,3 +4,7 @@ allow-panic-in-tests = true
 allow-dbg-in-tests = true
 allow-print-in-tests = true
 allow-indexing-slicing-in-tests = true
+# The handler-shape ceiling (ADR-0046), held for every function.
+too-many-lines-threshold = 120
+# The default follows the target's pointer width, so the host and wasm32 would disagree.
+trivial-copy-size-limit = 8

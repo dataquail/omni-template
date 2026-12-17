@@ -14,7 +14,7 @@ use crate::workspace::Workspace;
 const FIXTURE: &str = "xtask/fixtures/workspace";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub enum Expect {
+pub(crate) enum Expect {
     /// The xtask reports this rule.
     Refuses(&'static str),
     /// The xtask does not report this rule.
@@ -25,7 +25,7 @@ pub enum Expect {
     DenyAllows,
 }
 
-pub struct Case {
+pub(crate) struct Case {
     pub name: &'static str,
     pub mutations: Vec<Mutation>,
     pub expect: Vec<Expect>,
@@ -53,7 +53,11 @@ const HANDLER_HEAD: &str = "pub fn find_todo_handler() {}\n";
 
 /// The cases the rules' own probes do not cover: what must stay allowed, the gaps a weaker tool
 /// leaves (qualified paths, aliases, globs, macro bodies), and cargo-deny's bans.
-pub fn table() -> Vec<Case> {
+#[expect(
+    clippy::too_many_lines,
+    reason = "a table of cases, one entry per rule"
+)]
+pub(crate) fn table() -> Vec<Case> {
     use Expect::{Allows, DenyAllows, DenyRefuses, Refuses};
     vec![
         Case {
@@ -382,7 +386,7 @@ pub fn table() -> Vec<Case> {
     ]
 }
 
-pub fn run(engine: &Engine, repo_root: &Path, out: &mut impl Write) -> Result<bool, String> {
+pub(crate) fn run(engine: &Engine, repo_root: &Path, out: &mut impl Write) -> Result<bool, String> {
     let fixture = repo_root.join(FIXTURE);
     let scratch = repo_root
         .join("target")
@@ -662,7 +666,7 @@ fn path_dependency(path: &Path, package: Option<&str>) -> toml::Value {
     toml::Value::Table(spec)
 }
 
-pub fn plant_on_disk(root: &Path, mutation: &Mutation) -> Result<(), String> {
+pub(crate) fn plant_on_disk(root: &Path, mutation: &Mutation) -> Result<(), String> {
     match mutation {
         Mutation::WriteFile { path, content } => match path.strip_suffix('/') {
             Some(dir) => std::fs::create_dir_all(root.join(dir)).map_err(|error| error.to_string()),
@@ -913,7 +917,11 @@ const REAL_WALLET_EVENTS: &str =
 
 /// `lint:edges` over the real tree: edges between the crates and tiers that exist, each with the
 /// verdict the policy must give, judged against a fresh copy of the workspace.
-pub fn real_table() -> Vec<Case> {
+#[expect(
+    clippy::too_many_lines,
+    reason = "a table of cases, one entry per real-tree edge"
+)]
+pub(crate) fn real_table() -> Vec<Case> {
     use Expect::{Allows, DenyAllows, DenyRefuses, Refuses};
     let todos = |tier: &str| format!("{REAL_TODOS}/{tier}");
     vec![

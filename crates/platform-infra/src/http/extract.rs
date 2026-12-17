@@ -9,7 +9,7 @@ use serde::de::DeserializeOwned;
 use crate::http::failure::HttpFailure;
 
 /// The endpoint's path params, percent-decoded and built by their wire names.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Path<T>(pub T);
 
 impl<T: PathParams, S: Send + Sync> FromRequestParts<S> for Path<T> {
@@ -37,7 +37,7 @@ impl<T: PathParams, S: Send + Sync> FromRequestParts<S> for Path<T> {
 }
 
 /// The form-urlencoded query; a repeated key fails.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Query<T>(pub T);
 
 impl<T: DeserializeOwned + Validate, S: Send + Sync> FromRequestParts<S> for Query<T> {
@@ -52,7 +52,7 @@ impl<T: DeserializeOwned + Validate, S: Send + Sync> FromRequestParts<S> for Que
 }
 
 /// The JSON payload, media type checked first. Must be the handler's last argument.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Eq)]
 pub struct Payload<T>(pub T);
 
 impl<T: DeserializeOwned + Validate, S: Send + Sync> FromRequest<S> for Payload<T> {

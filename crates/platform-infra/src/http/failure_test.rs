@@ -9,8 +9,8 @@ use crate::http::{HttpFailure, IntoHttpFailure};
 
 type ScopedError = AuthzError<AppAuthz, ResourceNotFound>;
 
-fn status_and_tag(failure: HttpFailure) -> (u16, Option<&'static str>) {
-    match failure {
+fn status_and_tag(failure: &HttpFailure) -> (u16, Option<&'static str>) {
+    match *failure {
         HttpFailure::Declared { status, tag, .. } => (status, Some(tag)),
         HttpFailure::Decode(_) => (400, None),
         HttpFailure::Defect(_) => (500, None),
@@ -23,7 +23,7 @@ fn a_check_whose_store_is_down_answers_503() {
         AuthzError::CheckFailure(Failure::Expected(PersistenceUnavailable::new("down")));
 
     assert_eq!(
-        status_and_tag(error.into_http_failure()),
+        status_and_tag(&error.into_http_failure()),
         (503, Some("ServiceUnavailable"))
     );
 }
@@ -48,25 +48,25 @@ fn every_failure_source_converts_to_its_answer() {
     };
 
     assert_eq!(
-        status_and_tag(HttpFailure::from(Defect::msg("boom")).into_http_failure()),
+        status_and_tag(&HttpFailure::from(Defect::msg("boom")).into_http_failure()),
         (500, None)
     );
     assert_eq!(
-        status_and_tag(Defect::msg("boom").into_http_failure()),
+        status_and_tag(&Defect::msg("boom").into_http_failure()),
         (500, None)
     );
     assert_eq!(
-        status_and_tag(decode.clone().into_http_failure()),
+        status_and_tag(&decode.clone().into_http_failure()),
         (400, None)
     );
-    assert_eq!(status_and_tag(HttpFailure::from(decode)), (400, None));
+    assert_eq!(status_and_tag(&HttpFailure::from(decode)), (400, None));
     assert_eq!(
-        status_and_tag(ResourceNotFound::new("gone").into_http_failure()),
+        status_and_tag(&ResourceNotFound::new("gone").into_http_failure()),
         (404, Some("NotFound"))
     );
     assert_eq!(
         status_and_tag(
-            Failure::<ResourceNotFound>::Expected(ResourceNotFound::new("gone"))
+            &Failure::<ResourceNotFound>::Expected(ResourceNotFound::new("gone"))
                 .into_http_failure()
         ),
         (404, Some("NotFound"))

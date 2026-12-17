@@ -7,11 +7,11 @@ use syn::{Attribute, Expr, Item, LitStr, Token, UseTree};
 
 use crate::tree::basename;
 
-pub fn line_of(span: Span) -> usize {
+pub(crate) fn line_of(span: Span) -> usize {
     span.start().line.max(1)
 }
 
-pub fn is_cfg_test(attrs: &[Attribute]) -> bool {
+pub(crate) fn is_cfg_test(attrs: &[Attribute]) -> bool {
     attrs.iter().any(|attr| {
         attr.path().is_ident("cfg")
             && attr
@@ -29,7 +29,7 @@ fn tokens_contain_ident(tokens: &TokenStream, wanted: &str) -> bool {
     })
 }
 
-pub fn has_inner_forbid_unsafe(file: &syn::File) -> bool {
+pub(crate) fn has_inner_forbid_unsafe(file: &syn::File) -> bool {
     file.attrs.iter().any(|attr| {
         matches!(attr.style, syn::AttrStyle::Inner(_))
             && attr.path().is_ident("forbid")
@@ -40,7 +40,7 @@ pub fn has_inner_forbid_unsafe(file: &syn::File) -> bool {
     })
 }
 
-pub fn item_attrs(item: &Item) -> &[Attribute] {
+pub(crate) fn item_attrs(item: &Item) -> &[Attribute] {
     match item {
         Item::Const(item) => &item.attrs,
         Item::Enum(item) => &item.attrs,
@@ -63,7 +63,7 @@ pub fn item_attrs(item: &Item) -> &[Attribute] {
 
 /// The module path of a source file inside its crate: `src/a/mod.rs` is `crate::a`,
 /// `src/a/b.rs` is `crate::a::b`, `src/lib.rs` is `crate`.
-pub fn module_path_of(path: &str) -> Vec<String> {
+pub(crate) fn module_path_of(path: &str) -> Vec<String> {
     let mut module = vec!["crate".to_owned()];
     let Some((_, inside)) = path.split_once("/src/") else {
         return module;
@@ -83,7 +83,7 @@ pub fn module_path_of(path: &str) -> Vec<String> {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct PathRef {
+pub(crate) struct PathRef {
     pub path: String,
     pub line: usize,
 }
@@ -92,7 +92,7 @@ pub struct PathRef {
 /// path in an expression, type, pattern or attribute, with `self::`/`super::` made
 /// crate-absolute and `use` aliases expanded. Paths inside a macro's body are read when the
 /// body parses as comma-separated expressions.
-pub fn collect_paths(file: &syn::File, path: &str, include_tests: bool) -> Vec<PathRef> {
+pub(crate) fn collect_paths(file: &syn::File, path: &str, include_tests: bool) -> Vec<PathRef> {
     let mut collector = PathCollector {
         module: module_path_of(path),
         aliases: BTreeMap::new(),
@@ -267,13 +267,13 @@ impl<'ast> Visit<'ast> for PathCollector {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Site {
+pub(crate) struct Site {
     pub name: String,
     pub line: usize,
 }
 
 /// Method calls, `Type::method(..)` calls and macro invocations whose last segment is banned.
-pub fn banned_calls(file: &syn::File, methods: &[String], macros: &[String]) -> Vec<Site> {
+pub(crate) fn banned_calls(file: &syn::File, methods: &[String], macros: &[String]) -> Vec<Site> {
     let mut visitor = BannedCalls {
         methods,
         macros,
@@ -342,7 +342,7 @@ impl<'ast> Visit<'ast> for BannedCalls<'_> {
 }
 
 /// Every `async fn` signature outside `#[cfg(test)]` items.
-pub fn async_fns(file: &syn::File) -> Vec<Site> {
+pub(crate) fn async_fns(file: &syn::File) -> Vec<Site> {
     let mut visitor = AsyncFns { found: Vec::new() };
     visitor.visit_file(file);
     visitor.found
@@ -371,7 +371,7 @@ impl<'ast> Visit<'ast> for AsyncFns {
 }
 
 /// Every attribute (outer and inner) outside `#[cfg(test)]` items, named by its path.
-pub fn attributes(file: &syn::File) -> Vec<Site> {
+pub(crate) fn attributes(file: &syn::File) -> Vec<Site> {
     let mut visitor = Attributes { found: Vec::new() };
     visitor.visit_file(file);
     visitor.found
@@ -406,13 +406,13 @@ impl<'ast> Visit<'ast> for Attributes {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct StringLiteral {
+pub(crate) struct StringLiteral {
     pub value: String,
     pub line: usize,
 }
 
 /// Every string literal outside `#[cfg(test)]` items, including those inside macro bodies.
-pub fn string_literals(file: &syn::File) -> Vec<StringLiteral> {
+pub(crate) fn string_literals(file: &syn::File) -> Vec<StringLiteral> {
     let mut visitor = Literals { found: Vec::new() };
     visitor.visit_file(file);
     visitor.found
@@ -461,7 +461,7 @@ impl<'ast> Visit<'ast> for Literals {
 }
 
 /// The `mod name;` declarations of a file (out-of-line modules only), with their attributes.
-pub fn declared_modules(file: &syn::File) -> Vec<(String, bool, usize)> {
+pub(crate) fn declared_modules(file: &syn::File) -> Vec<(String, bool, usize)> {
     file.items
         .iter()
         .filter_map(|item| match item {
@@ -475,13 +475,13 @@ pub fn declared_modules(file: &syn::File) -> Vec<(String, bool, usize)> {
         .collect()
 }
 
-pub fn file_stem(path: &str) -> &str {
+pub(crate) fn file_stem(path: &str) -> &str {
     basename(path).trim_end_matches(".rs")
 }
 
 /// The line of every `unsafe` keyword in `text`, read as tokens so macro bodies count and
 /// comments and strings do not.
-pub fn unsafe_lines(text: &str) -> Vec<usize> {
+pub(crate) fn unsafe_lines(text: &str) -> Vec<usize> {
     fn walk(stream: TokenStream, out: &mut Vec<usize>) {
         for token in stream {
             match token {
@@ -500,7 +500,7 @@ pub fn unsafe_lines(text: &str) -> Vec<usize> {
 
 /// Each identifier in `wanted` that `text` names, with its line, read as tokens so macro bodies
 /// count and comments and strings do not.
-pub fn ident_lines(text: &str, wanted: &[String]) -> Vec<Site> {
+pub(crate) fn ident_lines(text: &str, wanted: &[String]) -> Vec<Site> {
     fn walk(stream: TokenStream, wanted: &[String], out: &mut Vec<Site>) {
         for token in stream {
             match token {
@@ -523,7 +523,7 @@ pub fn ident_lines(text: &str, wanted: &[String]) -> Vec<Site> {
 }
 
 /// Each Cargo.toml line outside a comment whose `cfg(..)` names one of `wanted`.
-pub fn manifest_cfg_lines(text: &str, wanted: &[String]) -> Vec<Site> {
+pub(crate) fn manifest_cfg_lines(text: &str, wanted: &[String]) -> Vec<Site> {
     text.lines()
         .enumerate()
         .filter_map(|(index, line)| {

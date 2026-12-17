@@ -129,6 +129,10 @@ impl<F: Fn(&str) -> Option<String>> Reader<F> {
     }
 }
 
+#[expect(
+    clippy::unnecessary_wraps,
+    reason = "one parser in a table of fallible parsers"
+)]
 fn text(raw: &str) -> Result<String, String> {
     Ok(raw.to_owned())
 }

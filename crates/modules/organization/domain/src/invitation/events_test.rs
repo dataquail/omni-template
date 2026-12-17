@@ -8,12 +8,12 @@ const INVITATION: &str = "11111111-1111-1111-1111-111111111111";
 const ORG: &str = "22222222-2222-2222-2222-222222222222";
 const USER: &str = "33333333-3333-3333-3333-333333333333";
 
-fn round_trips<E>(event: &E, expected: serde_json::Value)
+fn round_trips<E>(event: &E, expected: &serde_json::Value)
 where
     E: serde::Serialize + serde::de::DeserializeOwned + PartialEq + std::fmt::Debug,
 {
     let encoded = serde_json::to_value(event).unwrap();
-    assert_eq!(encoded, expected);
+    assert_eq!(&encoded, expected);
     assert_eq!(&serde_json::from_value::<E>(encoded).unwrap(), event);
 }
 
@@ -27,7 +27,7 @@ fn invitation_events_travel_in_the_ts_payload_shape() {
             organization_id,
             invitee_email: "a@example.com".to_owned(),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "InvitationIssued", "invitationId": INVITATION, "organizationId": ORG,
             "inviteeEmail": "a@example.com",
         }),
@@ -38,7 +38,7 @@ fn invitation_events_travel_in_the_ts_payload_shape() {
             organization_id,
             user_id: UserId::new(Uuid::parse_str(USER).unwrap()),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "InvitationAccepted", "invitationId": INVITATION, "organizationId": ORG,
             "userId": USER,
         }),
@@ -48,7 +48,7 @@ fn invitation_events_travel_in_the_ts_payload_shape() {
             invitation_id,
             organization_id,
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "InvitationRevoked", "invitationId": INVITATION, "organizationId": ORG,
         }),
     );
@@ -58,7 +58,7 @@ fn invitation_events_travel_in_the_ts_payload_shape() {
             organization_id,
             invitee_email: "a@example.com".to_owned(),
         },
-        serde_json::json!({
+        &serde_json::json!({
             "_tag": "InvitationReissued", "invitationId": INVITATION, "organizationId": ORG,
             "inviteeEmail": "a@example.com",
         }),

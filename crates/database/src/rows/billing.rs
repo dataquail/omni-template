@@ -1,7 +1,7 @@
 use time::OffsetDateTime;
 use uuid::Uuid;
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct SubscriptionRow {
     pub id: Uuid,
     pub organization_id: Uuid,
@@ -24,7 +24,7 @@ crate::impl_from_row!(SubscriptionRow {
     updated_at,
 });
 
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct WebhookEventRow {
     pub stripe_event_id: String,
     pub received_at: OffsetDateTime,

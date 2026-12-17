@@ -36,6 +36,7 @@ impl ResourceNotFound {
     }
 }
 
+#[derive(Debug)]
 pub struct AppAuthz;
 
 impl omni_authz::AuthzConfig for AppAuthz {
