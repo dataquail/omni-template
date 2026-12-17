@@ -59,6 +59,7 @@ pub const MIGRATIONS: &[Migration] = migrations![
     23 "0023" "create_table_platform_event_outbox",
     24 "0024" "auth_identities_provider_better_auth",
     25 "0025" "create_table_platform_mail_daily_counts",
+    26 "0026" "create_table_platform_event_queue",
 ];
 
 #[derive(Debug, thiserror::Error)]

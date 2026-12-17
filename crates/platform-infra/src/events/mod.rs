@@ -8,6 +8,7 @@ mod domain_event_queue;
 mod in_process_domain_event_queue_live;
 mod outbox_sweeper;
 mod outbox_transport_live;
+mod postgres_domain_event_queue_live;
 
 pub use cloudflare_queue_batches::{
     QUEUE_LIMITS, QueueBatches, QueueLimits, send_in_batches, to_queue_batches,
@@ -21,6 +22,10 @@ pub use domain_event_queue::DomainEventQueue;
 pub use in_process_domain_event_queue_live::{InProcessDomainEventQueueLive, delivered};
 pub use outbox_sweeper::{OUTBOX_BATCH_SIZE, OUTBOX_MAX_ATTEMPTS, sweep_outbox, to_envelope};
 pub use outbox_transport_live::OutboxTransportLive;
+pub use postgres_domain_event_queue_live::{
+    PostgresDomainEventQueueLive, PostgresQueueMessage, QUEUE_BATCH_SIZE, QUEUE_LEASE,
+    QUEUE_MAX_RETRIES, QueueConsumer, QueuePass, consume_postgres_queue,
+};
 
 #[cfg(test)]
 mod cloudflare_queue_batches_test;
@@ -30,3 +35,5 @@ mod delivery_ledger_live_integration_test;
 mod domain_event_consumer_test;
 #[cfg(test)]
 mod outbox_transport_live_integration_test;
+#[cfg(test)]
+mod postgres_domain_event_queue_live_integration_test;

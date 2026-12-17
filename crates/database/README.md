@@ -120,7 +120,7 @@ event drain belong to `unit-of-work` and the driver.
 ## Migrations and the migrator
 
 `migrations/NNNN_name.sql` are the TypeScript migrations 0001–0025, statement for statement,
-embedded with `include_str!` (`migrator::MIGRATIONS`), so the binary is self-contained.
+then the Rust server's own (0026, the native host's `platform.event_queue`), embedded with `include_str!` (`migrator::MIGRATIONS`), so the binary is self-contained.
 
 - `run_migrations(&db)` applies every migration above the recorded high-water mark, in id order,
   in **one** transaction under `LOCK TABLE … IN ACCESS EXCLUSIVE MODE`, and answers the

@@ -28,7 +28,7 @@ fn registers_exactly_the_migration_files_on_disk() {
 #[test]
 fn orders_every_migration_by_a_contiguous_id() {
     let ids: Vec<i32> = MIGRATIONS.iter().map(|migration| migration.id).collect();
-    let expected: Vec<i32> = (1..=25).collect();
+    let expected: Vec<i32> = (1..=26).collect();
 
     assert_eq!(ids, expected);
     assert_eq!(MIGRATIONS[0].name, "create_schema_user");

@@ -409,6 +409,21 @@ external = [
 probe = { path = "crates/platform-worker", dependency = "todos-module" }
 
 [[crate]]
+id = "platform-native"
+path = "crates/platform-native"
+package = "platform-native"
+message = """
+platform-native is the native entrypoint (ADR-0045): one process on a current-thread tokio \
+runtime serving app's router with axum, consuming platform.event_queue and running the crons \
+in-process. It names app, platform-infra, jobs, database and runtime (the reqwest client and the \
+socket pool) — never a module directly."""
+workspace = ["app", "platform-infra", "jobs", "database", "runtime"]
+external = ["axum", "tokio", "thiserror", "tracing"]
+dev_workspace = ["cqrs"]
+dev_external = ["pretty_assertions", "serde", "tower"]
+probe = { path = "crates/platform-native", dependency = "todos-module" }
+
+[[crate]]
 id = "test-support"
 path = "crates/test-support"
 package = "test-support"
