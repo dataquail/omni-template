@@ -54,6 +54,8 @@ pub fn connect_database(
 mod detach_test;
 #[cfg(test)]
 mod execution_context_test;
+#[cfg(all(test, not(target_arch = "wasm32")))]
+mod lib_test;
 #[cfg(test)]
 mod reqwest_http_client_test;
 #[cfg(test)]

@@ -54,5 +54,9 @@ mod params_test;
 mod pooler_integration_test;
 #[cfg(test)]
 mod scope_integration_test;
+#[cfg(all(test, feature = "sockets"))]
+mod sockets_integration_test;
+#[cfg(all(test, feature = "sockets"))]
+mod sockets_test;
 #[cfg(test)]
 mod translate_test;
