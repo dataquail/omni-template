@@ -20,6 +20,7 @@
     "check:recursive": "pnpm --recursive exec node ../../node_modules/typescript/bin/tsc -b tsconfig.json",
     "check:effect": "node scripts/check-effect-diagnostics.mjs",
     "contracts:golden": "tsx scripts/contracts-golden.mjs",
+    "build:native": "cargo build --profile release-native -p platform-native -p database --bins",
     "coverage:rust": "cargo xtask coverage",
     "mutants:rust": "cargo xtask mutants",
     "check:rust": "cargo fmt --check && cargo clippy --workspace --all-targets --all-features -- -D warnings && cargo nextest run --workspace --all-features -E 'not test(/_integration_test/)' && pnpm lint:rust-architecture && pnpm lint:rust-probes",

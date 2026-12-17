@@ -1799,6 +1799,25 @@ dependencies = [
 ]
 
 [[package]]
+name = "platform-native"
+version = "0.0.0"
+dependencies = [
+ "app",
+ "axum",
+ "cqrs",
+ "database",
+ "jobs",
+ "platform-infra",
+ "pretty_assertions",
+ "runtime",
+ "serde",
+ "thiserror",
+ "tokio",
+ "tower",
+ "tracing",
+]
+
+[[package]]
 name = "platform-worker"
 version = "0.0.0"
 dependencies = [

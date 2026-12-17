@@ -1,0 +1,36 @@
+# The server as one native process (ADR-0045): axum, the pool, the queue consumer and the crons on
+# a current-thread tokio runtime.
+[package]
+name = "platform-native"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true
+
+[[bin]]
+name = "omni-server"
+path = "src/bin/omni-server.rs"
+
+[dependencies]
+app = { path = "../app" }
+axum = { workspace = true, features = ["http1", "tokio"] }
+database = { path = "../database", features = ["sockets"] }
+jobs = { path = "../jobs" }
+platform-infra = { path = "../platform-infra", features = ["otlp"] }
+runtime = { path = "../runtime" }
+thiserror.workspace = true
+tokio = { workspace = true, features = ["net", "signal"] }
+tracing.workspace = true
+
+[dev-dependencies]
+database = { path = "../database", features = ["testing"] }
+platform-infra = { path = "../platform-infra", features = ["otlp", "testing"] }
+pretty_assertions.workspace = true
+tokio = { workspace = true, features = ["test-util"] }
+tower.workspace = true
+cqrs = { path = "../libs/cqrs" }
+serde.workspace = true

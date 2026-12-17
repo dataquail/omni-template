@@ -48,6 +48,7 @@ deny = [
     "platform-infra",
     "app",
     "platform-worker",
+    "platform-native",
     "worker",
     "test-support",
     "runtime",

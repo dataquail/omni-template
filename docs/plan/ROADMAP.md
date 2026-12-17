@@ -94,7 +94,17 @@ Status (ADR-0045):
 - [x] `runtime` crate; `cfg(target_arch)` only there and in `platform-worker`
       (`target-cfg-only-in-runtime`); `unit-of-work` takes an after-commit runner instead of a
       cfg; `database` pools over a host-supplied `Connect` (`deadpool`, not `deadpool-postgres`).
-- [ ] `platform-native`, the container image, measurements, acceptance against native.
+- [x] `platform-native` (`omni-server`): one current-thread process, axum, `platform.event_queue`
+      with `SKIP LOCKED` claims, Worker-equal retry/dead-letter budget, in-process crons, graceful
+      shutdown. Identity stays the Better Auth Worker (decided in ADR-0045).
+- [x] Container image (distroless, non-root) built and smoke-tested in CI; `docs/deploy-native.md`.
+- [x] Measured on an M-series laptop, local Postgres: binary 12.3 MB stripped (`migrate`
+      2.8 MB); RSS 10.6 MB idle, 18.7 MB peak at 10 concurrent clients; authenticated `/auth/me`
+      p50 0.62 ms / p99 1.59 ms at 15.5k req/s (p50 0.15 ms / p99 0.21 ms one at a time);
+      SIGTERM to exit 0.09 s.
+- [ ] Measure on a small VM, and against the Node server (no recorded baseline exists).
+- [ ] `pnpm test:acceptance` against the native binary: needs the web and identity Workers
+      pointed at it; the Workers stack's acceptance is unchanged.
 
 Open: the identity Worker (Better Auth, TypeScript) still needs a Worker or Node host. Whether
 the native target needs its own identity provider is decided in this phase, not assumed.

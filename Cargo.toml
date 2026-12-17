@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/contracts", "crates/database", "crates/jobs", "crates/kernel", "crates/platform-infra", "crates/platform-worker", "crates/runtime", "crates/test-support", "crates/libs/*", "crates/modules/*/*", "xtask"]
+members = ["crates/app", "crates/contracts", "crates/database", "crates/jobs", "crates/kernel", "crates/platform-infra", "crates/platform-native", "crates/platform-worker", "crates/runtime", "crates/test-support", "crates/libs/*", "crates/modules/*/*", "xtask"]
 
 [workspace.package]
 version = "0.0.0"
@@ -88,3 +88,10 @@ toml = "=1.2.3"
 # dev
 pretty_assertions = "=1.4.1"
 proptest = { version = "=1.12.0", default-features = false, features = ["std"] }
+
+# The native server's shipped build (ADR-0045); `release` stays as worker-build expects it.
+[profile.release-native]
+inherits = "release"
+lto = "thin"
+codegen-units = 1
+strip = true

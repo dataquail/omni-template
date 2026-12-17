@@ -1,0 +1,67 @@
+name: Container image
+
+# Builds the native server's image (ADR-0045) and runs it against Postgres: `migrate`, then
+# `omni-server`, then its health check and an unauthenticated API call. Nothing is pushed.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: Native server image
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    services:
+      postgres:
+        image: public.ecr.aws/docker/library/postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: omni
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the image
+        run: docker build --tag omni-server:ci .
+      - name: Migrate, serve and probe
+        env:
+          DATABASE_URL: postgresql://postgres:postgres@localhost:5432/omni
+        run: |
+          docker run --rm --network host -e DATABASE_URL --entrypoint /usr/local/bin/migrate omni-server:ci migrate
+          docker run -d --name omni --network host \
+            -e DATABASE_URL -e PORT=3001 \
+            -e IDENTITY_ISSUER=http://localhost:3002/api/auth -e IDENTITY_CLIENT_ID=ci \
+            -e IDENTITY_CLIENT_SECRET=ci -e SESSION_COOKIE_SECRET=0123456789abcdef0123456789abcdef \
+            -e STRIPE_SECRET_KEY=sk_test_ci -e STRIPE_WEBHOOK_SECRET=whsec_ci -e STRIPE_PRICE_ID_DEFAULT=price_ci \
+            omni-server:ci
+          for attempt in $(seq 1 30); do
+            curl -fsS localhost:3001/healthz && break
+            sleep 1
+          done
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3001/healthz)" = 200
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:3001/auth/me)" = 401
+          docker stop --time 10 omni
+          test "$(docker inspect omni --format '{{.State.ExitCode}}')" = 0
+      - name: Image size
+        if: always()
+        run: |
+          docker image inspect omni-server:ci --format '{{.Size}}' | awk '{ printf "omni-server image: %.1f MB\n", $1 / 1e6 }' >> "$GITHUB_STEP_SUMMARY"
+          docker logs omni 2>&1 | tail -20 || true
