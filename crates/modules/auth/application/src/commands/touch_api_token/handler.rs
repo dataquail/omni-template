@@ -1,8 +1,8 @@
 use auth_domain::api_token::root_ops::touch;
 use auth_domain::api_token::specification::with_id;
 use auth_domain::ports::repositories::api_token_repository::ApiTokenRepository;
-use cqrs::{Failure, HandlerResult};
 use kernel::ports::Clock;
+use omni_cqrs::{Failure, HandlerResult};
 use time::Duration;
 
 use super::command::TouchApiTokenCommand;

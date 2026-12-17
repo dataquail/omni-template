@@ -10,18 +10,18 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-authz = { path = "../../../libs/authz" }
+omni-authz.workspace = true
 billing-application = { path = "../application" }
 billing-domain = { path = "../domain" }
 billing-infrastructure = { path = "../infrastructure" }
 billing-interface = { path = "../interface" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 kernel = { path = "../../../kernel", features = ["application"] }
 organization-module = { path = "../../organization/module" }
 platform-infra = { path = "../../../platform-infra" }
 role-module = { path = "../../role/module" }
-unit-of-work = { path = "../../../libs/unit-of-work" }
+omni-unit-of-work.workspace = true
 
 [dev-dependencies]
 billing-application = { path = "../application", features = ["testing"] }

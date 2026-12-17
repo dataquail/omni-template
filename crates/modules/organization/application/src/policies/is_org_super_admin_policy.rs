@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use authz::{BoxCheck, caller_check};
 use kernel::ports::{AppAuthz, CurrentUser};
+use omni_authz::{BoxCheck, caller_check};
 use organization_domain::ports::acl::platform_roles_acl::PlatformRoles;
 
 /// The super-admin bypass, asked of the role module through this module's own port. A caller

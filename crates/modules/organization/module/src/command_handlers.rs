@@ -1,7 +1,8 @@
 use std::sync::Arc;
 
-use cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
 use kernel::ports::{Clock, Crypto};
+use omni_cqrs::{Dispatcher, DispatcherOptions, EventBus, SpanAttributes, handler, handlers_of};
+use omni_unit_of_work::UnitOfWork;
 use organization_application::commands::accept_invitation::command::AcceptInvitationCommand;
 use organization_application::commands::accept_invitation::handler::accept_invitation_handler;
 use organization_application::commands::create_organization::command::CreateOrganizationCommand;
@@ -35,7 +36,6 @@ use organization_domain::ports::repositories::invitation_repository::InvitationR
 use organization_domain::ports::repositories::membership_repository::MembershipRepository;
 use organization_domain::ports::repositories::organization_repository::OrganizationRepository;
 use organization_domain::ports::repositories::organization_roles_repository::OrganizationRolesRepository;
-use unit_of_work::UnitOfWork;
 
 /// An invitee's email is PII and the invitation token a credential, so neither is an attribute.
 fn span_attributes() -> SpanAttributes<OrganizationCommandGroup> {

@@ -11,7 +11,7 @@ workspace = true
 
 [dependencies]
 async-trait.workspace = true
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 kernel = { path = "../../../kernel", features = ["application"] }
 organization-domain = { path = "../domain" }

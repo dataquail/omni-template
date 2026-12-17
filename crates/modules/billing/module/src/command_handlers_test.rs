@@ -3,7 +3,7 @@ use billing_application::commands::cancel_subscription::command::CancelSubscript
 use billing_application::commands::ingest_stripe_webhook::command::IngestStripeWebhookCommand;
 use billing_application::commands::start_subscription::command::StartSubscriptionCommand;
 use billing_application::commands::sync_subscription::command::SyncSubscriptionCommand;
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 
 #[test]

@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{InvitationId, OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// Invites an email address to an organization. An open invitation for the same address is reissued rather than duplicated.
@@ -26,8 +26,8 @@ impl Message for InviteUserCommand {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{InvitationId, OrganizationId, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{InviteUserCommand, InvitedInvitationId};

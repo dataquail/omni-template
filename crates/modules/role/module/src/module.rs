@@ -1,6 +1,6 @@
 use std::sync::Arc;
 
-use cqrs::Dispatcher;
+use omni_cqrs::Dispatcher;
 use platform_infra::cqrs_runtime::CqrsRuntime;
 use role_application::commands::RoleCommandGroup;
 use role_application::queries::RoleQueryGroup;

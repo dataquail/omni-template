@@ -1,9 +1,9 @@
 use std::collections::{HashMap, HashSet};
 
-use cqrs::HandlerResult;
 use database::rows::{MembershipRow, OrganizationRoleRow};
 use database::{Database, translate_database_errors};
 use kernel::ddd::UserId;
+use omni_cqrs::HandlerResult;
 use organization_domain::ports::acl::users_lookup_acl::UsersLookup;
 
 use super::query::{FindOrganizationMembershipsQuery, OrganizationMemberView};

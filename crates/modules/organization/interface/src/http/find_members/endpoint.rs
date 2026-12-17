@@ -4,9 +4,9 @@ use contracts::ids::UserId;
 use contracts::organization::{
     FindMembersSuccess, OrgParams, OrganizationMember, OrganizationMembersResponse,
 };
-use cqrs::QueryBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::QueryBus;
 use organization_application::policies::policies::OrganizationResource;
 use organization_application::queries::find_organization_memberships::query::{
     FindOrganizationMembershipsQuery, OrganizationMemberView,

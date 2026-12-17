@@ -2,9 +2,9 @@ use axum::extract::State;
 use contracts::organization::{
     InvitationGoneError, InvitationGoneReason, InvitationNotFoundError, OrgInvitationParams,
 };
-use cqrs::CommandBus;
 use kernel::ddd::{InvitationId, OrganizationId};
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::resend_invitation::command::{
     ResendInvitationCommand, ResendInvitationError,
 };

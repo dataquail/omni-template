@@ -1,6 +1,6 @@
-use authz::{BoxResolver, ResolveError, resolver_fn};
-use cqrs::Dispatcher;
 use kernel::ports::{AppAuthz, ResourceNotFound};
+use omni_authz::{BoxResolver, ResolveError, resolver_fn};
+use omni_cqrs::Dispatcher;
 
 use crate::policies::policies::OrganizationResource;
 use crate::queries::OrganizationQueryGroup;

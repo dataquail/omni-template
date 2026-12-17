@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use database::rows::OrganizationRoleRow;
 use database::{Database, translate_database_errors};
+use omni_cqrs::HandlerResult;
 
 use super::policy_query::{FindUserOrganizationRolesQuery, UserOrganizationRolesView};
 

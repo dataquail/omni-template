@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use kernel::ddd::{Failure, OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use todos_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use todos_imports::organization_access_queries::{FindMembershipQuery, OrganizationAccessQueries};
 

@@ -6,7 +6,7 @@ named `<module>-<tier>`. `role` (no HTTP) and `user` are the reference modules: 
 
 ```
 crates/modules/user/
-├── domain/          user-domain: pure core, no runtime (kernel, cqrs-core, unit-of-work-core)
+├── domain/          user-domain: pure core, no runtime (kernel without `application`)
 │   └── src/
 │       ├── user/                    one folder per aggregate (= domain/<subdomain>/)
 │       │   ├── root.rs              UserRoot: dumb data
@@ -85,10 +85,10 @@ crates/modules/user/
 
 - Ids on the bus are `kernel::ddd::UserId`; at the HTTP edge they become `contracts::ids::*` by
   `into_uuid`.
-- A message channel must implement `cqrs::testing::Sample`. A module crate cannot implement it for
+- A message channel must implement `omni_cqrs::testing::Sample`. A module crate cannot implement it for
   a kernel type (orphan rule), so a success that is a bare kernel id is a `#[serde(transparent)]`
   newtype the application owns (`CreatedUserId`, `UserIdByEmail`) — the wire is unchanged.
-- Domain events can not implement `Sample` (domain does not name `cqrs`), so each event's JSON
+- Domain events can not implement `Sample` (domain does not name `omni-cqrs`), so each event's JSON
   round-trip is pinned in its domain `events_test.rs`.
 - Timestamps in a view are `OffsetDateTime` with `time::serde::rfc3339`; endpoints convert to
   `contracts::DateTimeUtc`.

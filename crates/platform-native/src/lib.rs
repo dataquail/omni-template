@@ -4,7 +4,6 @@
 //! gets from Cloudflare. Everything stops on one shutdown signal, then background work drains.
 
 mod in_process_http_client;
-mod scheduler;
 
 use std::sync::Arc;
 use std::time::Duration;
@@ -27,7 +26,7 @@ use tokio::net::TcpListener;
 use tokio::sync::watch;
 
 pub use in_process_http_client::{InProcessHttpClient, in_process_http_client};
-pub use scheduler::every;
+pub use omni_native::every;
 
 pub const OUTBOX_STALE_AFTER: Duration = Duration::from_secs(60);
 
@@ -127,6 +126,7 @@ pub async fn consume_queue_once(application: &Application) -> QueuePass {
     let ledger = runtime.delivery_ledger();
     let pass = consume_postgres_queue(QueueConsumer {
         database: runtime.database(),
+        tables: runtime.tables(),
         bus: runtime.event_bus(),
         unit_of_work: runtime.unit_of_work(),
         ledger: ledger.as_ref(),
@@ -212,5 +212,3 @@ mod in_process_http_client_integration_test;
 mod in_process_http_client_test;
 #[cfg(test)]
 mod lib_integration_test;
-#[cfg(test)]
-mod scheduler_test;

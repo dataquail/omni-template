@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 use role_application::commands::RoleCommandGroup;
 use role_application::commands::grant_role::command::GrantRoleCommand;

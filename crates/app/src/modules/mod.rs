@@ -9,12 +9,12 @@ mod todos;
 mod user;
 mod wallet;
 
-use authz::{
+use axum::Router;
+use kernel::ports::AppAuthz;
+use omni_authz::{
     BoxResolver, DuplicateResolver, PolicyContribution, ResourceResolverRegistry, ScopedResource,
 };
-use axum::Router;
-use cqrs::{BusOptions, DispatchTable, EventSpanAttributes, Read, Write};
-use kernel::ports::AppAuthz;
+use omni_cqrs::{BusOptions, DispatchTable, EventSpanAttributes, Read, Write};
 use platform_infra::http::UnknownEndpoint;
 
 use crate::application::AssemblyError;

@@ -2,9 +2,9 @@ use auth_domain::device_grant::errors::{DeviceGrantExpired, DeviceGrantNotFound}
 use auth_domain::device_grant::root_ops::approve;
 use auth_domain::device_grant::specification::{is_expired, with_user_code};
 use auth_domain::ports::repositories::device_grant_repository::DeviceGrantRepository;
-use cqrs::HandlerResult;
 use kernel::ports::Clock;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::HandlerResult;
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{ApproveDeviceGrantCommand, ApproveDeviceGrantError};
 

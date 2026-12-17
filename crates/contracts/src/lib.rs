@@ -27,3 +27,6 @@ pub mod user;
 pub use datetime::DateTimeUtc;
 pub use decode::{DecodeFailure, DecodeKind, PathParams, Validate};
 pub use error::{ApiError, TaggedApiError};
+
+#[cfg(test)]
+mod datetime_test;

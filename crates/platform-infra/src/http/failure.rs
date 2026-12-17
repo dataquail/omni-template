@@ -1,14 +1,14 @@
 use std::convert::Infallible;
 
-use authz::AuthzError;
 use axum::http::{HeaderValue, StatusCode, header};
 use axum::response::{IntoResponse, Response};
 use contracts::DecodeFailure;
 use contracts::error::ApiError;
 use contracts::http_errors::{Forbidden, NotFound, ServiceUnavailable};
-use cqrs::{Defect, Failure};
 use kernel::ddd::PersistenceUnavailable;
 use kernel::ports::{AppAuthz, Forbidden as Denied, ResourceNotFound};
+use omni_authz::AuthzError;
+use omni_cqrs::{Defect, Failure};
 
 /// The tag of the declared error a response carries, read by the route's declared-error check.
 #[derive(Debug, Clone, Copy)]

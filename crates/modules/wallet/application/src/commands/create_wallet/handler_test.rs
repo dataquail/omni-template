@@ -1,8 +1,8 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::OrganizationId;
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 use wallet_domain::ports::repositories::wallet_repository::WalletRepository;
 use wallet_domain::wallet::specification::for_organization;

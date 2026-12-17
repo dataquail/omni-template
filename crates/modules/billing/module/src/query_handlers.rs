@@ -3,8 +3,8 @@ use std::sync::Arc;
 use billing_application::queries::find_subscription_by_organization::handler::find_subscription_by_organization_handler;
 use billing_application::queries::find_subscription_by_organization::query::FindSubscriptionByOrganizationQuery;
 use billing_application::queries::{BillingQueryGroup, BillingQueryHandlers};
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use database::Database;
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 
 fn span_attributes() -> SpanAttributes<BillingQueryGroup> {
     SpanAttributes::new().with(|query: &FindSubscriptionByOrganizationQuery| {

@@ -6,15 +6,15 @@ use billing_domain::webhook_event::events::{
     StripeSubscriptionSnapshot, StripeSubscriptionWebhookEvent, StripeUnknownWebhookEvent,
     StripeWebhookEvent, StripeWebhookIngested, SubscriptionEventType, UnknownEventType,
 };
-use cqrs::{AnyEvent, Dispatcher, DispatcherOptions, handler, handlers_of};
+use omni_cqrs::{AnyEvent, Dispatcher, DispatcherOptions, handler, handlers_of};
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 
 use super::event_adapter::subscribe_stripe_webhook_event_adapter;
 
 const STRIPE_SUBSCRIPTION: &str = "sub_test";
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     struct SyncCommands;
     struct SyncHandlers {
         sync_subscription: SyncSubscriptionCommand,

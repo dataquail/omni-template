@@ -1,8 +1,8 @@
 use axum::extract::State;
 use contracts::organization::{MembershipNotFoundError, OrgMemberParams};
-use cqrs::CommandBus;
 use kernel::ddd::{OrganizationId, UserId};
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::remove_member::command::{
     RemoveMemberCommand, RemoveMemberError,
 };

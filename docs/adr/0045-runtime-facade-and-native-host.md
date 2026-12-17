@@ -3,6 +3,12 @@
 - Status: Accepted
 - Date: 2026-12-16
 - Amends: ADR-0043 (the Worker stops being the only host).
+- Amended: 2026-12-17 by [ADR-0048](0048-omni-kit.md) — the `runtime` crate is omni-kit's
+  `omni-runtime` (with Hyperdrive in `omni-workers` and the Postgres queue and scheduler in
+  `omni-native`); the library half of this decision is
+  [omni-kit ADR-0004](https://github.com/dataquail/omni-kit/blob/main/docs/adr/0004-host-seams.md).
+  `target-cfg-only-in-runtime` now admits `platform-worker` alone. The native host below is
+  unchanged.
 
 ## Context and Problem Statement
 

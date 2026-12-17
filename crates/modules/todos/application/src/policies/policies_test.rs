@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use authz::{AuthzError, HasPermissions, PolicyRegistry, ResourceResolverRegistry};
-use cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::{OrganizationId, UserId};
 use kernel::ports::{Action, AppAuthz, CurrentUser};
+use omni_authz::{AuthzError, HasPermissions, PolicyRegistry, ResourceResolverRegistry};
+use omni_cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use pretty_assertions::assert_eq;
 use todos_domain::todo::id::TodoId;
 use todos_infrastructure::acl::organization_access::acl_fake::OrganizationAccessFake;

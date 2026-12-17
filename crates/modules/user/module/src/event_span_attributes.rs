@@ -1,4 +1,4 @@
-use cqrs::EventSpanAttributes;
+use omni_cqrs::EventSpanAttributes;
 use user_domain::user::events::{UserAddressUpdated, UserCreated, UserDeleted};
 
 pub fn user_event_span_attributes() -> EventSpanAttributes {

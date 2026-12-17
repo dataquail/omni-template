@@ -39,7 +39,7 @@ fn open_browser(url: &str) {
 fn client(kind: TransportKind, environment: &ClientEnvironment) -> Result<Client, CliError> {
     let failed = |error: &dyn std::fmt::Display| CliError::new(error.to_string());
     match kind {
-        TransportKind::Http => runtime::outbound_http_client()
+        TransportKind::Http => omni_runtime::outbound_http_client()
             .map(|http| Client::new(http, environment.api_url.clone()))
             .map_err(|error| failed(&error)),
         TransportKind::InProcess => {

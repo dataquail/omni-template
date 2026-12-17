@@ -38,7 +38,7 @@ impl ResourceNotFound {
 
 pub struct AppAuthz;
 
-impl authz::AuthzConfig for AppAuthz {
+impl omni_authz::AuthzConfig for AppAuthz {
     type Caller = CurrentUser;
     type CheckFailure = Failure<PersistenceUnavailable>;
     type ResourceMissing = ResourceNotFound;
@@ -50,4 +50,4 @@ impl authz::AuthzConfig for AppAuthz {
     }
 }
 
-pub type HasPermissions = authz::HasPermissions<AppAuthz>;
+pub type HasPermissions = omni_authz::HasPermissions<AppAuthz>;

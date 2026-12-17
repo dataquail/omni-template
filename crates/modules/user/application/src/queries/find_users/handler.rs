@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use database::rows::UserRow;
 use database::{Database, translate_database_errors};
+use omni_cqrs::HandlerResult;
 
 use super::query::{FindUsersQuery, UserView, UsersPage};
 

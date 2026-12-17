@@ -1,5 +1,5 @@
-use cqrs::HandlerResult;
 use database::{Database, translate_database_errors};
+use omni_cqrs::HandlerResult;
 
 use super::policy_query::{FindMembershipQuery, MembershipView};
 

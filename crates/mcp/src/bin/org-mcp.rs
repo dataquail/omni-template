@@ -30,7 +30,7 @@ struct Args {
 
 fn client(kind: TransportKind, environment: &ClientEnvironment) -> Result<Client, String> {
     match kind {
-        TransportKind::Http => runtime::outbound_http_client()
+        TransportKind::Http => omni_runtime::outbound_http_client()
             .map(|http| Client::new(http, environment.api_url.clone()))
             .map_err(|error| error.to_string()),
         TransportKind::InProcess => {

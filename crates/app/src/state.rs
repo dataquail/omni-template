@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
 use axum::extract::FromRef;
-use cqrs::{CommandBus, QueryBus};
 use kernel::ports::HasPermissions;
+use omni_cqrs::{CommandBus, QueryBus};
 use platform_infra::auth::Authenticator;
 
 /// What an endpoint may extract: the app-wide buses, the caller's authenticator and the

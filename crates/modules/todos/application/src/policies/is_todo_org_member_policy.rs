@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use authz::{BoxCheck, check_fn};
 use kernel::ports::{AppAuthz, CurrentUser};
+use omni_authz::{BoxCheck, check_fn};
 use todos_domain::ports::acl::organization_access_acl::OrganizationAccess;
 
 use crate::policies::resource_resolvers::TodoOrgContext;

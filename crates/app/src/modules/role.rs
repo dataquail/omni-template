@@ -1,6 +1,6 @@
 use std::rc::Rc;
 
-use cqrs::{BusOptions, Write};
+use omni_cqrs::{BusOptions, Write};
 use role_module::platform::{RoleCommandGroup, RoleModule, role_event_span_attributes};
 
 use super::{ModuleEntry, ModuleParts, Modules};

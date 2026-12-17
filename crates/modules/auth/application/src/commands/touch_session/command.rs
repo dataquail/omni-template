@@ -1,5 +1,5 @@
 use auth_domain::session::id::SessionId;
-use cqrs::{Message, NoFailure, Write};
+use omni_cqrs::{Message, NoFailure, Write};
 use serde::{Deserialize, Serialize};
 
 /// The sliding-TTL refresh the authentication middleware fires after every session lookup. The
@@ -22,7 +22,7 @@ impl Message for TouchSessionCommand {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use auth_domain::session::id::SessionId;
-    use cqrs::testing::Sample;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::TouchSessionCommand;

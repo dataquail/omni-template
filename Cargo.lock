@@ -84,12 +84,12 @@ version = "0.0.0"
 dependencies = [
  "async-trait",
  "auth-module",
- "authz",
  "axum",
  "billing-module",
- "cqrs",
  "database",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
  "organization-module",
  "platform-infra",
  "pretty_assertions",
@@ -258,9 +258,10 @@ dependencies = [
  "auth-domain",
  "auth-infrastructure",
  "base64 0.23.1",
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "pretty_assertions",
  "serde",
  "test-support",
@@ -268,7 +269,6 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
- "unit-of-work",
  "uuid",
 ]
 
@@ -304,10 +304,10 @@ dependencies = [
  "auth-domain",
  "auth-imports",
  "base64 0.23.1",
- "cqrs",
  "database",
  "http",
  "kernel",
+ "omni-cqrs",
  "platform-infra",
  "pretty_assertions",
  "serde",
@@ -330,8 +330,8 @@ dependencies = [
  "axum",
  "base64 0.23.1",
  "contracts",
- "cqrs",
  "kernel",
+ "omni-cqrs",
  "platform-infra",
  "pretty_assertions",
  "serde",
@@ -349,25 +349,14 @@ dependencies = [
  "auth-domain",
  "auth-infrastructure",
  "auth-interface",
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
  "role-module",
- "unit-of-work",
  "user-module",
-]
-
-[[package]]
-name = "authz"
-version = "0.0.0"
-dependencies = [
- "futures",
- "pretty_assertions",
- "thiserror",
- "tokio",
- "tracing",
 ]
 
 [[package]]
@@ -474,13 +463,14 @@ name = "billing-application"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "authz",
  "billing-domain",
  "billing-infrastructure",
- "cqrs",
  "database",
  "futures",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "pretty_assertions",
  "serde",
  "serde_json",
@@ -489,7 +479,6 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
- "unit-of-work",
  "uuid",
 ]
 
@@ -523,11 +512,11 @@ dependencies = [
  "async-trait",
  "billing-domain",
  "billing-imports",
- "cqrs",
  "database",
  "hmac",
  "http",
  "kernel",
+ "omni-cqrs",
  "platform-infra",
  "pretty_assertions",
  "serde",
@@ -550,15 +539,15 @@ dependencies = [
  "billing-domain",
  "billing-infrastructure",
  "contracts",
- "cqrs",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
  "serde_json",
  "test-support",
  "time",
  "tokio",
- "unit-of-work",
  "uuid",
 ]
 
@@ -566,19 +555,19 @@ dependencies = [
 name = "billing-module"
 version = "0.0.0"
 dependencies = [
- "authz",
  "billing-application",
  "billing-domain",
  "billing-infrastructure",
  "billing-interface",
- "cqrs",
  "database",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "organization-module",
  "platform-infra",
  "pretty_assertions",
  "role-module",
- "unit-of-work",
 ]
 
 [[package]]
@@ -795,10 +784,10 @@ dependencies = [
  "database",
  "http",
  "keyring-core",
+ "omni-runtime",
  "platform-infra",
  "platform-native",
  "pretty_assertions",
- "runtime",
  "serde",
  "serde_json",
  "tokio",
@@ -814,8 +803,8 @@ dependencies = [
  "http",
  "keyring",
  "keyring-core",
+ "omni-runtime",
  "pretty_assertions",
- "runtime",
  "serde",
  "serde_json",
  "thiserror",
@@ -947,35 +936,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cqrs"
-version = "0.0.0"
-dependencies = [
- "cqrs-core",
- "futures",
- "opentelemetry",
- "opentelemetry_sdk",
- "pretty_assertions",
- "serde",
- "serde_json",
- "thiserror",
- "time",
- "tokio",
- "tracing",
- "tracing-opentelemetry",
- "tracing-subscriber",
- "unit-of-work-core",
- "uuid",
-]
-
-[[package]]
-name = "cqrs-core"
-version = "0.0.0"
-dependencies = [
- "serde",
- "thiserror",
-]
-
-[[package]]
 name = "crossbeam-utils"
 version = "0.8.23"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1037,22 +997,12 @@ dependencies = [
 name = "database"
 version = "0.0.0"
 dependencies = [
- "bytes",
- "cqrs-core",
- "deadpool",
+ "omni-postgres",
  "pretty_assertions",
- "rustls",
- "serde",
  "serde_json",
- "thiserror",
  "time",
  "tokio",
- "tokio-postgres",
- "tokio-postgres-rustls",
- "unit-of-work-core",
- "url",
  "uuid",
- "webpki-roots",
 ]
 
 [[package]]
@@ -1848,16 +1798,12 @@ name = "kernel"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "authz",
- "cqrs",
- "cqrs-core",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-ddd",
  "pretty_assertions",
- "serde",
  "serde_json",
  "thiserror",
- "time",
- "unit-of-work-core",
- "uuid",
 ]
 
 [[package]]
@@ -1967,11 +1913,11 @@ dependencies = [
  "contracts",
  "http",
  "keyring-core",
+ "omni-runtime",
  "platform-infra",
  "platform-native",
  "pretty_assertions",
  "rmcp",
- "runtime",
  "schemars",
  "serde",
  "serde_json",
@@ -2126,6 +2072,178 @@ dependencies = [
 ]
 
 [[package]]
+name = "omni-authz"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "futures",
+ "thiserror",
+ "tracing",
+]
+
+[[package]]
+name = "omni-cqrs"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "futures",
+ "omni-cqrs-core",
+ "omni-unit-of-work-core",
+ "opentelemetry",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "time",
+ "tokio",
+ "tracing",
+ "tracing-opentelemetry",
+ "uuid",
+]
+
+[[package]]
+name = "omni-cqrs-core"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "serde",
+ "thiserror",
+]
+
+[[package]]
+name = "omni-ddd"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "async-trait",
+ "omni-cqrs-core",
+ "omni-unit-of-work-core",
+ "serde",
+ "thiserror",
+ "time",
+ "uuid",
+]
+
+[[package]]
+name = "omni-native"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "async-trait",
+ "omni-cqrs",
+ "omni-postgres",
+ "omni-unit-of-work",
+ "serde_json",
+ "tokio",
+ "uuid",
+]
+
+[[package]]
+name = "omni-postgres"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "async-trait",
+ "bytes",
+ "deadpool",
+ "futures",
+ "omni-cqrs",
+ "omni-cqrs-core",
+ "omni-ddd",
+ "omni-runtime",
+ "omni-unit-of-work",
+ "omni-unit-of-work-core",
+ "rustls",
+ "serde",
+ "serde_json",
+ "thiserror",
+ "time",
+ "tokio",
+ "tokio-postgres",
+ "tokio-postgres-rustls",
+ "tracing",
+ "url",
+ "uuid",
+ "webpki-roots",
+]
+
+[[package]]
+name = "omni-runtime"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "async-trait",
+ "futures",
+ "getrandom 0.4.3",
+ "http",
+ "http-body-util",
+ "omni-ddd",
+ "rand 0.10.4",
+ "reqwest",
+ "thiserror",
+ "time",
+ "tokio",
+ "tracing",
+ "uuid",
+ "worker",
+]
+
+[[package]]
+name = "omni-testing"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "axum",
+ "omni-cqrs",
+ "omni-ddd",
+ "omni-postgres",
+ "omni-unit-of-work",
+ "serde",
+ "serde_json",
+ "tower",
+]
+
+[[package]]
+name = "omni-unit-of-work"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "async-trait",
+ "futures",
+ "omni-cqrs",
+ "omni-unit-of-work-core",
+ "serde",
+ "thiserror",
+ "tokio",
+ "tracing",
+ "uuid",
+]
+
+[[package]]
+name = "omni-unit-of-work-core"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "serde",
+ "thiserror",
+]
+
+[[package]]
+name = "omni-workers"
+version = "0.1.0"
+source = "git+https://github.com/dataquail/omni-kit?tag=v0.1.0#398117b4eff73ff89d691bc4dc1ac88d4d1f6c5e"
+dependencies = [
+ "async-trait",
+ "omni-cqrs",
+ "omni-ddd",
+ "omni-postgres",
+ "serde_json",
+ "thiserror",
+ "tokio-postgres",
+ "tracing",
+ "worker",
+]
+
+[[package]]
 name = "once_cell"
 version = "1.21.4"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2236,11 +2354,12 @@ name = "organization-application"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "authz",
- "cqrs",
  "database",
  "futures",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "organization-domain",
  "organization-infrastructure",
  "pretty_assertions",
@@ -2250,7 +2369,6 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
- "unit-of-work",
  "uuid",
 ]
 
@@ -2273,7 +2391,7 @@ dependencies = [
 name = "organization-exports"
 version = "0.0.0"
 dependencies = [
- "cqrs",
+ "omni-cqrs",
  "organization-application",
  "organization-domain",
 ]
@@ -2291,9 +2409,9 @@ name = "organization-infrastructure"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
  "organization-domain",
  "organization-imports",
  "platform-infra",
@@ -2309,18 +2427,18 @@ dependencies = [
 name = "organization-interface"
 version = "0.0.0"
 dependencies = [
- "authz",
  "axum",
  "contracts",
- "cqrs",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "organization-application",
  "organization-domain",
  "platform-infra",
  "pretty_assertions",
  "test-support",
  "tokio",
- "unit-of-work",
  "uuid",
 ]
 
@@ -2328,10 +2446,11 @@ dependencies = [
 name = "organization-module"
 version = "0.0.0"
 dependencies = [
- "authz",
- "cqrs",
  "database",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "organization-application",
  "organization-domain",
  "organization-infrastructure",
@@ -2339,7 +2458,6 @@ dependencies = [
  "platform-infra",
  "pretty_assertions",
  "role-module",
- "unit-of-work",
  "user-module",
 ]
 
@@ -2451,22 +2569,26 @@ name = "platform-infra"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "authz",
  "axum",
  "base64 0.23.1",
  "contracts",
  "cookie",
- "cqrs",
  "database",
  "futures",
  "hmac",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
+ "omni-native",
+ "omni-postgres",
+ "omni-runtime",
+ "omni-unit-of-work",
+ "omni-workers",
  "opentelemetry",
  "opentelemetry-otlp",
  "opentelemetry_sdk",
  "pretty_assertions",
  "reqwest",
- "runtime",
  "serde",
  "serde_json",
  "sha2",
@@ -2478,7 +2600,6 @@ dependencies = [
  "tracing",
  "tracing-opentelemetry",
  "tracing-subscriber",
- "unit-of-work",
  "url",
  "uuid",
 ]
@@ -2492,12 +2613,13 @@ dependencies = [
  "axum",
  "client",
  "contracts",
- "cqrs",
  "database",
  "jobs",
+ "omni-cqrs",
+ "omni-native",
+ "omni-runtime",
  "platform-infra",
  "pretty_assertions",
- "runtime",
  "serde",
  "thiserror",
  "tokio",
@@ -2513,13 +2635,14 @@ dependencies = [
  "app",
  "async-trait",
  "axum",
- "cqrs",
  "database",
  "futures",
  "http",
  "jobs",
+ "omni-cqrs",
+ "omni-runtime",
+ "omni-workers",
  "platform-infra",
- "runtime",
  "serde_json",
  "time",
  "tower-service",
@@ -2989,9 +3112,10 @@ dependencies = [
 name = "role-application"
 version = "0.0.0"
 dependencies = [
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "pretty_assertions",
  "role-domain",
  "role-infrastructure",
@@ -3000,7 +3124,6 @@ dependencies = [
  "thiserror",
  "tokio",
  "tracing",
- "unit-of-work",
  "uuid",
 ]
 
@@ -3022,7 +3145,7 @@ dependencies = [
 name = "role-exports"
 version = "0.0.0"
 dependencies = [
- "cqrs",
+ "omni-cqrs",
  "role-application",
 ]
 
@@ -3047,38 +3170,14 @@ dependencies = [
 name = "role-module"
 version = "0.0.0"
 dependencies = [
- "cqrs",
  "database",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
  "role-application",
  "role-domain",
  "role-infrastructure",
- "unit-of-work",
-]
-
-[[package]]
-name = "runtime"
-version = "0.0.0"
-dependencies = [
- "async-trait",
- "axum",
- "database",
- "futures",
- "getrandom 0.4.3",
- "http",
- "http-body-util",
- "kernel",
- "pretty_assertions",
- "rand 0.10.4",
- "reqwest",
- "thiserror",
- "time",
- "tokio",
- "tokio-postgres",
- "tracing",
- "uuid",
- "worker",
 ]
 
 [[package]]
@@ -3625,9 +3724,11 @@ dependencies = [
  "axum",
  "billing-module",
  "contracts",
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
+ "omni-testing",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
  "serde",
@@ -3635,7 +3736,6 @@ dependencies = [
  "time",
  "tokio",
  "tower",
- "unit-of-work",
  "uuid",
 ]
 
@@ -3741,10 +3841,10 @@ name = "todos-application"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "authz",
- "cqrs",
  "database",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
  "pretty_assertions",
  "serde",
  "test-support",
@@ -3784,9 +3884,9 @@ name = "todos-infrastructure"
 version = "0.0.0"
 dependencies = [
  "async-trait",
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
  "platform-infra",
  "pretty_assertions",
  "test-support",
@@ -3802,11 +3902,11 @@ dependencies = [
 name = "todos-interface"
 version = "0.0.0"
 dependencies = [
- "authz",
  "axum",
  "contracts",
- "cqrs",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
  "platform-infra",
  "pretty_assertions",
  "test-support",
@@ -3820,10 +3920,10 @@ dependencies = [
 name = "todos-module"
 version = "0.0.0"
 dependencies = [
- "authz",
- "cqrs",
  "database",
  "kernel",
+ "omni-authz",
+ "omni-cqrs",
  "organization-module",
  "platform-infra",
  "pretty_assertions",
@@ -4186,31 +4286,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "993ad287eb20e8ba755312801cfe1413e0f25d604075863acaddca10b04c1833"
 
 [[package]]
-name = "unit-of-work"
-version = "0.0.0"
-dependencies = [
- "async-trait",
- "cqrs",
- "futures",
- "pretty_assertions",
- "serde",
- "serde_json",
- "thiserror",
- "tokio",
- "tracing",
- "unit-of-work-core",
- "uuid",
-]
-
-[[package]]
-name = "unit-of-work-core"
-version = "0.0.0"
-dependencies = [
- "serde",
- "thiserror",
-]
-
-[[package]]
 name = "untrusted"
 version = "0.9.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4232,9 +4307,10 @@ dependencies = [
 name = "user-application"
 version = "0.0.0"
 dependencies = [
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "pretty_assertions",
  "serde",
  "test-support",
@@ -4242,7 +4318,6 @@ dependencies = [
  "time",
  "tokio",
  "tracing",
- "unit-of-work",
  "user-domain",
  "user-infrastructure",
  "uuid",
@@ -4267,7 +4342,7 @@ dependencies = [
 name = "user-exports"
 version = "0.0.0"
 dependencies = [
- "cqrs",
+ "omni-cqrs",
  "user-application",
  "user-domain",
 ]
@@ -4295,8 +4370,8 @@ version = "0.0.0"
 dependencies = [
  "axum",
  "contracts",
- "cqrs",
  "kernel",
+ "omni-cqrs",
  "platform-infra",
  "pretty_assertions",
  "test-support",
@@ -4310,12 +4385,12 @@ dependencies = [
 name = "user-module"
 version = "0.0.0"
 dependencies = [
- "cqrs",
  "database",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
- "unit-of-work",
  "user-application",
  "user-domain",
  "user-infrastructure",
@@ -4381,13 +4456,13 @@ dependencies = [
 name = "wallet-application"
 version = "0.0.0"
 dependencies = [
- "cqrs",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "pretty_assertions",
  "serde",
  "tokio",
  "tracing",
- "unit-of-work",
  "uuid",
  "wallet-domain",
  "wallet-infrastructure",
@@ -4439,13 +4514,13 @@ version = "0.0.0"
 dependencies = [
  "async-trait",
  "contracts",
- "cqrs",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
  "test-support",
  "tokio",
- "unit-of-work",
  "uuid",
  "wallet-application",
  "wallet-domain",
@@ -4457,11 +4532,11 @@ dependencies = [
 name = "wallet-module"
 version = "0.0.0"
 dependencies = [
- "cqrs",
  "kernel",
+ "omni-cqrs",
+ "omni-unit-of-work",
  "platform-infra",
  "pretty_assertions",
- "unit-of-work",
  "wallet-application",
  "wallet-domain",
  "wallet-infrastructure",

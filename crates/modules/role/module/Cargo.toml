@@ -10,13 +10,13 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 platform-infra = { path = "../../../platform-infra" }
 role-application = { path = "../application" }
 role-domain = { path = "../domain" }
 role-infrastructure = { path = "../infrastructure" }
-unit-of-work = { path = "../../../libs/unit-of-work" }
+omni-unit-of-work.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true

@@ -11,7 +11,7 @@ pub mod revoke_organization_role;
 pub mod send_invitation_email;
 pub mod soft_delete_organization;
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     pub struct OrganizationCommandGroup;
     pub struct OrganizationCommandHandlers {
         create_organization: create_organization::command::CreateOrganizationCommand,

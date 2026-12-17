@@ -4,13 +4,13 @@ use billing_domain::subscription::events::SubscriptionStarted;
 use billing_domain::subscription::specification::for_organization;
 use billing_infrastructure::clients::billing_gateway::client_fake::BillingGatewayFake;
 use billing_infrastructure::repositories::subscription::repository_fake::SubscriptionRepositoryFake;
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::OrganizationId;
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
 use time::OffsetDateTime;
 use time::macros::datetime;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{StartSubscriptionCommand, StartSubscriptionError, StartedSubscription};

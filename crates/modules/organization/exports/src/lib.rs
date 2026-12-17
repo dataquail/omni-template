@@ -12,7 +12,7 @@ pub mod organization_access_queries {
         FindUserOrganizationRolesQuery, UserOrganizationRolesView,
     };
 
-    cqrs::subset! {
+    omni_cqrs::subset! {
         pub struct OrganizationAccessQueries = OrganizationQueryGroup {
             FindMembershipQuery,
             FindUserOrganizationRolesQuery,

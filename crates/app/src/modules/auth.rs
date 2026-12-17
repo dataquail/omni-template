@@ -5,7 +5,7 @@ use auth_module::platform::{
     AuthCommandGroup, AuthModule, AuthQueryGroup, AuthReaches, AuthSettings,
     auth_event_span_attributes, auth_routes,
 };
-use cqrs::{BusOptions, Read, Write};
+use omni_cqrs::{BusOptions, Read, Write};
 use platform_infra::config::Config;
 
 use super::role::role;

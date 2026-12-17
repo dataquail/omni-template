@@ -47,16 +47,6 @@ fn depend(crate_dir: &str, dependency: &str) -> Mutation {
     }
 }
 
-fn cqrs_manifest(feature: &str) -> String {
-    format!(
-        "[package]\nname = \"cqrs\"\nversion = \"0.0.0\"\nedition = \"2024\"\nlicense = \"MIT\"\n\
-         publish = false\n\n[features]\n{feature} = [\"dep:unit-of-work-core\"]\n\n[dependencies]\n\
-         cqrs-core = {{ path = \"../cqrs-core\" }}\n\
-         unit-of-work-core = {{ path = \"../unit-of-work-core\", optional = true }}\n\n\
-         [lints]\nworkspace = true\n"
-    )
-}
-
 const DOMAIN: &str = "crates/modules/todos/domain";
 const QUERY: &str = "crates/modules/todos/application/src/queries/find_todo/handler.rs";
 const HANDLER_HEAD: &str = "pub fn find_todo_handler() {}\n";
@@ -272,7 +262,7 @@ pub fn table() -> Vec<Case> {
             expect: vec![Allows("domain-no-panics")],
         },
         Case {
-            name: "cargo-deny: the database crate wraps tokio-postgres",
+            name: "cargo-deny: omni-postgres wraps tokio-postgres for database",
             mutations: vec![],
             expect: vec![DenyAllows],
         },
@@ -309,12 +299,12 @@ pub fn table() -> Vec<Case> {
             expect: vec![Allows("lives-only-at-composition-roots")],
         },
         Case {
-            name: "cargo-deny: tokio-postgres outside database",
+            name: "cargo-deny: tokio-postgres outside omni-postgres",
             mutations: vec![depend("crates/modules/todos/application", "tokio-postgres")],
             expect: vec![DenyRefuses, Refuses("module-application")],
         },
         Case {
-            name: "cargo-deny: deadpool outside database",
+            name: "cargo-deny: deadpool outside omni-postgres",
             mutations: vec![depend("crates/modules/todos/infrastructure", "deadpool")],
             expect: vec![DenyRefuses, Refuses("module-infrastructure")],
         },
@@ -354,7 +344,7 @@ pub fn table() -> Vec<Case> {
             expect: vec![Allows("module-imports"), DenyAllows],
         },
         Case {
-            name: "a domain names the kernel, cqrs-core and unit-of-work-core",
+            name: "a domain names the kernel",
             mutations: vec![],
             expect: vec![
                 Allows("module-domain"),
@@ -362,8 +352,8 @@ pub fn table() -> Vec<Case> {
             ],
         },
         Case {
-            name: "a domain takes unit-of-work, not its core",
-            mutations: vec![depend(DOMAIN, "unit-of-work")],
+            name: "a domain takes omni-unit-of-work",
+            mutations: vec![depend(DOMAIN, "omni-unit-of-work")],
             expect: vec![Refuses("module-domain")],
         },
         Case {
@@ -388,37 +378,6 @@ pub fn table() -> Vec<Case> {
                 Allows("domain-kernel-without-application"),
                 Allows("module-application"),
             ],
-        },
-        Case {
-            name: "cqrs-core takes a runtime",
-            mutations: vec![depend("crates/libs/cqrs-core", "tokio")],
-            expect: vec![Refuses("lib-cqrs-core")],
-        },
-        Case {
-            name: "cqrs takes unit-of-work-core, optional, for its testing samples",
-            mutations: vec![write(
-                "crates/libs/cqrs/Cargo.toml",
-                &cqrs_manifest("testing"),
-            )],
-            expect: vec![Allows("lib-cqrs")],
-        },
-        Case {
-            name: "cqrs turns unit-of-work-core on outside its testing feature",
-            mutations: vec![write(
-                "crates/libs/cqrs/Cargo.toml",
-                &cqrs_manifest("default"),
-            )],
-            expect: vec![Refuses("lib-cqrs")],
-        },
-        Case {
-            name: "cqrs takes unit-of-work-core unconditionally",
-            mutations: vec![depend("crates/libs/cqrs", "unit-of-work-core")],
-            expect: vec![Refuses("lib-cqrs")],
-        },
-        Case {
-            name: "cqrs takes the unit-of-work runtime",
-            mutations: vec![depend("crates/libs/cqrs", "unit-of-work")],
-            expect: vec![Refuses("lib-cqrs")],
         },
     ]
 }
@@ -964,8 +923,8 @@ pub fn real_table() -> Vec<Case> {
             expect: vec![Refuses("module-domain")],
         },
         Case {
-            name: "real: todos-domain takes the cqrs runtime",
-            mutations: vec![depend(&todos("domain"), "cqrs")],
+            name: "real: todos-domain takes the omni-cqrs runtime",
+            mutations: vec![depend(&todos("domain"), "omni-cqrs")],
             expect: vec![Refuses("module-domain")],
         },
         Case {
@@ -1105,7 +1064,10 @@ pub fn real_table() -> Vec<Case> {
         },
         Case {
             name: "real: a query handler opens a unit of work",
-            mutations: vec![append(REAL_QUERY, "use unit_of_work::UnitOfWork as _;\n")],
+            mutations: vec![append(
+                REAL_QUERY,
+                "use omni_unit_of_work::UnitOfWork as _;\n",
+            )],
             expect: vec![Refuses("query-handler-imports")],
         },
         Case {
@@ -1150,7 +1112,7 @@ pub fn real_table() -> Vec<Case> {
         },
         Case {
             name: "real: the repository dispatches on the bus",
-            mutations: vec![append(REAL_REPOSITORY, "use cqrs::CommandBus as _;\n")],
+            mutations: vec![append(REAL_REPOSITORY, "use omni_cqrs::CommandBus as _;\n")],
             expect: vec![Refuses("repositories-dumb-persistence")],
         },
         Case {
@@ -1199,9 +1161,9 @@ pub fn real_table() -> Vec<Case> {
             expect: vec![Refuses("no-unsafe-code")],
         },
         Case {
-            name: "real: a target_arch cfg in the unit-of-work library",
+            name: "real: a target_arch cfg in platform-infra",
             mutations: vec![append(
-                "crates/libs/unit-of-work/src/unit_of_work.rs",
+                "crates/platform-infra/src/events.rs",
                 "#[cfg(not(target_arch = \"wasm32\"))]\nfn zz() {}\n",
             )],
             expect: vec![Refuses("target-cfg-only-in-runtime")],
@@ -1223,9 +1185,9 @@ pub fn real_table() -> Vec<Case> {
             expect: vec![Refuses("target-cfg-only-in-runtime")],
         },
         Case {
-            name: "real: the runtime crate may name a target",
+            name: "real: the Worker may name a target",
             mutations: vec![append(
-                "crates/runtime/src/lib.rs",
+                "crates/platform-worker/src/telemetry.rs",
                 "#[cfg(target_arch = \"wasm32\")]\nfn zz() {}\n",
             )],
             expect: vec![Allows("target-cfg-only-in-runtime")],
@@ -1239,10 +1201,10 @@ pub fn real_table() -> Vec<Case> {
             expect: vec![Allows("target-cfg-only-in-runtime")],
         },
         Case {
-            name: "real: database stops taking bytes, leaving its grant unused",
+            name: "real: database stops taking time, leaving its grant unused",
             mutations: vec![Mutation::DropDependency {
                 crate_dir: "crates/database".to_owned(),
-                dependency: "bytes".to_owned(),
+                dependency: "time".to_owned(),
             }],
             expect: vec![Refuses("allowlist-slack")],
         },

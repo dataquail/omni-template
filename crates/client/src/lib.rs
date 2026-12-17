@@ -1,6 +1,6 @@
 #![forbid(unsafe_code)]
 //! The typed client of `CliApi` (ADR-0047). A [`Client`] speaks the contracts' endpoint table over
-//! any [`runtime::HttpClient`]: reqwest against a deployed server, or the application's router in
+//! any [`omni_runtime::HttpClient`]: reqwest against a deployed server, or the application's router in
 //! memory for the in-process transport. [`Credentials`] are where the CLI and the MCP server find
 //! the bearer token (the environment, then the OS keychain) and the default organization.
 

@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use authz::{BoxResolver, PolicyContribution};
-use cqrs::Dispatcher;
 use kernel::ports::{AppAuthz, Clock, Crypto};
+use omni_authz::{BoxResolver, PolicyContribution};
+use omni_cqrs::Dispatcher;
 use organization_module::module::OrganizationModule;
 use platform_infra::cqrs_runtime::CqrsRuntime;
 use role_module::module::RoleModule;

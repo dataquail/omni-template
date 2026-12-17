@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["crates/app", "crates/cli", "crates/client", "crates/contracts", "crates/database", "crates/jobs", "crates/kernel", "crates/mcp", "crates/platform-infra", "crates/platform-native", "crates/platform-worker", "crates/runtime", "crates/test-support", "crates/libs/*", "crates/modules/*/*", "xtask"]
+members = ["crates/app", "crates/cli", "crates/client", "crates/contracts", "crates/database", "crates/jobs", "crates/kernel", "crates/mcp", "crates/platform-infra", "crates/platform-native", "crates/platform-worker", "crates/test-support", "crates/modules/*/*", "xtask"]
 
 [workspace.package]
 version = "0.0.0"
@@ -36,6 +36,17 @@ dbg_macro = "deny"
 print_stdout = "deny"
 
 [workspace.dependencies]
+# The patterns (ADR-0048): dataquail/omni-kit by git tag; every crate takes the same tag.
+omni-authz = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+omni-cqrs = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0", features = ["opentelemetry"] }
+omni-ddd = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+omni-native = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+omni-postgres = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+omni-runtime = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+omni-testing = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+omni-unit-of-work = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0", features = ["durable"] }
+omni-workers = { git = "https://github.com/dataquail/omni-kit", tag = "v0.1.0" }
+
 # HTTP
 axum = { version = "=0.8.9", default-features = false, features = ["form", "json", "matched-path", "original-uri", "query", "tracing"] }
 tower = "=0.5.3"

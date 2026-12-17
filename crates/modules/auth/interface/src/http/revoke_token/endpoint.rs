@@ -5,7 +5,7 @@ use auth_domain::api_token::id::ApiTokenId;
 use axum::extract::State;
 use contracts::auth_tokens::ApiTokenIdParams;
 use contracts::http_errors::NotFound;
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{EmptyBody, HttpFailure, Path, recover_persistence_unavailable};
 

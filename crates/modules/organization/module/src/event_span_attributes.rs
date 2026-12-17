@@ -1,4 +1,4 @@
-use cqrs::EventSpanAttributes;
+use omni_cqrs::EventSpanAttributes;
 use organization_domain::invitation::events::{
     InvitationAccepted, InvitationIssued, InvitationReissued, InvitationRevoked,
 };

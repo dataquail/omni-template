@@ -14,7 +14,7 @@ axum.workspace = true
 billing-application = { path = "../application" }
 billing-domain = { path = "../domain" }
 contracts = { path = "../../../contracts" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 kernel = { path = "../../../kernel", features = ["application"] }
 platform-infra = { path = "../../../platform-infra" }
 time.workspace = true
@@ -25,6 +25,6 @@ pretty_assertions.workspace = true
 serde_json.workspace = true
 test-support = { path = "../../../test-support" }
 tokio.workspace = true
-unit-of-work = { path = "../../../libs/unit-of-work", features = ["testing"] }
+omni-unit-of-work = { workspace = true, features = ["testing"] }
 time = { workspace = true, features = ["macros"] }
 uuid.workspace = true

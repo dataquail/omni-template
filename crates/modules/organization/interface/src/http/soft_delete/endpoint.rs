@@ -1,8 +1,8 @@
 use axum::extract::State;
 use contracts::organization::OrganizationIdParams;
-use cqrs::CommandBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::soft_delete_organization::command::{
     SoftDeleteOrganizationCommand, SoftDeleteOrganizationError,
 };

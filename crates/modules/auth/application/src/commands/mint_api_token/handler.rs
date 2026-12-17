@@ -4,11 +4,11 @@ use auth_domain::domain_services::credential_hash::domain_service::credential_ha
 use auth_domain::ports::repositories::api_token_repository::ApiTokenRepository;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use cqrs::{Failure, HandlerResult};
 use kernel::ddd::{PersistenceUnavailable, UserId};
 use kernel::ports::{Clock, Crypto};
+use omni_cqrs::{Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use time::Duration;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{MintApiTokenCommand, MintedApiToken};
 

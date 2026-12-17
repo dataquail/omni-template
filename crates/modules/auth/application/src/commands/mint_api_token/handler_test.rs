@@ -5,8 +5,8 @@ use auth_domain::ports::repositories::api_token_repository::ApiTokenRepository;
 use auth_infrastructure::repositories::api_token::repository_fake::ApiTokenRepositoryFake;
 use kernel::ddd::UserId;
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::{assert_eq, assert_ne};
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{MintApiTokenCommand, MintedApiToken};

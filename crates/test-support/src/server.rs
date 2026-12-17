@@ -7,9 +7,9 @@ use app::{
     Application, ApplicationAdapters, ApplicationEnvironment, Authentication, build_application,
 };
 use billing_module::platform::BillingGatewayFake;
-use cqrs::{CommandBus, QueryBus};
 use database::Database;
 use kernel::ports::MailMessage;
+use omni_cqrs::{CommandBus, QueryBus};
 use platform_infra::config::Config;
 use platform_infra::testing::{
     FakeAuthenticator, FixedClock, MEMBER_CALLER_ID, MailerFake, SUPER_ADMIN_CALLER_ID,

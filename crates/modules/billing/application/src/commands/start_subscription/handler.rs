@@ -6,9 +6,9 @@ use billing_domain::subscription::errors::SubscriptionAlreadyExistsForOrganizati
 use billing_domain::subscription::id::SubscriptionId;
 use billing_domain::subscription::root_ops::{CreateInput, create};
 use billing_domain::subscription::specification::for_organization;
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::{Clock, Crypto, DomainEventBus};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{StartSubscriptionCommand, StartSubscriptionError, StartedSubscription};
 

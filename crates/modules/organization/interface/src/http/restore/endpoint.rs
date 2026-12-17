@@ -1,9 +1,9 @@
 use axum::extract::State;
 use contracts::ids::OrganizationId as ContractOrganizationId;
 use contracts::organization::{OrganizationIdParams, OrganizationNotDeletedError};
-use cqrs::CommandBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::restore_organization::command::{
     RestoreOrganizationCommand, RestoreOrganizationError,
 };

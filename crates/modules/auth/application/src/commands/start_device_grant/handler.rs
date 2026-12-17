@@ -4,9 +4,9 @@ use auth_domain::domain_services::credential_hash::domain_service::credential_ha
 use auth_domain::ports::repositories::device_grant_repository::DeviceGrantRepository;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
-use cqrs::{Defect, Failure, HandlerResult};
 use kernel::ports::{Clock, Crypto};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{Defect, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{StartDeviceGrantCommand, StartedDeviceGrant};
 

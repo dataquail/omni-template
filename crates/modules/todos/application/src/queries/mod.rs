@@ -3,7 +3,7 @@ pub mod list_todos;
 
 // `FindTodoOrganizationQuery` is dispatched by this module's own `todo` resolver; `ListTodosQuery`
 // by its endpoints.
-cqrs::query_group! {
+omni_cqrs::query_group! {
     pub struct TodoQueryGroup;
     pub struct TodoQueryHandlers {
         list_todos: list_todos::query::ListTodosQuery,

@@ -1,10 +1,10 @@
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ddd::Spec;
 use kernel::ports::DomainEventBus;
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use organization_domain::organization_roles::root_ops::{empty, revoke_role};
 use organization_domain::organization_roles::specification::{for_organization, for_user};
 use organization_domain::ports::repositories::organization_roles_repository::OrganizationRolesRepository;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{RevokeOrganizationRoleCommand, RevokeOrganizationRoleError};
 

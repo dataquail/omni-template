@@ -1,4 +1,4 @@
-use cqrs::testing::RecordingEventBus;
+use omni_cqrs::testing::RecordingEventBus;
 use kernel::ddd::{OrganizationId, Spec, UserId};
 use kernel::testing::{CryptoFake, FixedClock};
 use organization_domain::membership::events::MembershipCreated;
@@ -17,7 +17,7 @@ use organization_infrastructure::repositories::membership::repository_fake::Memb
 use organization_infrastructure::repositories::organization::repository_fake::OrganizationRepositoryFake;
 use organization_infrastructure::repositories::organization_roles::repository_fake::OrganizationRolesRepositoryFake;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{CreateOrganizationCommand, CreateOrganizationError, CreatedOrganizationId};

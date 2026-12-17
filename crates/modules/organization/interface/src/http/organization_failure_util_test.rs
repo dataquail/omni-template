@@ -1,6 +1,6 @@
-use authz::AuthzError;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Forbidden, ResourceNotFound};
+use omni_authz::AuthzError;
 use platform_infra::http::HttpFailure;
 use pretty_assertions::assert_eq;
 use uuid::Uuid;

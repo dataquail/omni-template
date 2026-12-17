@@ -15,35 +15,18 @@ name = "migrate"
 path = "src/bin/migrate.rs"
 required-features = ["sockets"]
 
-# The host picks how connections are opened (the runtime crate, ADR-0045): `sockets` is tokio's
+# The host picks how connections are opened (ADR-0045): omni-postgres's `sockets` is tokio's
 # own TCP and TLS in a process; without it the host hands in a `Connect` (a Worker's socket).
 [features]
-sockets = [
-  "tokio-postgres/runtime",
-  "deadpool/rt_tokio_1",
-  "tokio/full",
-  "dep:rustls",
-  "dep:tokio-postgres-rustls",
-  "dep:webpki-roots",
-]
-testing = ["sockets"]
+sockets = ["omni-postgres/sockets"]
+testing = ["sockets", "omni-postgres/testing"]
 
 [dependencies]
-cqrs-core = { path = "../libs/cqrs-core" }
-unit-of-work-core = { path = "../libs/unit-of-work-core" }
-bytes = { workspace = true }
-deadpool = { workspace = true }
-rustls = { workspace = true, optional = true }
-serde = { workspace = true }
+omni-postgres.workspace = true
 serde_json = { workspace = true }
-thiserror = { workspace = true }
 time = { workspace = true }
 tokio = { workspace = true }
-tokio-postgres = { workspace = true }
-tokio-postgres-rustls = { workspace = true, optional = true }
-url = { workspace = true }
 uuid = { workspace = true }
-webpki-roots = { workspace = true, optional = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }

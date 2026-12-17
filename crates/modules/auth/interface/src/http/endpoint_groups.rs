@@ -3,7 +3,7 @@ use std::sync::Arc;
 use auth_domain::ports::clients::oidc_client::OidcClient;
 use axum::extract::FromRef;
 use axum::{Extension, Router};
-use cqrs::{CommandBus, QueryBus};
+use omni_cqrs::{CommandBus, QueryBus};
 use platform_infra::auth::{Authenticator, CookieCodec};
 use platform_infra::http::{UnknownEndpoint, endpoint, route};
 

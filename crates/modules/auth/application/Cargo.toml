@@ -10,29 +10,29 @@ publish.workspace = true
 workspace = true
 
 [features]
-testing = ["cqrs/testing"]
+testing = ["omni-cqrs/testing"]
 
 [dependencies]
 async-trait.workspace = true
 auth-domain = { path = "../domain" }
 base64.workspace = true
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 kernel = { path = "../../../kernel", features = ["application"] }
 serde.workspace = true
 thiserror.workspace = true
 time.workspace = true
 tracing.workspace = true
-unit-of-work = { path = "../../../libs/unit-of-work" }
+omni-unit-of-work.workspace = true
 uuid.workspace = true
 
 [dev-dependencies]
 time = { workspace = true, features = ["macros"] }
 uuid.workspace = true
 auth-infrastructure = { path = "../infrastructure" }
-cqrs = { path = "../../../libs/cqrs", features = ["testing"] }
+omni-cqrs = { workspace = true, features = ["testing"] }
 kernel = { path = "../../../kernel", features = ["application", "testing"] }
 pretty_assertions.workspace = true
 test-support = { path = "../../../test-support" }
 tokio.workspace = true
-unit-of-work = { path = "../../../libs/unit-of-work", features = ["testing"] }
+omni-unit-of-work = { workspace = true, features = ["testing"] }

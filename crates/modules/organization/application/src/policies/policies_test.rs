@@ -1,10 +1,10 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
-use authz::{AuthzError, HasPermissions, PolicyRegistry, ResourceResolverRegistry};
-use cqrs::{Defect, Dispatcher, DispatcherOptions, Failure, handler, handlers_of};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
 use kernel::ports::{Action, AppAuthz, CurrentUser};
+use omni_authz::{AuthzError, HasPermissions, PolicyRegistry, ResourceResolverRegistry};
+use omni_cqrs::{Defect, Dispatcher, DispatcherOptions, Failure, handler, handlers_of};
 use organization_domain::ports::acl::platform_roles_acl::PlatformRoles;
 use organization_infrastructure::acl::platform_roles::acl_fake::PlatformRolesFake;
 use uuid::Uuid;

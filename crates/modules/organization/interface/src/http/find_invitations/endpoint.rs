@@ -5,9 +5,9 @@ use contracts::organization::{
     FindInvitationsSuccess, OrgParams, PendingInvitation, PendingInvitationStatus,
     PendingInvitationsResponse,
 };
-use cqrs::QueryBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::QueryBus;
 use organization_application::policies::policies::OrganizationResource;
 use organization_application::queries::find_pending_invitations::query::{
     FindPendingInvitationsQuery, PendingInvitationStatus as ViewStatus, PendingInvitationView,

@@ -6,12 +6,12 @@ use crate::server::{ServerSuite, TestServer};
 use contracts::organization::{
     CreateOrganizationPayload, CreateOrganizationResponse, InviteUserPayload, InviteUserResponse,
 };
-use cqrs::{Defect, Event};
 use database::rows::EventOutboxRow;
+use omni_cqrs::{Defect, Event};
+use omni_unit_of_work::{DeliveryOutcome, deliver_once};
 use platform_infra::events::to_envelope;
 use pretty_assertions::assert_eq;
 use serde::{Deserialize, Serialize};
-use unit_of_work::{DeliveryOutcome, deliver_once};
 
 const SUITE: ServerSuite = ServerSuite::new(&[
     "platform.event_outbox",

@@ -38,7 +38,7 @@ package = "{module}-domain"
 message = """
 A module's domain is pure: it names the kernel (without its `application` feature, which is where \
 it finds the Event trait, Failure and PersistenceUnavailable) and a handful of pure external crates (serde, thiserror, uuid, time, \
-async-trait for port traits) — never database, cqrs, unit-of-work, tokio, axum or a driver. If a \
+async-trait for port traits) — never database, omni-cqrs, omni-unit-of-work, tokio, axum or a driver. If a \
 port needs a type from a library, the port is asking for an adapter's concern: move it behind the \
 port, into infrastructure. sha2 is admitted as a pure, I/O-free hash: a domain service that \
 defines how a credential is stored (auth's CredentialHash) needs a digest, and hand-rolled crypto \
@@ -47,7 +47,7 @@ workspace = ["kernel"]
 external = ["serde", "thiserror", "uuid", "time", "async-trait", "sha2"]
 only = { sha2 = ["auth"] }
 dev_external = ["pretty_assertions", "serde_json", "proptest"]
-probe = { path = "crates/modules/todos/domain", dependency = "cqrs" }
+probe = { path = "crates/modules/todos/domain", dependency = "omni-cqrs" }
 
 [[crate]]
 id = "module-application"
@@ -55,14 +55,17 @@ path = "crates/modules/{module}/application"
 package = "{module}-application"
 message = """
 A module's application crate (commands, queries, event handlers, sagas, policies) names its own \
-domain, the kernel, the three libraries (cqrs, unit-of-work, authz) and database (for queries \
+domain, the kernel, the three omni-kit libraries (omni-cqrs, omni-unit-of-work, omni-authz) and database (for queries \
 only — the [[uses]] rules hold that inside the crate). It never names another module, an adapter \
 crate, axum or a driver: a cross-module answer comes through a domain/ports/acl port whose \
 adapter lives in infrastructure. base64 is admitted as a pure, I/O-free encoding: a use case that \
 mints a secret (an API token, a device code) encodes the random bytes it was handed — auth's only, \
 and only in commands/ (base64-only-where-secrets-are-minted)."""
-workspace = ["{module}-domain", "kernel", "cqrs", "unit-of-work", "authz", "database"]
-external = ["serde", "serde_json", "thiserror", "uuid", "time", "async-trait", "tracing", "futures", "base64"]
+workspace = ["{module}-domain", "kernel", "database"]
+external = [
+  "omni-cqrs", "omni-unit-of-work", "omni-authz",
+  "serde", "serde_json", "thiserror", "uuid", "time", "async-trait", "tracing", "futures", "base64",
+]
 only = { base64 = ["auth"] }
 dev_workspace = ["{module}-infrastructure", "test-support"]
 dev_external = ["pretty_assertions", "tokio"]
@@ -74,7 +77,7 @@ path = "crates/modules/{module}/infrastructure"
 package = "{module}-infrastructure"
 message = """
 A module's infrastructure crate implements its ports: its own domain, its own -imports crate (ACL \
-adapters only), the kernel, database, cqrs, and the third-party SDKs its clients wrap — each SDK \
+adapters only), the kernel, database, omni-cqrs, and the third-party SDKs its clients wrap — each SDK \
 granted to the module whose client wraps it (`only`): url and base64 to auth's OIDC client, hmac \
 and subtle to billing's Stripe client, sha2 to both, http to whichever speaks the HttpClient port. platform-infra is admitted for the \
 persistence helpers a repository is written on (criteria_to_where, ColumnMap, WhereFragment) and \
@@ -84,8 +87,9 @@ names the interface crate — both are adapters, on opposite sides of the hexago
 an edit to this list, in the open. Outbound HTTP goes through platform-infra's HttpClient port \
 (reqwest natively, fetch in the Worker), which speaks http's Request and Response, so http is \
 admitted and an HTTP client is not."""
-workspace = ["{module}-domain", "{module}-imports", "kernel", "database", "platform-infra", "cqrs"]
+workspace = ["{module}-domain", "{module}-imports", "kernel", "database", "platform-infra"]
 external = [
+  "omni-cqrs",
   "serde", "serde_json", "thiserror", "uuid", "time", "async-trait", "tracing",
   "hmac", "sha2", "subtle", "base64", "url", "http",
 ]
@@ -101,7 +105,7 @@ package = "{module}-interface"
 message = """
 A module's interface crate translates the wire into use cases: its own application and domain \
 (ids and errors), its own -imports crate (event adapters only), its infrastructure (clients its \
-endpoints consume), contracts, platform-infra (HTTP helpers, CurrentUser), the libraries, and \
+endpoints consume), contracts, platform-infra (HTTP helpers, CurrentUser), the omni-kit libraries, and \
 axum. It reaches no other module and no database: dispatch a command or query. base64 is admitted \
 as a pure, I/O-free encoding for the wire values an endpoint signs or reads (a cookie payload) — \
 auth's only."""
@@ -113,11 +117,11 @@ workspace = [
   "contracts",
   "platform-infra",
   "kernel",
-  "cqrs",
-  "authz",
-  "unit-of-work",
 ]
-external = ["axum", "serde", "serde_json", "uuid", "time", "async-trait", "base64"]
+external = [
+  "omni-cqrs", "omni-authz", "omni-unit-of-work",
+  "axum", "serde", "serde_json", "uuid", "time", "async-trait", "base64",
+]
 only = { base64 = ["auth"] }
 dev_workspace = ["test-support"]
 dev_external = ["pretty_assertions", "tokio"]
@@ -140,9 +144,10 @@ path = "crates/modules/{module}/exports"
 package = "{module}-exports"
 message = """
 A module's -exports crate is its peer surface: it names its own application and domain (to \
-publish message subsets, events and errors) and cqrs (for the subset type) — nothing else. A \
+publish message subsets, events and errors) and omni-cqrs (for the subset type) — nothing else. A \
 Layer-equivalent (a constructor, a -module crate) is never a peer export."""
-workspace = ["{module}-application", "{module}-domain", "cqrs"]
+workspace = ["{module}-application", "{module}-domain"]
+external = ["omni-cqrs"]
 probe = { path = "crates/modules/user/exports", dependency = "database" }
 
 [[crate]]
@@ -160,12 +165,10 @@ workspace = [
   "{module}-interface",
   "*-module",
   "kernel",
-  "cqrs",
-  "unit-of-work",
-  "authz",
   "platform-infra",
   "database",
 ]
+external = ["omni-cqrs", "omni-unit-of-work", "omni-authz"]
 dev_external = ["pretty_assertions"]
 probe = { path = "crates/modules/todos/module", dependency = "axum" }
 
@@ -175,126 +178,27 @@ path = "crates/kernel"
 package = "kernel"
 message = """
 The kernel (= globals/application) is the vocabulary every module is written against: shared ids, \
-the specification kit, the DomainEvent vocabulary, actions and the application ports. It names \
-the libraries it re-imbues and pure externals — never a module, database, an adapter or a runtime. \
-Its domain-safe half names only cqrs-core and unit-of-work-core; the `application` feature gates \
-the half that names the bus and authz host types, which a domain crate may not turn on."""
-workspace = ["cqrs", "cqrs-core", "unit-of-work-core", "authz"]
-external = ["serde", "serde_json", "thiserror", "uuid", "time", "async-trait"]
-dev_external = ["pretty_assertions"]
-optional = { cqrs = ["application"], authz = ["application"], async-trait = ["application"] }
+actions and the authz host types of its own, and omni-ddd's specification kit, DomainEvent \
+vocabulary and Clock/Crypto/Mailer ports re-exported. It names omni-ddd, the libraries it re-imbues \
+and pure externals — never a module, database, an adapter or a runtime. Its domain-safe half names \
+only omni-ddd; the `application` feature gates the half that names the bus and authz host types \
+(and omni-ddd's mail port), which a domain crate may not turn on."""
+external = ["omni-ddd", "omni-cqrs", "omni-authz", "thiserror", "async-trait"]
+dev_external = ["pretty_assertions", "serde_json"]
+optional = { omni-cqrs = ["application"], omni-authz = ["application"], async-trait = ["application"] }
 probe = { path = "crates/kernel", dependency = "database" }
-
-[[crate]]
-id = "lib-cqrs"
-path = "crates/libs/cqrs"
-package = "cqrs"
-message = """
-The cqrs library (= @effect-server-utils/cqrs) knows nothing of this application: no kernel, no \
-module, no database. It may lean on a runtime and serde for its transport and buses, and re-export \
-cqrs-core's vocabulary. opentelemetry and tracing-opentelemetry parent a dispatch's span on the \
-caller's trace context (ADR-0012), so they are its own; the OTEL SDK and a subscriber are test-only, \
-to assert those spans. unit-of-work-core (serde + thiserror) is an optional dependency that only \
-the `testing` feature turns on: it is how `testing::Sample` covers PersistenceUnavailable, the \
-failure most messages carry, which the orphan rule lets no module crate implement. The \
-unit-of-work runtime stays refused."""
-workspace = ["cqrs-core", "unit-of-work-core"]
-external = [
-  "serde",
-  "serde_json",
-  "thiserror",
-  "tokio",
-  "futures",
-  "tracing",
-  "uuid",
-  "time",
-  "opentelemetry",
-  "tracing-opentelemetry",
-]
-dev_external = ["pretty_assertions", "opentelemetry_sdk", "tracing-subscriber"]
-optional = { unit-of-work-core = ["testing"] }
-probe = { path = "crates/libs/cqrs", dependency = "kernel" }
-
-[[crate]]
-id = "lib-unit-of-work"
-path = "crates/libs/unit-of-work"
-package = "unit-of-work"
-message = """
-The unit-of-work library (= @effect-server-utils/unit-of-work) knows nothing of this application \
-and no database driver: the server supplies the TransactionDriver. It may name cqrs (the \
-DeferralSink), unit-of-work-core (whose vocabulary it re-exports) and a runtime. uuid names the \
-envelope id of a durable outbox row."""
-workspace = ["cqrs", "unit-of-work-core"]
-external = ["serde", "serde_json", "thiserror", "tokio", "futures", "tracing", "async-trait", "uuid"]
-dev_external = ["pretty_assertions"]
-probe = { path = "crates/libs/unit-of-work", dependency = "database" }
-
-[[crate]]
-id = "lib-authz"
-path = "crates/libs/authz"
-package = "authz"
-message = """
-The authz library (= @effect-server-utils/authz) is a DSL over checks and resolvers; it knows \
-nothing of this application's caller, actions or modules — those are declared by the host in \
-platform-infra."""
-external = ["thiserror", "tokio", "futures", "tracing"]
-dev_external = ["pretty_assertions"]
-probe = { path = "crates/libs/authz", dependency = "kernel" }
-
-[[crate]]
-id = "lib-cqrs-core"
-path = "crates/libs/cqrs-core"
-package = "cqrs-core"
-message = """
-cqrs-core is the domain-safe half of cqrs (= the `domain-event.ts` re-export of globals/application/ddd): \
-the Event trait, Defect and Failure, which a domain crate may name. It depends on std, serde and \
-thiserror only — no runtime, no bus, no tracing — so naming it can never pull an adapter into the \
-domain."""
-external = ["serde", "thiserror"]
-probe = { path = "crates/libs/cqrs-core", dependency = "tokio" }
-
-
-[[crate]]
-id = "lib-unit-of-work-core"
-path = "crates/libs/unit-of-work-core"
-package = "unit-of-work-core"
-message = """
-unit-of-work-core is the domain-safe half of unit-of-work (= the `persistence-unavailable.ts` \
-re-export): PersistenceUnavailable and the failure vocabulary a repository port returns. It depends \
-on std, serde and thiserror only, and on cqrs-core at most."""
-external = ["serde", "thiserror"]
-probe = { path = "crates/libs/unit-of-work-core", dependency = "cqrs" }
-
 
 [[crate]]
 id = "database"
 path = "crates/database"
 package = "database"
 message = """
-database is the only crate that names the Postgres driver and its \
-pool. It knows no module and no HTTP: everything else speaks its client and row-decoding helpers. \
-bytes is the driver's parameter-encoding buffer (ToSql) and url parses DATABASE_URL into the pool \
-config — both are the driver's own vocabulary, not a new concern. cqrs-core and unit-of-work-core \
-(serde + thiserror only) name the Failure and PersistenceUnavailable that translate_database_errors \
-turns a DatabaseFailure into, so a query in an application crate translates without platform-infra. \
-deadpool's generic pool holds clients a `Connect` opens: its `sockets` feature opens them over tokio \
-(with rustls), and without it the host hands one in — the runtime crate decides which (ADR-0045)."""
-workspace = ["cqrs-core", "unit-of-work-core"]
-external = [
-  "tokio-postgres",
-  "deadpool",
-  "tokio-postgres-rustls",
-  "rustls",
-  "webpki-roots",
-  "bytes",
-  "url",
-  "serde",
-  "serde_json",
-  "thiserror",
-  "uuid",
-  "time",
-  "tokio",
-]
+database is this application's face of omni-postgres (ADR-0048): it re-exports the client, row \
+decoding and the error vocabulary whole, and adds the read-model rows and this application's \
+migrations. Application crates name it, never omni-postgres or a driver (cargo-deny holds the \
+driver to omni-postgres). It knows no module and no HTTP. Its `sockets` feature is omni-postgres's: \
+tokio's TCP in a process; without it the host hands in a `Connect` (ADR-0045)."""
+external = ["omni-postgres", "serde_json", "time", "tokio", "uuid"]
 dev_external = ["pretty_assertions"]
 probe = { path = "crates/database", dependency = "axum" }
 
@@ -316,11 +220,20 @@ path = "crates/platform-infra"
 package = "platform-infra"
 message = """
 platform-infra (= globals/infrastructure) holds the shared adapters and framework glue a \
-composition root wires. It names the kernel, the libraries, database, contracts and runtime (whose \
-host seams it re-exports), and the HTTP/telemetry/crypto externals — never a module: a module is \
-reached through app."""
-workspace = ["kernel", "cqrs", "unit-of-work", "authz", "database", "contracts", "runtime"]
+composition root wires. It names the kernel, database, contracts, the omni-kit libraries, and the \
+omni-kit host crates whose pieces it re-exports under one roof (omni-runtime's seams, \
+omni-postgres's transaction driver and outbox, omni-native's Postgres queue, omni-workers' Queue \
+batching and email binding), and the HTTP/telemetry/crypto externals — never a module: a module \
+is reached through app."""
+workspace = ["kernel", "database", "contracts"]
 external = [
+  "omni-cqrs",
+  "omni-unit-of-work",
+  "omni-authz",
+  "omni-runtime",
+  "omni-postgres",
+  "omni-native",
+  "omni-workers",
   "axum",
   "tower",
   "tokio",
@@ -349,45 +262,14 @@ dev_external = ["pretty_assertions"]
 probe = { path = "crates/platform-infra", dependency = "todos-domain" }
 
 [[crate]]
-id = "runtime"
-path = "crates/runtime"
-package = "runtime"
-message = """
-runtime owns every difference between the hosts (ADR-0045): spawning and background work, the \
-clock and randomness, outbound HTTP (reqwest in a process, fetch in a Worker) and how a database \
-connection is acquired (tokio's sockets, or a socket to Hyperdrive). It is the one crate besides \
-the Worker whose code and dependencies may differ by target (target-cfg-only-in-runtime). It names \
-database (for its Connect seam) and the kernel (for the Clock and Crypto ports) — never the \
-libraries, a module or the application, so every crate above it can lean on it."""
-workspace = ["database", "kernel"]
-external = [
-  "async-trait",
-  "futures",
-  "http",
-  "http-body-util",
-  "rand",
-  "thiserror",
-  "time",
-  "tracing",
-  "reqwest",
-  "tokio",
-  "tokio-postgres",
-  "getrandom",
-  "uuid",
-  "worker",
-]
-dev_external = ["pretty_assertions", "axum"]
-probe = { path = "crates/runtime", dependency = "cqrs" }
-
-[[crate]]
 id = "app"
 path = "crates/app"
 package = "app"
 message = """
 app is the composition of every module (= application-modules.ts + cqrs-runtime.ts): it names \
 each module through its -module crate and the platform pieces — never a module's inner crates."""
-workspace = ["*-module", "platform-infra", "kernel", "cqrs", "authz", "database"]
-external = ["axum", "tokio", "thiserror", "async-trait"]
+workspace = ["*-module", "platform-infra", "kernel", "database"]
+external = ["omni-cqrs", "omni-authz", "axum", "tokio", "thiserror", "async-trait"]
 dev_workspace = ["test-support"]
 dev_external = ["pretty_assertions"]
 probe = { path = "crates/app", dependency = "todos-application" }
@@ -399,10 +281,12 @@ package = "platform-worker"
 message = """
 platform-worker is the production entrypoint, a Cloudflare Worker (ADR-0043): workers-rs serving \
 app's router, the queue consumer and the crons, one application per invocation. It names app, \
-platform-infra, jobs, database, cqrs (the envelope a queue carries) and runtime (the fetch client \
-and the Hyperdrive connection) — never a module directly."""
-workspace = ["app", "platform-infra", "jobs", "database", "cqrs", "runtime"]
+platform-infra, jobs, database, omni-cqrs (the envelope a queue carries), omni-runtime (the fetch \
+client) and omni-workers (the Queue and email bindings and the Hyperdrive connection) — never a \
+module directly."""
+workspace = ["app", "platform-infra", "jobs", "database"]
 external = [
+  "omni-cqrs", "omni-runtime", "omni-workers",
   "worker", "axum", "http", "tower-service", "async-trait", "futures",
   "serde_json", "tracing", "tracing-subscriber", "time", "uuid", "url",
 ]
@@ -415,13 +299,13 @@ package = "platform-native"
 message = """
 platform-native is the native entrypoint (ADR-0045): one process on a current-thread tokio \
 runtime serving app's router with axum, consuming platform.event_queue and running the crons \
-in-process. It names app, platform-infra, jobs, database and runtime (the reqwest client and the \
-socket pool) — never a module directly. It also composes the application for one client process \
+in-process. It names app, platform-infra, jobs, database, omni-runtime (the reqwest client) and \
+omni-native (the scheduler) — never a module directly. It also composes the application for one client process \
 and serves it in memory as the client crate's in-process transport (ADR-0047)."""
-workspace = ["app", "platform-infra", "jobs", "database", "runtime"]
-external = ["async-trait", "axum", "tokio", "thiserror", "tower", "tracing"]
-dev_workspace = ["client", "contracts", "cqrs"]
-dev_external = ["pretty_assertions", "serde", "uuid"]
+workspace = ["app", "platform-infra", "jobs", "database"]
+external = ["omni-runtime", "omni-native", "async-trait", "axum", "tokio", "thiserror", "tower", "tracing"]
+dev_workspace = ["client", "contracts"]
+dev_external = ["omni-cqrs", "pretty_assertions", "serde", "uuid"]
 probe = { path = "crates/platform-native", dependency = "todos-module" }
 
 [[crate]]
@@ -430,12 +314,12 @@ path = "crates/client"
 package = "client"
 message = """
 client is the typed CliApi (ADR-0047): one method per endpoint of the contracts' table, sent over \
-runtime's HttpClient port — reqwest to a server, or platform-native's router in memory — and the \
+omni-runtime's HttpClient port — reqwest to a server, or platform-native's router in memory — and the \
 credential store the CLI and the MCP server share (the token in a keyring store, the default \
-organization in a file). It names contracts and runtime only: never the application, so a tool \
-that only speaks HTTP does not compile the server."""
-workspace = ["contracts", "runtime"]
-external = ["http", "keyring", "keyring-core", "serde", "serde_json", "thiserror"]
+organization in a file). It names contracts and omni-runtime only: never the application, so a \
+tool that only speaks HTTP does not compile the server."""
+workspace = ["contracts"]
+external = ["omni-runtime", "http", "keyring", "keyring-core", "serde", "serde_json", "thiserror"]
 dev_external = ["async-trait", "pretty_assertions", "tokio", "uuid"]
 probe = { path = "crates/client", dependency = "app" }
 
@@ -445,11 +329,11 @@ path = "crates/cli"
 package = "cli"
 message = """
 cli is `org`, the command-line client (ADR-0047): clap over the client crate. Its binary is a \
-composition root of one: it reads the environment and picks the transport — runtime's reqwest \
+composition root of one: it reads the environment and picks the transport — omni-runtime's reqwest \
 client, or platform-native's in-process host over the server's Config — so it names those and \
 never the application or a module directly."""
-workspace = ["client", "contracts", "platform-infra", "platform-native", "runtime"]
-external = ["clap", "serde", "serde_json", "tokio"]
+workspace = ["client", "contracts", "platform-infra", "platform-native"]
+external = ["omni-runtime", "clap", "serde", "serde_json", "tokio"]
 dev_workspace = ["database"]
 dev_external = ["async-trait", "http", "keyring-core", "pretty_assertions", "uuid"]
 probe = { path = "crates/cli", dependency = "app" }
@@ -461,9 +345,9 @@ package = "mcp"
 message = """
 mcp is `org-mcp`, the MCP server (ADR-0047): one rmcp tool per CLI endpoint over the client crate, \
 served on stdio or as streamable HTTP with axum. Like cli, its binary picks the transport, so it \
-names client, platform-native, platform-infra and runtime — never the application or a module."""
-workspace = ["client", "contracts", "platform-infra", "platform-native", "runtime"]
-external = ["axum", "clap", "rmcp", "schemars", "serde", "serde_json", "tokio"]
+names client, platform-native, platform-infra and omni-runtime — never the application or a module."""
+workspace = ["client", "contracts", "platform-infra", "platform-native"]
+external = ["omni-runtime", "axum", "clap", "rmcp", "schemars", "serde", "serde_json", "tokio"]
 dev_external = ["async-trait", "http", "keyring-core", "pretty_assertions"]
 probe = { path = "crates/mcp", dependency = "app" }
 
@@ -473,10 +357,11 @@ path = "crates/test-support"
 package = "test-support"
 message = """
 test-support (= server test-utils) is the third composition root: it builds the application the \
-way app does, so it names -module crates, app and the platform — never a module's inner crates. \
-A fake one module's tests need lives in that module."""
-workspace = ["*-module", "app", "platform-infra", "database", "contracts", "kernel", "cqrs", "unit-of-work"]
-external = ["axum", "tower", "tokio", "serde", "serde_json", "async-trait", "uuid", "time"]
+way app does, so it names -module crates, app and the platform — never a module's inner crates — \
+and omni-testing for the in-memory HTTP client its contract client is written over. A fake one \
+module's tests need lives in that module."""
+workspace = ["*-module", "app", "platform-infra", "database", "contracts", "kernel"]
+external = ["omni-testing", "omni-cqrs", "omni-unit-of-work", "axum", "tower", "tokio", "serde", "serde_json", "async-trait", "uuid", "time"]
 dev_external = ["pretty_assertions"]
 probe = { path = "crates/test-support", dependency = "todos-domain" }
 
@@ -528,7 +413,7 @@ check = "workspace-member"
 message = """
 Every Cargo.toml under crates/ (and xtask/) is a workspace member, or cargo builds, lints and \
 tests it nowhere. List it in the root Cargo.toml's members (a glob already covers \
-crates/libs/* and crates/modules/*/*); never add an `exclude` that swallows a member glob."""
+crates/modules/*/*); never add an `exclude` that swallows a member glob."""
 probe = { path = "crates/zz_stray" }
 
 [[crate_check]]
@@ -1205,14 +1090,15 @@ probe = { path = "crates/platform-worker/src/lib.rs", source = "#![forbid(unsafe
 id = "target-cfg-only-in-runtime"
 check = "target-cfg"
 paths = ["crates/**", "xtask/src/**"]
-except = ["crates/runtime/**", "crates/platform-worker/**"]
+except = ["crates/platform-worker/**"]
 predicates = ["target_arch", "target_family", "target_os", "target_env"]
 message = """
-A host difference lives in the runtime crate (ADR-0045), the one place — with the Worker itself — \
-where code or a Cargo.toml may say `cfg(target_arch ..)`. Anywhere else, take the seam the runtime \
-crate offers (ExecutionContext, detached, outbound_http_client, connect_database, SystemClock, \
-SystemCrypto); a library that needs a host capability exposes it as a cargo feature or an injected \
-seam (database's `sockets`, unit-of-work's AfterCommitRunner) and lets the runtime crate choose."""
+A host difference lives in omni-runtime and omni-workers (ADR-0045, ADR-0048): with the Worker \
+itself, no crate of this workspace says `cfg(target_arch ..)` in code or a Cargo.toml. Take the \
+seam omni-runtime offers (ExecutionContext, detached, outbound_http_client, SystemClock, \
+SystemCrypto) or omni-workers' (connect_database through Hyperdrive); a library that needs a host \
+capability exposes it as a cargo feature or an injected seam (omni-postgres's `sockets`, \
+omni-unit-of-work's AfterCommitRunner) and lets the host choose."""
 probe = { path = "crates/database/src/lib.rs", source = "#![forbid(unsafe_code)]\n#[cfg(target_arch = \"wasm32\")]\npub fn f() {}\n" }
 
 [[members]]
@@ -1294,7 +1180,7 @@ paths = [
   "crates/modules/{module}/application/src/commands/{concept}/handler.rs",
   "crates/modules/{module}/application/src/event_handlers/{concept}/handler.rs",
 ]
-roots = ["{module}_domain", "kernel", "cqrs", "unit_of_work", "crate", "std", "time", "uuid", "base64", "tracing"]
+roots = ["{module}_domain", "kernel", "omni_cqrs", "omni_unit_of_work", "crate", "std", "time", "uuid", "base64", "tracing"]
 message = """
 A command handler orchestrates its module's domain and ports through the bus and the unit of \
 work; it names its own domain, the kernel, cqrs, unit_of_work, its own crate and plain value \
@@ -1306,12 +1192,12 @@ probe = { path = "crates/modules/todos/application/src/commands/create_todo/hand
 id = "query-handler-imports"
 check = "roots-only"
 paths = ["crates/modules/{module}/application/src/queries/{concept}/handler.rs"]
-roots = ["{module}_domain", "kernel", "cqrs", "database", "crate", "std", "time", "uuid", "tracing"]
+roots = ["{module}_domain", "kernel", "omni_cqrs", "database", "crate", "std", "time", "uuid", "tracing"]
 message = """
 A query handler reads SQL through `database` into the view its query.rs owns; beyond that it \
 names its own domain's ids and ACL ports, the kernel, cqrs, its own crate and plain value crates \
 (std, time, uuid). A query never opens a unit of work, and its wire shape lives in query.rs."""
-probe = { path = "crates/modules/todos/application/src/queries/find_todo/handler.rs", source = "pub fn find_todo_handler() { let _ = unit_of_work::Zz; }\n" }
+probe = { path = "crates/modules/todos/application/src/queries/find_todo/handler.rs", source = "pub fn find_todo_handler() { let _ = omni_unit_of_work::Zz; }\n" }
 
 # ─── uses: what a tier's source may name (the intra-crate import rules) ──────────────────────
 # Every `use` leaf and every qualified path, with aliases and self/super resolved; a path is
@@ -1354,7 +1240,7 @@ probe = { path = "crates/modules/todos/application/src/event_handlers/on_todo_cr
 [[uses]]
 id = "sagas-bus-only"
 from = ["crates/modules/{module}/application/src/sagas/**"]
-deny = ["database::**", "unit_of_work::**", "{module}_domain::**", "crate::**"]
+deny = ["database::**", "omni_unit_of_work::**", "{module}_domain::**", "crate::**"]
 allow = ["{module}_domain::*::events::**", "{module}_domain::*::id::**", "crate::commands::*::command::**", "crate::sagas::**"]
 message = """
 A saga is bus-only: its own events and ids, its own commands' messages and cqrs. It runs on its \
@@ -1387,12 +1273,12 @@ probe = { path = "crates/modules/todos/infrastructure/src/repositories/todo/repo
 [[uses]]
 id = "repositories-dumb-persistence"
 from = ["crates/modules/{module}/infrastructure/src/repositories/**"]
-deny = ["cqrs::**", "unit_of_work::**", "crate::clients::**", "crate::acl::**"]
+deny = ["omni_cqrs::**", "omni_unit_of_work::**", "crate::clients::**", "crate::acl::**"]
 message = """
 A repository is dumb persistence (ADR-0005): it maps rows to aggregates and back. It names no \
 bus, opens no unit of work and calls no client or ACL adapter — the use case decides what the rows \
 mean, when they commit and what else to ask."""
-probe = { path = "crates/modules/todos/infrastructure/src/repositories/todo/repository_live.rs", source = "use cqrs::CommandBus;\n" }
+probe = { path = "crates/modules/todos/infrastructure/src/repositories/todo/repository_live.rs", source = "use omni_cqrs::CommandBus;\n" }
 
 [[uses]]
 id = "interface-imports-only-in-events"
@@ -1476,25 +1362,25 @@ probe = { path = "crates/modules/todos/interface/src/http/create_todo/endpoint.r
 id = "bus-factories-at-composition-roots"
 from = ["crates/modules/**"]
 deny = [
-  "cqrs::**::make_command_bus", "cqrs::**::make_query_bus", "cqrs::**::merge_dispatch_tables",
-  "cqrs::**::EventBusBuilder", "cqrs::**::make_unhandled_failures",
-  "unit_of_work::**::make_unit_of_work", "unit_of_work::**::make_durable_unit_of_work",
+  "omni_cqrs::**::make_command_bus", "omni_cqrs::**::make_query_bus", "omni_cqrs::**::merge_dispatch_tables",
+  "omni_cqrs::**::EventBusBuilder", "omni_cqrs::**::make_unhandled_failures",
+  "omni_unit_of_work::**::make_unit_of_work", "omni_unit_of_work::**::make_durable_unit_of_work",
 ]
 message = """
 Building a bus takes the WHOLE routing table, so only a composition root (app, test-support, \
 platform-worker) may (ADR-0006). A module publishes its own surface with the cqrs dispatcher and \
 depends on the bus trait; a second event bus or unit of work is subscribers nobody notifies."""
-probe = { path = "crates/modules/todos/module/src/module.rs", source = "use cqrs::make_command_bus;\n" }
+probe = { path = "crates/modules/todos/module/src/module.rs", source = "use omni_cqrs::make_command_bus;\n" }
 
 [[uses]]
 id = "no-whole-library-imports"
 from = ["crates/modules/**"]
-deny = ["cqrs::**::\\*", "unit_of_work::**::\\*", "authz::**::\\*"]
+deny = ["omni_cqrs::**::\\*", "omni_unit_of_work::**::\\*", "omni_authz::**::\\*"]
 message = """
-Name what you take from a library (`use cqrs::{Command, CommandBus};`). A glob import binds every \
+Name what you take from a library (`use omni_cqrs::{Command, CommandBus};`). A glob import binds every \
 name it publishes at once, including the factories fenced to composition roots, and carries them \
 past that rule unnamed."""
-probe = { path = "crates/modules/todos/module/src/module.rs", source = "use cqrs::*;\n" }
+probe = { path = "crates/modules/todos/module/src/module.rs", source = "use omni_cqrs::*;\n" }
 
 [[uses]]
 id = "lives-only-at-composition-roots"
@@ -1525,7 +1411,7 @@ id = "interface-utils-are-leaves"
 from = ["crates/modules/{module}/interface/src/**/*_util.rs"]
 deny = [
   "crate::**", "*_application::**", "*_infrastructure::**", "*_imports::**", "{module}_domain::**",
-  "database::**", "cqrs::**", "unit_of_work::**", "platform_infra::database::**", "platform_infra::auth::Authenticator",
+  "database::**", "omni_cqrs::**", "omni_unit_of_work::**", "platform_infra::database::**", "platform_infra::auth::Authenticator",
 ]
 allow = ["{module}_domain::*::id::**", "{module}_domain::*::errors::**"]
 message = """
@@ -1628,7 +1514,7 @@ probe = { path = "crates/modules/todos/application/src/commands/create_todo/hand
 [[uses]]
 id = "kernel-ddd-is-domain-safe"
 from = ["crates/kernel/src/ddd/**"]
-deny = ["crate::ports::**", "crate::testing::**", "cqrs::**", "authz::**", "unit_of_work::**"]
+deny = ["crate::ports::**", "crate::testing::**", "omni_cqrs::**", "omni_authz::**", "omni_unit_of_work::**"]
 message = """
 kernel::ddd is the vocabulary a domain crate may name (= globals/application/ddd): ids, the \
 specification kit, Event, Failure, PersistenceUnavailable. It names no application port, no bus \
@@ -1648,7 +1534,7 @@ probe = { path = "crates/kernel/src/ddd/ids.rs", source = "use crate::ddd::speci
 [[uses]]
 id = "platform-config-is-a-leaf"
 from = ["crates/platform-infra/src/config/**"]
-deny = ["crate::**", "database::**", "contracts::**", "kernel::**", "cqrs::**", "unit_of_work::**", "authz::**"]
+deny = ["crate::**", "database::**", "contracts::**", "kernel::**", "omni_cqrs::**", "omni_unit_of_work::**", "omni_authz::**"]
 allow = ["crate::config::**"]
 message = """
 config reads the typed environment and nothing else: every adapter reads it, so config naming any \
@@ -1743,4 +1629,4 @@ A command or query that implements Message but is missing from its module's comm
 query_group! compiles, yet no bus routes it, boot completeness never sees it and its \
 serializability check is never run. Name it in the group macro in commands/mod.rs or \
 queries/mod.rs (a policy-query too: its group is what a peer's subset is cut from)."""
-probe = { path = "crates/modules/todos/application/src/commands/zz_probe/command.rs", source = "pub struct ZzProbeCommand;\nimpl cqrs::Message for ZzProbeCommand {}\n" }
+probe = { path = "crates/modules/todos/application/src/commands/zz_probe/command.rs", source = "pub struct ZzProbeCommand;\nimpl omni_cqrs::Message for ZzProbeCommand {}\n" }

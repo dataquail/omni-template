@@ -1,5 +1,5 @@
-use cqrs::{Message, Read};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Read};
 use serde::{Deserialize, Serialize};
 
 /// The organization roles a user holds in one organization, as bare role names. A policy query:
@@ -29,8 +29,8 @@ impl Message for FindUserOrganizationRolesQuery {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{FindUserOrganizationRolesQuery, UserOrganizationRolesView};

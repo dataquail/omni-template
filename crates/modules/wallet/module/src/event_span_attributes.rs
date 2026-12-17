@@ -1,4 +1,4 @@
-use cqrs::EventSpanAttributes;
+use omni_cqrs::EventSpanAttributes;
 use wallet_domain::wallet::events::{WalletCreated, WalletCredited, WalletDebited};
 
 pub fn wallet_event_span_attributes() -> EventSpanAttributes {

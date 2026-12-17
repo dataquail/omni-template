@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use database::rows::TodoRow;
 use database::{Database, translate_database_errors};
+use omni_cqrs::HandlerResult;
 use todos_domain::todo::id::TodoId;
 
 use super::query::{ListTodosQuery, ListTodosResultView, ListTodosTodoView};

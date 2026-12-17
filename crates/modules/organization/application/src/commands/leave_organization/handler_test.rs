@@ -1,5 +1,6 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::{OrganizationId, Spec, UserId};
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use organization_domain::membership::errors::MembershipNotFound;
 use organization_domain::membership::events::MembershipRevoked;
 use organization_domain::membership::root_ops::{CreateInput, create};
@@ -8,7 +9,6 @@ use organization_domain::ports::repositories::membership_repository::MembershipR
 use organization_infrastructure::repositories::membership::repository_fake::MembershipRepositoryFake;
 use pretty_assertions::assert_eq;
 use time::macros::datetime;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{LeaveOrganizationCommand, LeaveOrganizationError};

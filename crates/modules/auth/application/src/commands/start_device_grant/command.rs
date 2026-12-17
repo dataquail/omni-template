@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::PersistenceUnavailable;
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 
@@ -29,7 +29,7 @@ impl Message for StartDeviceGrantCommand {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
+    use omni_cqrs::testing::Sample;
     use time::OffsetDateTime;
 
     use super::{StartDeviceGrantCommand, StartedDeviceGrant};

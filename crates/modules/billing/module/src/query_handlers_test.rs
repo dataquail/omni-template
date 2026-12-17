@@ -1,6 +1,6 @@
 use billing_application::queries::BillingQueryGroup;
 use billing_application::queries::find_subscription_by_organization::query::FindSubscriptionByOrganizationQuery;
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 
 #[test]

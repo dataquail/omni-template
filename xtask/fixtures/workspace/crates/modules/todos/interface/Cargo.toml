@@ -12,7 +12,7 @@ todos-infrastructure = { path = "../infrastructure" }
 todos-imports = { path = "../imports" }
 contracts = { path = "../../../../crates/contracts" }
 platform-infra = { path = "../../../../crates/platform-infra" }
-cqrs = { path = "../../../../crates/libs/cqrs" }
+omni-cqrs = { path = "../../../../vendor/omni-cqrs" }
 axum = { path = "../../../../vendor/axum" }
 
 [lints]

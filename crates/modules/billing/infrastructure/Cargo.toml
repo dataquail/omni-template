@@ -13,7 +13,7 @@ workspace = true
 async-trait.workspace = true
 billing-domain = { path = "../domain" }
 billing-imports = { path = "../imports" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 hmac.workspace = true
 http.workspace = true

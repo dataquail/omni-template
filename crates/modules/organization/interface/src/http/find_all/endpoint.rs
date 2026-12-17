@@ -5,8 +5,8 @@ use contracts::organization::Organization;
 use contracts::organization_admin::{
     FindAllOrganizationsParams, FindAllSuccess, PaginatedOrganizations,
 };
-use cqrs::QueryBus;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::QueryBus;
 use organization_application::policies::policies::OrganizationCollectionResource;
 use organization_application::queries::find_all_organizations::query::{
     FindAllOrganizationsQuery, OrganizationView,

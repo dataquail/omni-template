@@ -98,7 +98,7 @@ async fn a_lookup_that_dies_answers_an_empty_500_and_only_an_unavailable_store_a
     use axum::body::to_bytes;
     use axum::response::IntoResponse;
 
-    let died = AuthFailure::Defect(cqrs::Defect::msg("lookup panicked"))
+    let died = AuthFailure::Defect(omni_cqrs::Defect::msg("lookup panicked"))
         .into_http_failure()
         .into_response();
     let down = AuthFailure::StoreUnavailable

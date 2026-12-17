@@ -14,12 +14,12 @@ auth-application = { path = "../application" }
 auth-domain = { path = "../domain" }
 auth-infrastructure = { path = "../infrastructure" }
 auth-interface = { path = "../interface" }
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 database = { path = "../../../database" }
 kernel = { path = "../../../kernel", features = ["application"] }
 platform-infra = { path = "../../../platform-infra" }
 role-module = { path = "../../role/module" }
-unit-of-work = { path = "../../../libs/unit-of-work" }
+omni-unit-of-work.workspace = true
 user-module = { path = "../../user/module" }
 
 [dev-dependencies]

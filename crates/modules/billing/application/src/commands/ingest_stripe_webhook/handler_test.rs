@@ -9,9 +9,9 @@ use billing_infrastructure::clients::billing_gateway::client_fake::{
     BillingGatewayFake, FAKE_WEBHOOK_SIGNATURE,
 };
 use billing_infrastructure::repositories::webhook_event::repository_fake::WebhookEventRepositoryFake;
-use cqrs::testing::RecordingEventBus;
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 
 use super::command::{IngestStripeWebhookCommand, IngestStripeWebhookError};
 use super::handler::ingest_stripe_webhook_handler;

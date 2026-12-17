@@ -1,10 +1,10 @@
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::DomainEventBus;
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use role_domain::ports::repositories::roles_repository::RolesRepository;
 use role_domain::roles::errors::CannotPromoteSelf;
 use role_domain::roles::root_ops;
 use role_domain::roles::specification::for_user;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{GrantRoleCommand, GrantRoleError};
 

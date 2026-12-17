@@ -1,8 +1,8 @@
 use auth_domain::ports::repositories::session_repository::SessionRepository;
 use auth_domain::session::root_ops::touch;
 use auth_domain::session::specification::with_id;
-use cqrs::{Failure, HandlerResult};
 use kernel::ports::Clock;
+use omni_cqrs::{Failure, HandlerResult};
 use time::Duration;
 
 use super::command::TouchSessionCommand;

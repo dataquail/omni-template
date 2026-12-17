@@ -1,11 +1,11 @@
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ddd::Spec;
 use kernel::ports::DomainEventBus;
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use organization_domain::membership::errors::MembershipNotFound;
 use organization_domain::membership::root_ops::revoke;
 use organization_domain::membership::specification::{for_organization, for_user};
 use organization_domain::ports::repositories::membership_repository::MembershipRepository;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{LeaveOrganizationCommand, LeaveOrganizationError};
 

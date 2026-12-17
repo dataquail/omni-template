@@ -8,7 +8,7 @@ pub mod find_user_organization_roles;
 
 // The two policy queries are dispatched by this module's own policies and published to peers'
 // policies through the module's exports; the rest are dispatched by its endpoints.
-cqrs::query_group! {
+omni_cqrs::query_group! {
     pub struct OrganizationQueryGroup;
     pub struct OrganizationQueryHandlers {
         find_membership: find_membership::policy_query::FindMembershipQuery,

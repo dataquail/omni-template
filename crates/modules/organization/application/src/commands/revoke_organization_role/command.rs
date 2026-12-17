@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use organization_domain::organization_roles::errors::DoesNotHaveOrganizationRole;
 pub use organization_domain::organization_roles::organization_role_value_object::OrganizationRoleValueObject;
 use serde::{Deserialize, Serialize};
@@ -43,8 +43,8 @@ impl From<PersistenceUnavailable> for RevokeOrganizationRoleError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use organization_domain::organization_roles::errors::DoesNotHaveOrganizationRole;
     use organization_domain::organization_roles::organization_role_value_object::OrganizationRoleValueObject;
     use uuid::Uuid;

@@ -1,4 +1,4 @@
-use cqrs::{Dispatcher, EventBus, EventResult, Failure, Group, InGroup};
+use omni_cqrs::{Dispatcher, EventBus, EventResult, Failure, Group, InGroup};
 use wallet_application::commands::create_wallet::command::CreateWalletCommand;
 use wallet_imports::organization_access_domain_events::OrganizationCreated;
 

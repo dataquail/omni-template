@@ -5,7 +5,7 @@ use contracts::organization::{
     InvitationGoneError, InvitationGoneReason, InvitationNotFoundError,
     SuperAdminCannotOwnOrganizationError,
 };
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use organization_application::commands::accept_invitation::command::{
     AcceptInvitationCommand, AcceptInvitationError, AcceptedOrganizationId,
 };

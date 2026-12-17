@@ -8,9 +8,9 @@ use contracts::billing::{
 };
 use contracts::http_errors::BadGateway;
 use contracts::ids::OrganizationId as ContractOrganizationId;
-use cqrs::CommandBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, Path, Payload, recover_persistence_unavailable};
 

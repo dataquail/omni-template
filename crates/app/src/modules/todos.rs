@@ -2,7 +2,7 @@ use std::rc::Rc;
 use std::sync::Arc;
 
 use axum::Router;
-use cqrs::{BusOptions, DuplicateSubscriptionName, EventSpanAttributes, Read, Write};
+use omni_cqrs::{BusOptions, DuplicateSubscriptionName, EventSpanAttributes, Read, Write};
 use platform_infra::http::UnknownEndpoint;
 use todos_module::platform::{
     TodoCollectionResource, TodoCommandGroup, TodoQueryGroup, TodoResource, TodosEnvironment,

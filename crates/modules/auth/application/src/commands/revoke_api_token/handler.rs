@@ -1,8 +1,8 @@
 use auth_domain::api_token::errors::ApiTokenNotFound;
 use auth_domain::api_token::specification::with_id;
 use auth_domain::ports::repositories::api_token_repository::ApiTokenRepository;
-use cqrs::HandlerResult;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::HandlerResult;
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{RevokeApiTokenCommand, RevokeApiTokenError};
 

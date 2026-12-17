@@ -3,10 +3,10 @@ use std::sync::Arc;
 use client::Client;
 use database::Database;
 use database::testing::{test_database, truncate};
+use omni_runtime::ReqwestHttpClient;
 use platform_infra::config::Config;
 use platform_native::{InProcessHttpClient, compose_in_process};
 use pretty_assertions::assert_eq;
-use runtime::ReqwestHttpClient;
 use uuid::Uuid;
 
 use crate::testing::{FakeServer, Session};

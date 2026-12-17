@@ -1,7 +1,7 @@
 use auth_domain::api_token::errors::{ApiTokenMissingError, ApiTokenNotFound};
 use auth_domain::api_token::id::ApiTokenId;
-use cqrs::{Message, Write};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// Carries the caller, so a token that is someone else's is reported as `ApiTokenNotFound`.
@@ -49,8 +49,8 @@ impl From<PersistenceUnavailable> for RevokeApiTokenError {
 mod samples {
     use auth_domain::api_token::errors::ApiTokenNotFound;
     use auth_domain::api_token::id::ApiTokenId;
-    use cqrs::testing::Sample;
     use kernel::ddd::{PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{RevokeApiTokenCommand, RevokeApiTokenError};

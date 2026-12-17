@@ -4,13 +4,13 @@ use billing_domain::subscription::id::SubscriptionId;
 use billing_domain::subscription::root_ops::{CreateInput, create};
 use billing_domain::subscription::specification::for_organization;
 use billing_infrastructure::repositories::subscription::repository_fake::SubscriptionRepositoryFake;
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::OrganizationId;
 use kernel::testing::FixedClock;
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
 use time::OffsetDateTime;
 use time::macros::datetime;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::SyncSubscriptionCommand;

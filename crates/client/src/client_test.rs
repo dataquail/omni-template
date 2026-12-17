@@ -6,8 +6,8 @@ use contracts::cli_organization::CliOrganization;
 use contracts::cli_todos::CliTodo;
 use contracts::ids::{OrganizationId, TodoId};
 use http::{Request, Response};
+use omni_runtime::{HttpClient, HttpClientError};
 use pretty_assertions::assert_eq;
-use runtime::{HttpClient, HttpClientError};
 use uuid::Uuid;
 
 use crate::client::{fill_path, find_endpoint};

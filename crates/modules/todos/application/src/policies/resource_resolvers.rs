@@ -1,7 +1,7 @@
-use authz::{BoxResolver, ResolveError, resolver_fn};
-use cqrs::Dispatcher;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{AppAuthz, ResourceNotFound};
+use omni_authz::{BoxResolver, ResolveError, resolver_fn};
+use omni_cqrs::Dispatcher;
 use todos_domain::todo::id::TodoId;
 
 use crate::policies::policies::{TodoCollectionResource, TodoResource};

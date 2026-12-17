@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Write};
 use organization_domain::organization::errors::{
     OrganizationMissingError, OrganizationNotDeleted, OrganizationNotFound,
 };
@@ -63,8 +63,8 @@ impl From<OrganizationMissingError> for RestoreOrganizationError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+    use omni_cqrs::testing::Sample;
     use organization_domain::organization::errors::{OrganizationNotDeleted, OrganizationNotFound};
     use uuid::Uuid;
 

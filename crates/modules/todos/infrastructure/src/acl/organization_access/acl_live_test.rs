@@ -1,7 +1,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
-use cqrs::{Defect, Dispatcher, DispatcherOptions, Failure, handler, handlers_of};
 use kernel::ddd::{OrganizationId, UserId};
+use omni_cqrs::{Defect, Dispatcher, DispatcherOptions, Failure, handler, handlers_of};
 use pretty_assertions::assert_eq;
 use todos_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use todos_imports::organization_access_queries::{
@@ -17,7 +17,7 @@ const ORG: OrganizationId =
 
 type Seen = Arc<Mutex<Vec<(UserId, OrganizationId)>>>;
 
-cqrs::query_group! {
+omni_cqrs::query_group! {
     struct StubOrganizationQueries;
     struct StubOrganizationHandlers {
         find_membership: FindMembershipQuery,

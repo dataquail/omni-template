@@ -5,9 +5,9 @@ use billing_domain::ports::repositories::subscription_repository::SubscriptionRe
 use billing_domain::subscription::errors::SubscriptionNotFound;
 use billing_domain::subscription::root_ops::cancel;
 use billing_domain::subscription::specification::for_organization;
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::{Clock, DomainEventBus};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{CancelSubscriptionCommand, CancelSubscriptionError, CanceledSubscription};
 

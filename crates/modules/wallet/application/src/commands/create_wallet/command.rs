@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// Creates a freshly created organization's wallet. Only the organization event adapter
@@ -19,8 +19,8 @@ impl Message for CreateWalletCommand {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::OrganizationId;
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::CreateWalletCommand;

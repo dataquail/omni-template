@@ -10,19 +10,20 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
+omni-testing.workspace = true
 app = { path = "../app" }
 async-trait.workspace = true
 axum.workspace = true
 billing-module = { path = "../modules/billing/module" }
 contracts = { path = "../contracts" }
-cqrs = { path = "../libs/cqrs", features = ["testing"] }
+omni-cqrs = { workspace = true, features = ["testing"] }
 database = { path = "../database" }
 kernel = { path = "../kernel", features = ["application", "testing"] }
 platform-infra = { path = "../platform-infra", features = ["testing"] }
 serde.workspace = true
 serde_json.workspace = true
 tower.workspace = true
-unit-of-work = { path = "../libs/unit-of-work", features = ["testing"] }
+omni-unit-of-work = { workspace = true, features = ["testing"] }
 time.workspace = true
 uuid.workspace = true
 

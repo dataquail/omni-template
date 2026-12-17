@@ -19,24 +19,22 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 
 **The server (Rust, `crates/`, one Cargo workspace at the root):**
 
-| Crate                                        | What it is                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `platform-worker`                            | the production server: a Cloudflare Worker built with workers-rs (`fetch`, `queue`, `scheduled`), wasm32 only |
-| `app`                                        | the composition root: every module once, the buses, the policy registry, the router                           |
-| `modules/<module>/<tier>`                    | the bounded contexts (auth, billing, organization, role, todos, user, wallet), one crate per tier             |
-| `libs/{cqrs,unit-of-work,authz}` (+ `-core`) | the typed bus, the unit of work with durable after-commit events, the policy DSL                              |
-| `kernel`                                     | shared ids, the specification kit, the event vocabulary, cross-cutting ports                                  |
-| `platform-infra`                             | config, transaction driver, outbox/delivery/queue, auth, mailers, HTTP helpers, tracing                       |
-| `platform-native`                            | the native server: one `omni-server` binary (axum, the Postgres queue consumer, the crons), ADR-0045          |
-| `runtime`                                    | every host difference (ADR-0045): background work, clock, randomness, outbound HTTP, database connections     |
-| `database`                                   | the Postgres client, row decoding, `migrations/*.sql` and the migrator bin; the only crate naming the driver  |
-| `contracts`                                  | the Rust mirror of `packages/contracts`' wire types, pinned by golden fixtures                                |
-| `client`                                     | the typed `CliApi` over HTTP or the app in-process, and the credential store (keychain), ADR-0047             |
-| `cli`                                        | `org`, the command-line client: clap over `client`, by HTTP or in-process, `--json`, ADR-0047                 |
-| `mcp`                                        | `org-mcp`, the MCP server: one `rmcp` tool per CLI endpoint, stdio or streamable HTTP, ADR-0047               |
-| `jobs`                                       | cron jobs (session purge), run by the Worker's `scheduled` handler                                            |
-| `test-support`                               | the test composition root: integration database, `ServerSuite`, in-memory HTTP client, fakes                  |
-| `xtask`                                      | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`, `mutants`, `new`                                 |
+| Crate                     | What it is                                                                                                    |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `platform-worker`         | the production server: a Cloudflare Worker built with workers-rs (`fetch`, `queue`, `scheduled`), wasm32 only |
+| `app`                     | the composition root: every module once, the buses, the policy registry, the router                           |
+| `modules/<module>/<tier>` | the bounded contexts (auth, billing, organization, role, todos, user, wallet), one crate per tier             |
+| `kernel`                  | shared ids, actions, authz host types; re-exports omni-ddd's specification kit, event vocabulary and ports    |
+| `platform-infra`          | config, auth, mailers, HTTP helpers, tracing; re-exports omni-kit's transaction driver, outbox and host seams |
+| `platform-native`         | the native server: one `omni-server` binary (axum, the Postgres queue consumer, the crons), ADR-0045          |
+| `database`                | omni-postgres re-exported, plus the read-model rows, `migrations/*.sql` and the migrator bin                  |
+| `contracts`               | the Rust mirror of `packages/contracts`' wire types, pinned by golden fixtures                                |
+| `client`                  | the typed `CliApi` over HTTP or the app in-process, and the credential store (keychain), ADR-0047             |
+| `cli`                     | `org`, the command-line client: clap over `client`, by HTTP or in-process, `--json`, ADR-0047                 |
+| `mcp`                     | `org-mcp`, the MCP server: one `rmcp` tool per CLI endpoint, stdio or streamable HTTP, ADR-0047               |
+| `jobs`                    | cron jobs (session purge), run by the Worker's `scheduled` handler                                            |
+| `test-support`            | the test composition root: integration database, `ServerSuite`, in-memory HTTP client, fakes                  |
+| `xtask`                   | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`, `mutants`, `new`                                 |
 
 **Everything else (TypeScript, `packages/`):**
 
@@ -50,10 +48,14 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 | `@org/acceptance`   | Playwright acceptance tests (specs / drivers / pages / infrastructure).                     |
 | `@org/test-drivers` | Tier-agnostic page-driver contracts + per-tier adapters (Playwright / RTL).                 |
 
-**The patterns are libraries in the workspace.** The CQRS, unit-of-work and authorization patterns
-this codebase teaches are `crates/libs/{cqrs,unit-of-work,authz}`, which replaced the
-`@effect-server-utils/*` packages the TS server consumed. ADR-0006, ADR-0007 and ADR-0021 still
-describe their design; each crate's README is its reference.
+**The patterns are omni-kit** (ADR-0048). The CQRS, unit-of-work and authorization patterns this
+codebase teaches, the Postgres outbox and the host seams are the crates of
+[dataquail/omni-kit](https://github.com/dataquail/omni-kit) — `omni-cqrs`, `omni-unit-of-work`,
+`omni-authz`, `omni-ddd`, `omni-postgres`, `omni-runtime`, `omni-native`, `omni-workers`,
+`omni-testing` — taken by git tag in the root `Cargo.toml` (every crate on the same tag). Code
+names them directly (`omni_cqrs::`, `omni_unit_of_work::`, …). Their design ADRs and READMEs live
+in omni-kit; ADR-0006, ADR-0007 and ADR-0021 here are pointers. A fix to a pattern is an omni-kit
+release and a tag bump here, never a patch in this tree.
 
 ## Commands
 

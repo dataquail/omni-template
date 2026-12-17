@@ -4,12 +4,12 @@ use std::time::Duration;
 
 use axum::body::Body;
 use axum::http::{Request, StatusCode};
-use cqrs::{Defect, Event};
 use database::testing::{test_database, truncate};
+use omni_cqrs::{Defect, Event};
+use omni_runtime::ReqwestHttpClient;
 use platform_infra::config::Config;
 use platform_infra::runtime::HttpClient;
 use pretty_assertions::assert_eq;
-use runtime::ReqwestHttpClient;
 use serde::{Deserialize, Serialize};
 use tokio::net::TcpListener;
 use tokio::sync::watch;

@@ -1,5 +1,7 @@
-use cqrs::{Dispatcher, DuplicateSubscriptionName, EventBus, EventResult, Failure, Group, InGroup};
 use kernel::ddd::InvitationId;
+use omni_cqrs::{
+    Dispatcher, DuplicateSubscriptionName, EventBus, EventResult, Failure, Group, InGroup,
+};
 use organization_application::commands::send_invitation_email::command::SendInvitationEmailCommand;
 use organization_domain::invitation::events::{InvitationIssued, InvitationReissued};
 

@@ -1,4 +1,4 @@
-use cqrs::testing::RecordingEventBus;
+use omni_cqrs::testing::RecordingEventBus;
 use kernel::ddd::{OrganizationId, Spec, UserId};
 use organization_domain::organization_roles::errors::{
     AlreadyHasOrganizationRole, CannotPromoteSelfInOrganization,
@@ -10,7 +10,7 @@ use organization_domain::organization_roles::specification::{for_organization, f
 use organization_domain::ports::repositories::organization_roles_repository::OrganizationRolesRepository;
 use organization_infrastructure::repositories::organization_roles::repository_fake::OrganizationRolesRepositoryFake;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::command::{GrantOrganizationRoleCommand, GrantOrganizationRoleError};

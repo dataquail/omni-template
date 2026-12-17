@@ -10,7 +10,7 @@ publish.workspace = true
 workspace = true
 
 [dependencies]
-cqrs = { path = "../../../libs/cqrs" }
+omni-cqrs.workspace = true
 wallet-application = { path = "../application" }
 wallet-imports = { path = "../imports" }
 
@@ -22,7 +22,7 @@ platform-infra = { path = "../../../platform-infra" }
 pretty_assertions.workspace = true
 test-support = { path = "../../../test-support" }
 tokio.workspace = true
-unit-of-work = { path = "../../../libs/unit-of-work", features = ["testing"] }
+omni-unit-of-work = { workspace = true, features = ["testing"] }
 uuid.workspace = true
 wallet-domain = { path = "../domain" }
 wallet-infrastructure = { path = "../infrastructure" }

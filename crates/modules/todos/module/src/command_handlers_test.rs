@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 use todos_application::commands::TodoCommandGroup;
 use todos_application::commands::complete_todo::command::CompleteTodoCommand;

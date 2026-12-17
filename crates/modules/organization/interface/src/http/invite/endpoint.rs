@@ -1,9 +1,9 @@
 use axum::extract::State;
 use contracts::ids::InvitationId;
 use contracts::organization::{InviteUserPayload, InviteUserResponse, OrgParams};
-use cqrs::CommandBus;
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::invite_user::command::{
     InviteUserCommand, InvitedInvitationId,
 };

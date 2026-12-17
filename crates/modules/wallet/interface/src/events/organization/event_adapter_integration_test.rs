@@ -2,9 +2,9 @@ use std::sync::Arc;
 
 use async_trait::async_trait;
 use contracts::organization::{CreateOrganizationPayload, CreateOrganizationResponse};
-use cqrs::{AnyEvent, Defect, Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::{Failure, OrganizationId, PersistenceUnavailable, Specification};
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_cqrs::{AnyEvent, Defect, Dispatcher, DispatcherOptions, handler, handlers_of};
 use platform_infra::cqrs_runtime::{CqrsRuntime, CqrsRuntimeOptions};
 use pretty_assertions::assert_eq;
 use test_support::integration::integration_database;

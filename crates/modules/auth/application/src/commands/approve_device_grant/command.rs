@@ -1,8 +1,8 @@
 use auth_domain::device_grant::errors::{
     DeviceGrantExpired, DeviceGrantMissingError, DeviceGrantNotFound,
 };
-use cqrs::{Message, Write};
 use kernel::ddd::{PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use serde::{Deserialize, Serialize};
 
 /// The signed-in user submits the code the CLI showed them; the grant is bound to them.
@@ -53,8 +53,8 @@ impl From<PersistenceUnavailable> for ApproveDeviceGrantError {
 #[cfg(any(test, feature = "testing"))]
 mod samples {
     use auth_domain::device_grant::errors::{DeviceGrantExpired, DeviceGrantNotFound};
-    use cqrs::testing::Sample;
     use kernel::ddd::{PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use uuid::Uuid;
 
     use super::{ApproveDeviceGrantCommand, ApproveDeviceGrantError};

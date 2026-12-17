@@ -4,7 +4,7 @@ use axum::extract::State;
 use contracts::auth_tokens::{CreateApiTokenPayload, CreateApiTokenResponse};
 use contracts::datetime::DateTimeUtc;
 use contracts::ids::ApiTokenId;
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, Payload, recover_persistence_unavailable};
 

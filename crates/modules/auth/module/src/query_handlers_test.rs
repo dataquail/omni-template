@@ -3,7 +3,7 @@ use auth_application::queries::find_api_token_by_hash::query::FindApiTokenByHash
 use auth_application::queries::find_current_user::query::FindCurrentUserQuery;
 use auth_application::queries::find_session::query::FindSessionQuery;
 use auth_application::queries::list_my_api_tokens::query::ListMyApiTokensQuery;
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 
 #[test]

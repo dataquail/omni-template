@@ -1,8 +1,8 @@
-use cqrs::testing::RecordingEventBus;
 use kernel::ddd::UserId;
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_cqrs::testing::RecordingEventBus;
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use user_domain::ports::repositories::user_repository::UserRepository;
 use user_domain::user::errors::UserNotFound;
 use user_domain::user::events::UserDeleted;

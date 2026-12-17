@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use organization_application::commands::OrganizationCommandGroup;
 use organization_application::commands::accept_invitation::command::AcceptInvitationCommand;
 use organization_application::commands::create_organization::command::CreateOrganizationCommand;

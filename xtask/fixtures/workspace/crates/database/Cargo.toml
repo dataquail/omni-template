@@ -6,8 +6,7 @@ license = "MIT"
 publish = false
 
 [dependencies]
-tokio-postgres = { path = "../../vendor/tokio-postgres" }
-deadpool = { path = "../../vendor/deadpool" }
+omni-postgres = { path = "../../vendor/omni-postgres" }
 
 [lints]
 workspace = true

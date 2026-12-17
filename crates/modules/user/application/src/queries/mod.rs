@@ -4,7 +4,7 @@ pub mod find_users_by_ids;
 
 // `FindUsersQuery` is dispatched by an endpoint through the app-wide bus; the other two are each
 // reached by one peer's adapter, through this module's own surface.
-cqrs::query_group! {
+omni_cqrs::query_group! {
     pub struct UserQueryGroup;
     pub struct UserQueryHandlers {
         find_users: find_users::query::FindUsersQuery,

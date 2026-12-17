@@ -1,7 +1,7 @@
 use billing_domain::ports::acl::platform_roles_acl::PlatformRoles;
 use billing_imports::role_access_queries::{FindUserRolesQuery, UserRolesView};
-use cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::UserId;
+use omni_cqrs::{Dispatcher, DispatcherOptions, handler, handlers_of};
 use pretty_assertions::assert_eq;
 use uuid::Uuid;
 
@@ -9,7 +9,7 @@ use super::acl_live::PlatformRolesLive;
 
 const USER: UserId = UserId::new(Uuid::from_u128(0x1111_1111_1111_1111_1111_1111_1111_1111));
 
-cqrs::query_group! {
+omni_cqrs::query_group! {
     struct StubRoleQueries;
     struct StubRoleHandlers {
         find_user_roles: FindUserRolesQuery,

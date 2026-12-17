@@ -2,9 +2,9 @@ use axum::extract::State;
 use contracts::organization::{
     OrgMemberParams, OrganizationRoleConflictError, OrganizationRoleConflictReason,
 };
-use cqrs::CommandBus;
 use kernel::ddd::{OrganizationId, UserId};
 use kernel::ports::{Action, HasPermissions};
+use omni_cqrs::CommandBus;
 use organization_application::commands::revoke_organization_role::command::{
     OrganizationRoleValueObject, RevokeOrganizationRoleCommand, RevokeOrganizationRoleError,
 };

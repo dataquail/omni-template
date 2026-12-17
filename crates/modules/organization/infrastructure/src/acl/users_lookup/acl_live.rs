@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use kernel::ddd::{Failure, PersistenceUnavailable, UserId};
+use omni_cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use organization_domain::ports::acl::users_lookup_acl::{UserLookupView, UsersLookup};
 use organization_imports::user_access_queries::{FindUsersByIdsQuery, UserAccessQueries};
 

@@ -1,20 +1,20 @@
 # `kernel`
 
-The counterpart of the server's `globals/application`: shared branded ids, the specification
-kit, the domain-event vocabulary, the action vocabulary, and the cross-cutting ports that module
-crates depend on.
+The counterpart of the server's `globals/application`: this application's branded ids, the action
+vocabulary and the authz host types, beside omni-ddd's specification kit, domain-event vocabulary
+and `Clock`/`Crypto`/`Mailer` ports, re-exported so module crates name one kernel (ADR-0048).
 
 ## Two halves, one feature
 
-| Path              | Feature       | What it holds                                                                                                                                                                           |
-| ----------------- | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kernel::ddd`     | always        | `UserId`, `OrganizationId`, `InvitationId`; `Specification`/`Spec`/`Field`/`Criteria`; `DomainEvent` (= `cqrs_core::Event`), `Failure`, `Defect`, `PersistenceUnavailable`              |
-| `kernel::ports`   | always        | `Action`, `Clock`, `Crypto`                                                                                                                                                             |
-| `kernel::ports`   | `application` | `DomainEventBus` (= `cqrs::EventBus`), `Mailer`/`MailMessage`/`MailDeliveryError`, the authz host config (`AppAuthz`, `HasPermissions`, `CurrentUser`, `Forbidden`, `ResourceNotFound`) |
-| `kernel::testing` | `testing`     | `FixedClock`, `CryptoFake`; `MailerFake` with `application` too                                                                                                                         |
+| Path              | Feature       | What it holds                                                                                                                                                                                |
+| ----------------- | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kernel::ddd`     | always        | `UserId`, `OrganizationId`, `InvitationId`; `Specification`/`Spec`/`Field`/`Criteria`; `DomainEvent` (= `omni_ddd::DomainEvent`), `Failure`, `Defect`, `PersistenceUnavailable`              |
+| `kernel::ports`   | always        | `Action`, `Clock`, `Crypto`                                                                                                                                                                  |
+| `kernel::ports`   | `application` | `DomainEventBus` (= `omni_cqrs::EventBus`), `Mailer`/`MailMessage`/`MailDeliveryError`, the authz host config (`AppAuthz`, `HasPermissions`, `CurrentUser`, `Forbidden`, `ResourceNotFound`) |
+| `kernel::testing` | `testing`     | `FixedClock`, `CryptoFake`; `MailerFake` with `application` too                                                                                                                              |
 
-The default half is domain-safe: it names only `cqrs-core` and `unit-of-work-core` (serde and
-thiserror), never a runtime, a bus or a database. **`application` pulls in `cqrs`, `authz` and
+The default half is domain-safe: it names only `omni-ddd` (serde, thiserror, uuid, time), never a
+runtime, a bus or a database. **`application` pulls in `omni-cqrs`, `omni-authz`, omni-ddd's `mailer` and
 `async-trait`.**
 
 **Who may enable `application`:** `<m>-application`, `<m>-infrastructure`, `<m>-interface`,

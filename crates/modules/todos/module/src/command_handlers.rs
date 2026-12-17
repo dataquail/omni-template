@@ -1,7 +1,7 @@
 use std::sync::Arc;
 
-use cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use kernel::ports::{Clock, Crypto};
+use omni_cqrs::{Dispatcher, DispatcherOptions, SpanAttributes, handler, handlers_of};
 use todos_application::commands::complete_todo::command::CompleteTodoCommand;
 use todos_application::commands::complete_todo::handler::complete_todo_handler;
 use todos_application::commands::create_todo::command::CreateTodoCommand;

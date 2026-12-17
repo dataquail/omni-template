@@ -1,7 +1,7 @@
 use std::rc::Rc;
 use std::sync::Arc;
 
-use cqrs::{BusOptions, Write};
+use omni_cqrs::{BusOptions, Write};
 use wallet_module::platform::{WalletCommandGroup, WalletModule, wallet_event_span_attributes};
 
 use super::{ModuleEntry, ModuleParts, Modules};

@@ -6,7 +6,7 @@ use billing_application::commands::ingest_stripe_webhook::command::{
     IngestStripeWebhookCommand, IngestStripeWebhookError,
 };
 use contracts::http_errors::{BadRequest, Unauthorized};
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use platform_infra::http::{EmptyBody, HttpFailure, recover_persistence_unavailable};
 
 const STRIPE_SIGNATURE: &str = "stripe-signature";

@@ -7,10 +7,10 @@ use async_trait::async_trait;
 use client::{Client, Credentials, KeychainSecretStore};
 use http::{Request, Response};
 use keyring_core::mock;
+use omni_runtime::{HttpClient, HttpClientError};
 use rmcp::model::{CallToolRequestParams, CallToolResult};
 use rmcp::service::RunningService;
 use rmcp::{RoleClient, ServiceExt};
-use runtime::{HttpClient, HttpClientError};
 
 use crate::OrgMcpServer;
 

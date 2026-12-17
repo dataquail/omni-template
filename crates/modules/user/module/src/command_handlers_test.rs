@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 use user_application::commands::UserCommandGroup;
 use user_application::commands::create_user::command::CreateUserCommand;

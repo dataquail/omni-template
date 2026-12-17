@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use organization_domain::membership::errors::{MembershipMissingError, MembershipNotFound};
 use serde::{Deserialize, Serialize};
 
@@ -52,8 +52,8 @@ impl From<MembershipMissingError> for LeaveOrganizationError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use organization_domain::membership::errors::MembershipNotFound;
     use uuid::Uuid;
 

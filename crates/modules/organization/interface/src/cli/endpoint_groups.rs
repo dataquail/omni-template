@@ -2,7 +2,7 @@ use std::sync::Arc;
 
 use axum::Router;
 use axum::extract::FromRef;
-use cqrs::QueryBus;
+use omni_cqrs::QueryBus;
 use platform_infra::auth::Authenticator;
 use platform_infra::http::{UnknownEndpoint, endpoint, route};
 

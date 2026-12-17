@@ -22,7 +22,7 @@ contracts = { path = "../contracts" }
 platform-infra = { path = "../platform-infra" }
 platform-native = { path = "../platform-native" }
 rmcp.workspace = true
-runtime = { path = "../runtime" }
+omni-runtime.workspace = true
 schemars.workspace = true
 serde.workspace = true
 serde_json.workspace = true

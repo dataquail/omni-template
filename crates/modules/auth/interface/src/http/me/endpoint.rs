@@ -2,7 +2,7 @@ use auth_application::queries::find_current_user::query::FindCurrentUserQuery;
 use axum::extract::State;
 use contracts::auth_session::CurrentUserResponse;
 use contracts::ids::UserId;
-use cqrs::QueryBus;
+use omni_cqrs::QueryBus;
 use platform_infra::auth::Caller;
 use platform_infra::http::{ApiJson, HttpFailure, recover_persistence_unavailable};
 

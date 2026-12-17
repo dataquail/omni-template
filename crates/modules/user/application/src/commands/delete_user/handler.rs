@@ -1,6 +1,6 @@
-use cqrs::{AnyEvent, Failure, HandlerResult};
 use kernel::ports::DomainEventBus;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use user_domain::ports::repositories::user_repository::UserRepository;
 use user_domain::user::errors::UserNotFound;
 use user_domain::user::root_ops::mark_deleted;

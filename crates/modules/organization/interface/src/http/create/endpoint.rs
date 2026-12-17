@@ -3,7 +3,7 @@ use contracts::ids::OrganizationId;
 use contracts::organization::{
     CreateOrganizationPayload, CreateOrganizationResponse, SuperAdminCannotOwnOrganizationError,
 };
-use cqrs::CommandBus;
+use omni_cqrs::CommandBus;
 use organization_application::commands::create_organization::command::{
     CreateOrganizationCommand, CreateOrganizationError, CreatedOrganizationId,
 };

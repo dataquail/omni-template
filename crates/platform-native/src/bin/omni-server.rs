@@ -4,10 +4,10 @@ use std::net::{Ipv4Addr, SocketAddr};
 use std::process::ExitCode;
 use std::sync::Arc;
 
-use database::requires_tls;
+use database::{Database, requires_tls};
+use omni_runtime::ReqwestHttpClient;
 use platform_infra::config::Config;
 use platform_infra::observability::init_tracing;
-use runtime::ReqwestHttpClient;
 use tokio::net::TcpListener;
 use tokio::sync::watch;
 
@@ -48,9 +48,8 @@ async fn run() -> Result<(), String> {
     let telemetry =
         init_tracing(&config, http.client().clone()).map_err(|error| error.to_string())?;
     let url = config.database_url.expose().to_owned();
-    let database =
-        runtime::connect_database(&database::Config::new(url.clone()).ssl(requires_tls(&url)))
-            .map_err(|error| error.to_string())?;
+    let database = Database::connect(&database::Config::new(url.clone()).ssl(requires_tls(&url)))
+        .map_err(|error| error.to_string())?;
     let host = platform_native::compose(config, database, Arc::new(http))
         .map_err(|error| error.to_string())?;
 

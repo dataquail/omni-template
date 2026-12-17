@@ -5,8 +5,8 @@ use auth_domain::domain_services::credential_hash::domain_service::credential_ha
 use auth_domain::ports::repositories::device_grant_repository::DeviceGrantRepository;
 use auth_infrastructure::repositories::device_grant::repository_fake::DeviceGrantRepositoryFake;
 use kernel::testing::{CryptoFake, FixedClock};
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 
 use super::command::StartDeviceGrantCommand;
 use super::handler::start_device_grant_handler;

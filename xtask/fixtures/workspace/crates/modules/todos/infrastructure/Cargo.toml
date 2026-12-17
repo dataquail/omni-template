@@ -10,7 +10,7 @@ todos-domain = { path = "../domain" }
 todos-imports = { path = "../imports" }
 kernel = { path = "../../../../crates/kernel" }
 database = { path = "../../../../crates/database" }
-cqrs = { path = "../../../../crates/libs/cqrs" }
+omni-cqrs = { path = "../../../../vendor/omni-cqrs" }
 
 [lints]
 workspace = true

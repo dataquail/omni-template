@@ -1,5 +1,5 @@
-use cqrs::{Message, Write};
 use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+use omni_cqrs::{Message, Write};
 use organization_domain::organization_roles::errors::{
     AlreadyHasOrganizationRole, CannotPromoteSelfInOrganization,
 };
@@ -54,8 +54,8 @@ impl From<PersistenceUnavailable> for GrantOrganizationRoleError {
 
 #[cfg(any(test, feature = "testing"))]
 mod samples {
-    use cqrs::testing::Sample;
     use kernel::ddd::{OrganizationId, PersistenceUnavailable, UserId};
+    use omni_cqrs::testing::Sample;
     use organization_domain::organization_roles::errors::{
         AlreadyHasOrganizationRole, CannotPromoteSelfInOrganization,
     };

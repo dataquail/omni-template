@@ -2,11 +2,11 @@ use std::sync::Arc;
 
 use axum::Router;
 use billing_module::platform::{BillingGateway, BillingGatewayLive, StripeSettings};
-use cqrs::{
-    BusOptions, CommandBus, DuplicateSubscriptionName, EventSpanAttributes, QueryBus, WiringError,
-};
 use database::Database;
 use kernel::ports::{AppAuthz, Clock, Crypto, HasPermissions, Mailer};
+use omni_cqrs::{
+    BusOptions, CommandBus, DuplicateSubscriptionName, EventSpanAttributes, QueryBus, WiringError,
+};
 use platform_infra::auth::Authenticator;
 use platform_infra::config::Config;
 use platform_infra::cqrs_runtime::{CqrsRuntime, CqrsRuntimeOptions, EventQueue};
@@ -122,7 +122,7 @@ fn event_span_attributes() -> EventSpanAttributes {
 
 /// Folds every module's policy contribution and resource resolvers into the one check.
 fn permissions(parts: &mut [ModuleParts]) -> Result<HasPermissions, AssemblyError> {
-    let policies = authz::PolicyRegistry::<AppAuthz>::new(
+    let policies = omni_authz::PolicyRegistry::<AppAuthz>::new(
         parts
             .iter_mut()
             .flat_map(|part| std::mem::take(&mut part.policies)),
@@ -132,7 +132,7 @@ fn permissions(parts: &mut [ModuleParts]) -> Result<HasPermissions, AssemblyErro
         .iter_mut()
         .flat_map(|part| std::mem::take(&mut part.resolvers))
         .try_fold(
-            authz::ResourceResolverRegistry::new(),
+            omni_authz::ResourceResolverRegistry::new(),
             |registry, register| register(registry),
         )
         .map_err(|duplicate| AssemblyError::Policies(duplicate.to_string()))?;
@@ -149,6 +149,7 @@ pub fn build_application(
         CqrsRuntimeOptions {
             event_span_attributes: event_span_attributes(),
             queue: environment.queue.clone(),
+            ..CqrsRuntimeOptions::default()
         },
     );
     let modules = Modules::new(

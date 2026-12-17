@@ -1,8 +1,8 @@
 use async_trait::async_trait;
 use billing_domain::ports::acl::platform_roles_acl::PlatformRoles;
 use billing_imports::role_access_queries::{FindUserRolesQuery, RoleAccessQueries};
-use cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use kernel::ddd::{Failure, PersistenceUnavailable, UserId};
+use omni_cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 
 const SUPER_ADMIN: &str = "super_admin";
 

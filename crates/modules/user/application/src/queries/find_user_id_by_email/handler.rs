@@ -1,6 +1,6 @@
-use cqrs::HandlerResult;
 use database::{Database, translate_database_errors};
 use kernel::ddd::UserId;
+use omni_cqrs::HandlerResult;
 use uuid::Uuid;
 
 use super::query::{FindUserIdByEmailQuery, UserIdByEmail};

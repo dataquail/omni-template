@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use authz::{BoxResolver, PolicyContribution};
-use cqrs::{Dispatcher, DuplicateSubscriptionName};
 use kernel::ports::{AppAuthz, Clock, Crypto, Mailer};
+use omni_authz::{BoxResolver, PolicyContribution};
+use omni_cqrs::{Dispatcher, DuplicateSubscriptionName};
 use organization_application::commands::OrganizationCommandGroup;
 use organization_application::policies::policies::{OrganizationResource, organization_policies};
 use organization_application::policies::resource_resolver::organization_resolver;

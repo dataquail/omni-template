@@ -1,7 +1,7 @@
-use cqrs::{AnyEvent, Defect, Failure, HandlerResult};
 use kernel::ddd::UserId;
 use kernel::ports::{Clock, Crypto, DomainEventBus};
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
+use omni_cqrs::{AnyEvent, Defect, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use user_domain::ports::repositories::user_repository::UserRepository;
 use user_domain::user::root_ops::{CreateInput, create};
 use user_domain::user::value_objects::address_value_object::AddressValueObject;

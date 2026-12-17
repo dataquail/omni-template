@@ -1,11 +1,11 @@
 use std::sync::{Arc, Mutex, PoisonError};
 
-use cqrs::{AnyEvent, Defect, Dispatcher, DispatcherOptions, handler, handlers_of};
 use kernel::ddd::{InvitationId, OrganizationId};
+use omni_cqrs::{AnyEvent, Defect, Dispatcher, DispatcherOptions, handler, handlers_of};
+use omni_unit_of_work::testing::PassThroughUnitOfWork;
 use organization_application::commands::send_invitation_email::command::SendInvitationEmailCommand;
 use organization_domain::invitation::events::{InvitationIssued, InvitationReissued};
 use pretty_assertions::assert_eq;
-use unit_of_work::testing::PassThroughUnitOfWork;
 use uuid::Uuid;
 
 use super::event_adapter::subscribe_invitation_event_adapter;
@@ -15,7 +15,7 @@ const INVITATION: InvitationId =
 const ORGANIZATION: OrganizationId =
     OrganizationId::new(Uuid::from_u128(0x2222_2222_2222_2222_2222_2222_2222_2222));
 
-cqrs::command_group! {
+omni_cqrs::command_group! {
     struct MailingCommands;
     struct MailingHandlers {
         send_invitation_email: SendInvitationEmailCommand,
@@ -26,7 +26,7 @@ type Sent = Arc<Mutex<Vec<SendInvitationEmailCommand>>>;
 
 struct Harness {
     unit_of_work: PassThroughUnitOfWork,
-    event_bus: cqrs::EventBus,
+    event_bus: omni_cqrs::EventBus,
     commands: Sent,
 }
 

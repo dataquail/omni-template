@@ -1,6 +1,6 @@
-use authz::ResolveError;
 use kernel::ddd::OrganizationId;
 use kernel::ports::AppAuthz;
+use omni_authz::ResolveError;
 use pretty_assertions::assert_eq;
 use uuid::Uuid;
 

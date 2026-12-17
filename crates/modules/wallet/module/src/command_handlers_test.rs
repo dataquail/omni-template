@@ -1,4 +1,4 @@
-use cqrs::testing::check_serializable;
+use omni_cqrs::testing::check_serializable;
 use pretty_assertions::assert_eq;
 use wallet_application::commands::WalletCommandGroup;
 use wallet_application::commands::create_wallet::command::CreateWalletCommand;

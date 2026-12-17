@@ -1,6 +1,7 @@
-use cqrs::{AnyEvent, Defect, Failure, HandlerResult};
 use kernel::ddd::{InvitationId, PersistenceUnavailable, Spec};
 use kernel::ports::{Clock, Crypto, DomainEventBus};
+use omni_cqrs::{AnyEvent, Defect, Failure, HandlerResult};
+use omni_unit_of_work::{UnitOfWork, WithUnitOfWork};
 use organization_domain::invitation::errors::InvitationMissingError;
 use organization_domain::invitation::invitation_token_value_object::{
     InvitationTokenValueObject, TOKEN_BYTES,
@@ -11,7 +12,6 @@ use organization_domain::invitation::specification::{
 };
 use organization_domain::ports::repositories::invitation_repository::InvitationRepository;
 use time::Duration;
-use unit_of_work::{UnitOfWork, WithUnitOfWork};
 
 use super::command::{InviteUserCommand, InvitedInvitationId};
 

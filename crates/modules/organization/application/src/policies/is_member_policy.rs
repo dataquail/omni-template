@@ -1,9 +1,9 @@
 use std::sync::Arc;
 
-use authz::{BoxCheck, check_fn};
 use futures::future::BoxFuture;
 use kernel::ddd::{Failure, OrganizationId, PersistenceUnavailable, UserId};
 use kernel::ports::{AppAuthz, CurrentUser};
+use omni_authz::{BoxCheck, check_fn};
 
 use crate::queries::find_organization_by_id::query::OrganizationByIdView;
 

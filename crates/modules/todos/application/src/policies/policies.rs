@@ -1,8 +1,8 @@
 use std::sync::Arc;
 
-use authz::{BoxCheck, PolicyContribution, Resource, ScopedResource, any_of};
 use kernel::ddd::OrganizationId;
 use kernel::ports::{Action, AppAuthz};
+use omni_authz::{BoxCheck, PolicyContribution, Resource, ScopedResource, any_of};
 use todos_domain::ports::acl::organization_access_acl::OrganizationAccess;
 use todos_domain::ports::acl::platform_roles_acl::PlatformRoles;
 

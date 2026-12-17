@@ -10,19 +10,15 @@ publish.workspace = true
 workspace = true
 
 [features]
-application = ["dep:async-trait", "dep:authz", "dep:cqrs"]
-testing = []
+application = ["dep:async-trait", "dep:omni-authz", "dep:omni-cqrs", "omni-ddd/mailer"]
+testing = ["omni-ddd/testing"]
 
 [dependencies]
 async-trait = { workspace = true, optional = true }
-authz = { path = "../libs/authz", optional = true }
-cqrs = { path = "../libs/cqrs", optional = true }
-cqrs-core = { path = "../libs/cqrs-core" }
-serde.workspace = true
+omni-authz = { workspace = true, optional = true }
+omni-cqrs = { workspace = true, optional = true }
+omni-ddd.workspace = true
 thiserror.workspace = true
-time.workspace = true
-unit-of-work-core = { path = "../libs/unit-of-work-core" }
-uuid.workspace = true
 
 [dev-dependencies]
 pretty_assertions.workspace = true

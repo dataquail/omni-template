@@ -1,6 +1,6 @@
 use async_trait::async_trait;
-use cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use kernel::ddd::{Failure, PersistenceUnavailable, UserId};
+use omni_cqrs::{Dispatcher, Group, InGroup, SubsetOf};
 use organization_domain::ports::acl::platform_roles_acl::PlatformRoles;
 use organization_imports::role_access_queries::{FindUserRolesQuery, RoleAccessQueries};
 
