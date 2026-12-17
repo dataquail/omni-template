@@ -119,8 +119,8 @@ Exit: `pnpm test:acceptance` passes against the native binary as well as the Wor
       answers each request through the production router in memory. Authentication,
       authorization and the contract error mapping are therefore the production ones, not the
       buses called directly.
-- [x] `cli` (`org`): clap derive, the TS command surface (`auth login [--with-token] | status |
-  logout`, `orgs list`, `todos list | create | complete | remove`, `config set-org`),
+- [x] `cli` (`org`): clap derive and the TS command surface: `auth login`, `auth status`,
+      `auth logout`, `orgs list`, `todos list|create|complete|remove`, `config set-org`, plus
       `--json`, `--transport http | in-process`. Device-flow sign-in speaks the server's own
       `cliAuth` grant (the TS CLI's wire), not `openidconnect`: the server is the CLI's
       authority and issues the `pat_` token; the OIDC issuer is never the CLI's peer.
