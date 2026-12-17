@@ -277,11 +277,11 @@ bytes is the driver's parameter-encoding buffer (ToSql) and url parses DATABASE_
 config — both are the driver's own vocabulary, not a new concern. cqrs-core and unit-of-work-core \
 (serde + thiserror only) name the Failure and PersistenceUnavailable that translate_database_errors \
 turns a DatabaseFailure into, so a query in an application crate translates without platform-infra. \
-In a Worker (wasm32) deadpool's generic pool holds the clients the platform connects (ADR-0043)."""
+deadpool's generic pool holds clients a `Connect` opens: its `sockets` feature opens them over tokio \
+(with rustls), and without it the host hands one in — the runtime crate decides which (ADR-0045)."""
 workspace = ["cqrs-core", "unit-of-work-core"]
 external = [
   "tokio-postgres",
-  "deadpool-postgres",
   "deadpool",
   "tokio-postgres-rustls",
   "rustls",
@@ -316,9 +316,10 @@ path = "crates/platform-infra"
 package = "platform-infra"
 message = """
 platform-infra (= globals/infrastructure) holds the shared adapters and framework glue a \
-composition root wires. It names the kernel, the libraries, database and contracts, and the \
-runtime/HTTP/telemetry/crypto externals — never a module: a module is reached through app."""
-workspace = ["kernel", "cqrs", "unit-of-work", "authz", "database", "contracts"]
+composition root wires. It names the kernel, the libraries, database, contracts and runtime (whose \
+host seams it re-exports), and the HTTP/telemetry/crypto externals — never a module: a module is \
+reached through app."""
+workspace = ["kernel", "cqrs", "unit-of-work", "authz", "database", "contracts", "runtime"]
 external = [
   "axum",
   "tower",
@@ -341,12 +342,42 @@ external = [
   "sha2",
   "subtle",
   "base64",
-  "rand",
   "reqwest",
   "url",
 ]
 dev_external = ["pretty_assertions"]
 probe = { path = "crates/platform-infra", dependency = "todos-domain" }
+
+[[crate]]
+id = "runtime"
+path = "crates/runtime"
+package = "runtime"
+message = """
+runtime owns every difference between the hosts (ADR-0045): spawning and background work, the \
+clock and randomness, outbound HTTP (reqwest in a process, fetch in a Worker) and how a database \
+connection is acquired (tokio's sockets, or a socket to Hyperdrive). It is the one crate besides \
+the Worker whose code and dependencies may differ by target (target-cfg-only-in-runtime). It names \
+database (for its Connect seam) and the kernel (for the Clock and Crypto ports) — never the \
+libraries, a module or the application, so every crate above it can lean on it."""
+workspace = ["database", "kernel"]
+external = [
+  "async-trait",
+  "futures",
+  "http",
+  "http-body-util",
+  "rand",
+  "thiserror",
+  "time",
+  "tracing",
+  "reqwest",
+  "tokio",
+  "tokio-postgres",
+  "getrandom",
+  "uuid",
+  "worker",
+]
+dev_external = ["pretty_assertions", "axum"]
+probe = { path = "crates/runtime", dependency = "cqrs" }
 
 [[crate]]
 id = "app"
@@ -368,12 +399,12 @@ package = "platform-worker"
 message = """
 platform-worker is the production entrypoint, a Cloudflare Worker (ADR-0043): workers-rs serving \
 app's router, the queue consumer and the crons, one application per invocation. It names app, \
-platform-infra, jobs, database, cqrs (the envelope a queue carries) and the driver, since it opens \
-the connections the database crate pools inside a Worker — never a module directly."""
-workspace = ["app", "platform-infra", "jobs", "database", "cqrs"]
+platform-infra, jobs, database, cqrs (the envelope a queue carries) and runtime (the fetch client \
+and the Hyperdrive connection) — never a module directly."""
+workspace = ["app", "platform-infra", "jobs", "database", "cqrs", "runtime"]
 external = [
-  "worker", "tokio-postgres", "axum", "http", "http-body-util", "tower-service", "async-trait", "futures",
-  "serde_json", "tracing", "tracing-subscriber", "getrandom", "time", "uuid", "url",
+  "worker", "axum", "http", "tower-service", "async-trait", "futures",
+  "serde_json", "tracing", "tracing-subscriber", "time", "uuid", "url",
 ]
 probe = { path = "crates/platform-worker", dependency = "todos-module" }
 
@@ -1110,6 +1141,20 @@ No `unsafe`, ever (ADR-0041): not a block, fn, impl, trait or extern, not in a t
 macro. The workspace lint forbids it at compile time and every crate root repeats \
 #![forbid(unsafe_code)]; this rule reads every file, so a crate that dropped both is still caught."""
 probe = { path = "crates/platform-worker/src/lib.rs", source = "#![forbid(unsafe_code)]\npub fn f() { unsafe {} }\n" }
+
+[[members]]
+id = "target-cfg-only-in-runtime"
+check = "target-cfg"
+paths = ["crates/**", "xtask/src/**"]
+except = ["crates/runtime/**", "crates/platform-worker/**"]
+predicates = ["target_arch", "target_family", "target_os", "target_env"]
+message = """
+A host difference lives in the runtime crate (ADR-0045), the one place — with the Worker itself — \
+where code or a Cargo.toml may say `cfg(target_arch ..)`. Anywhere else, take the seam the runtime \
+crate offers (ExecutionContext, detached, outbound_http_client, connect_database, SystemClock, \
+SystemCrypto); a library that needs a host capability exposes it as a cargo feature or an injected \
+seam (database's `sockets`, unit-of-work's AfterCommitRunner) and lets the runtime crate choose."""
+probe = { path = "crates/database/src/lib.rs", source = "#![forbid(unsafe_code)]\n#[cfg(target_arch = \"wasm32\")]\npub fn f() {}\n" }
 
 [[members]]
 id = "domain-no-panics"

@@ -69,7 +69,8 @@ impl CqrsRuntime {
         let unit_of_work = make_durable_unit_of_work(
             TransactionDriverLive::new(database.clone()),
             transport.clone(),
-        );
+        )
+        .run_after_commit_with(Arc::new(|work| Box::pin(runtime::detached(work))));
         let unhandled_failures = make_unhandled_failures();
         let event_bus = unit_of_work
             .event_bus_builder()

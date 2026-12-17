@@ -1,22 +1,12 @@
 use std::future::Future;
-#[cfg(not(target_arch = "wasm32"))]
-use std::str::FromStr;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 
-#[cfg(not(target_arch = "wasm32"))]
-use deadpool_postgres::{Manager, ManagerConfig, RecyclingMethod, Runtime};
-#[cfg(not(target_arch = "wasm32"))]
-use tokio_postgres::NoTls;
 use tokio_postgres::Row;
-#[cfg(not(target_arch = "wasm32"))]
-use tokio_postgres::config::SslMode;
 use tokio_postgres::types::{ToSql, Type};
 
 use crate::config::{Config, PoolSettings, StatementMode};
-#[cfg(target_arch = "wasm32")]
-use crate::connection::Connect;
-use crate::connection::{Pool, Pooled, prepare};
+use crate::connection::{Connect, Manager, Pool, Pooled};
 use crate::decode::{FromRow, decode_all, decode_exactly_one, decode_first};
 use crate::error::{DatabaseDefect, DatabaseFailure, map_pool_error, map_sql_error};
 use crate::params::SqlParam;
@@ -51,63 +41,44 @@ enum Outcome {
 }
 
 impl Database {
-    /// Builds the pool. No connection is opened until the first statement.
-    #[cfg(not(target_arch = "wasm32"))]
+    /// A pool over tokio's sockets, at most `max_connections` of them. No connection is opened
+    /// until the first statement.
+    #[cfg(feature = "sockets")]
     pub fn connect(config: &Config) -> Result<Self, DatabaseFailure> {
         let settings = config.pool_settings();
-        let mut pg_config = tokio_postgres::Config::from_str(&config.driver_url())
-            .map_err(|error| DatabaseDefect::caused_by("the database URL does not parse", error))?;
-        pg_config.connect_timeout(settings.connect_timeout);
-
-        let manager_config = ManagerConfig {
-            recycling_method: RecyclingMethod::Fast,
-        };
-
-        let manager = if settings.verify_certificates {
-            pg_config.ssl_mode(SslMode::Require);
-            Manager::from_config(pg_config, tls_connector()?, manager_config)
-        } else {
-            pg_config.ssl_mode(SslMode::Disable);
-            Manager::from_config(pg_config, NoTls, manager_config)
-        };
-
-        let pool = Pool::builder(manager)
+        let connect = Arc::new(crate::sockets::SocketConnect::new(config)?);
+        let pool = Pool::builder(Manager { connect })
             .max_size(settings.max_connections)
-            .runtime(Runtime::Tokio1)
+            .runtime(deadpool::Runtime::Tokio1)
             .wait_timeout(Some(settings.checkout_timeout))
             .create_timeout(Some(settings.connect_timeout))
             .build()
             .map_err(|error| DatabaseDefect::caused_by("the pool does not build", error))?;
-
-        Ok(Self {
-            inner: Arc::new(Inner {
-                id: NEXT_DATABASE_ID.fetch_add(1, Ordering::Relaxed),
-                pool,
-                settings,
-            }),
-        })
+        Ok(Self::over(pool, settings))
     }
 
-    /// A pool over clients the platform connects, at most `max_connections` of them. No
-    /// connection is opened until the first statement.
-    #[cfg(target_arch = "wasm32")]
+    /// A pool over clients the host connects, at most `max_connections` of them. No connection
+    /// is opened until the first statement.
     pub fn connect_with(
         config: &Config,
         connect: Arc<dyn Connect>,
     ) -> Result<Self, DatabaseFailure> {
         let settings = config.pool_settings();
-        let pool = Pool::builder(crate::connection::Manager { connect })
+        let pool = Pool::builder(Manager { connect })
             .max_size(settings.max_connections)
             .build()
             .map_err(|error| DatabaseDefect::caused_by("the pool does not build", error))?;
+        Ok(Self::over(pool, settings))
+    }
 
-        Ok(Self {
+    fn over(pool: Pool, settings: PoolSettings) -> Self {
+        Self {
             inner: Arc::new(Inner {
                 id: NEXT_DATABASE_ID.fetch_add(1, Ordering::Relaxed),
                 pool,
                 settings,
             }),
-        })
+        }
     }
 
     pub fn settings(&self) -> &PoolSettings {
@@ -273,7 +244,7 @@ async fn execute(
     match mode {
         StatementMode::Cached => {
             let types: Vec<Type> = params.iter().map(|param| param.pg_type()).collect();
-            let prepared = prepare(client, sql, &types).await?;
+            let prepared = client.prepare_cached(sql, &types).await?;
             let values: Vec<&(dyn ToSql + Sync)> = params
                 .iter()
                 .map(|param| *param as &(dyn ToSql + Sync))
@@ -302,21 +273,4 @@ async fn execute(
             client.query_typed(sql, &typed).await.map(Outcome::Rows)
         }
     }
-}
-
-#[cfg(not(target_arch = "wasm32"))]
-fn tls_connector() -> Result<tokio_postgres_rustls::MakeRustlsConnect, DatabaseFailure> {
-    let roots = rustls::RootCertStore {
-        roots: webpki_roots::TLS_SERVER_ROOTS.to_vec(),
-    };
-
-    let config = rustls::ClientConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
-    ))
-    .with_safe_default_protocol_versions()
-    .map_err(|error| DatabaseDefect::caused_by("TLS does not configure", error))?
-    .with_root_certificates(roots)
-    .with_no_client_auth();
-
-    Ok(tokio_postgres_rustls::MakeRustlsConnect::new(config))
 }

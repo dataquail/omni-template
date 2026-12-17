@@ -3,7 +3,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use pretty_assertions::assert_eq;
 
-use crate::runtime::ExecutionContext;
+use crate::ExecutionContext;
 
 #[tokio::test]
 async fn runs_the_work_without_the_caller_awaiting_it() {

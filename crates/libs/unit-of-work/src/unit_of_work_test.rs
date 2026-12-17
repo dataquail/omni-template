@@ -11,8 +11,8 @@ use crate::test_fixtures::{
 };
 use crate::testing::{DriverCall, FailingDriver, PassThroughUnitOfWork};
 use crate::{
-    EventDispatchedOutsideUnitOfWork, PersistenceUnavailable, RunError, TransactionFailed,
-    UnitOfWork, WithUnitOfWork, ambient_handle, in_unit_of_work,
+    AfterCommitRunner, EventDispatchedOutsideUnitOfWork, PersistenceUnavailable, RunError,
+    TransactionFailed, UnitOfWork, WithUnitOfWork, ambient_handle, in_unit_of_work,
 };
 
 #[tokio::test]
@@ -301,7 +301,47 @@ async fn an_immediate_subscribers_failure_rolls_the_publisher_back() {
 }
 
 #[tokio::test]
-async fn finishes_the_after_commit_work_even_when_the_caller_goes_away_partway_through() {
+async fn a_detaching_runner_finishes_the_after_commit_work_even_when_the_caller_goes_away() {
+    let detach: AfterCommitRunner = Arc::new(|drain| {
+        Box::pin(async move {
+            tokio::spawn(drain).await.expect("the reactions ran");
+        })
+    });
+    let uow = PassThroughUnitOfWork::new()
+        .unit_of_work()
+        .run_after_commit_with(detach);
+    let bus = uow.event_bus_builder().build();
+    let reacting = Arc::new(Notify::new());
+    let reacted = Arc::new(AtomicBool::new(false));
+    let (started, finished) = (Arc::clone(&reacting), Arc::clone(&reacted));
+    bus.subscribe_after_commit("slow", move |_: Buffered| {
+        let (started, finished) = (Arc::clone(&started), Arc::clone(&finished));
+        async move {
+            started.notify_one();
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            finished.store(true, Ordering::SeqCst);
+            Ok(())
+        }
+    })
+    .expect("subscribed");
+    let caller_uow = uow.clone();
+    let caller = tokio::spawn(async move {
+        let _: UseCaseResult<()> = caller_uow
+            .with_unit_of_work(async {
+                bus.dispatch(vec![buffered("a")])
+                    .await
+                    .map_err(Failure::Defect)
+            })
+            .await;
+    });
+    reacting.notified().await;
+    caller.abort();
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    assert!(reacted.load(Ordering::SeqCst));
+}
+
+#[tokio::test]
+async fn by_default_the_after_commit_work_runs_in_the_callers_task_and_goes_with_it() {
     let uow = PassThroughUnitOfWork::new();
     let bus = uow.event_bus();
     let reacting = Arc::new(Notify::new());
@@ -330,7 +370,7 @@ async fn finishes_the_after_commit_work_even_when_the_caller_goes_away_partway_t
     reacting.notified().await;
     caller.abort();
     tokio::time::sleep(Duration::from_millis(150)).await;
-    assert!(reacted.load(Ordering::SeqCst));
+    assert!(!reacted.load(Ordering::SeqCst));
 }
 
 #[tokio::test]

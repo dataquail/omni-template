@@ -8,7 +8,10 @@ use crate::manifest::{
     SurfaceRule,
 };
 use crate::pattern::{Captures, render};
-use crate::syntax::{Site, async_fns, attributes, banned_calls, line_of, unsafe_lines};
+use crate::syntax::{
+    Site, async_fns, attributes, banned_calls, ident_lines, line_of, manifest_cfg_lines,
+    unsafe_lines,
+};
 use crate::tree::is_test_file;
 
 pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Box<dyn Rule>>) {
@@ -36,6 +39,7 @@ pub fn compile(manifest: &Manifest, errors: &mut Vec<String>, rules: &mut Vec<Bo
             MembersCheck::MaxLines if rule.max_lines.is_none() => Some("max_lines"),
             MembersCheck::AttributesOnly if rule.attributes.is_empty() => Some("attributes"),
             MembersCheck::RootsOnly if rule.roots.is_empty() => Some("roots"),
+            MembersCheck::TargetCfg if rule.predicates.is_empty() => Some("predicates"),
             _ => None,
         };
         if let Some(field) = missing {
@@ -397,6 +401,34 @@ impl Members {
             })
             .collect()
     }
+
+    /// Every selected Rust file and Cargo.toml, tests included.
+    fn cfg_files<'a>(&'a self, cx: &'a Cx<'_>) -> impl Iterator<Item = (&'a str, &'a str)> + 'a {
+        cx.tree.files.iter().filter_map(move |(path, text)| {
+            let kind = path.ends_with(".rs") || path.ends_with("/Cargo.toml");
+            (kind && self.selector.captures(path).is_some())
+                .then_some((path.as_str(), text.as_str()))
+        })
+    }
+
+    fn check_target_cfg(&self, cx: &Cx<'_>, out: &mut Vec<Finding>) {
+        for (path, text) in self.cfg_files(cx) {
+            let sites = if path.ends_with(".rs") {
+                ident_lines(text, &self.rule.predicates)
+            } else {
+                manifest_cfg_lines(text, &self.rule.predicates)
+            };
+            for site in sites {
+                out.push(finding(
+                    &self.rule.id,
+                    &self.rule.message,
+                    path,
+                    site.line,
+                    format!("`cfg({} ..)` is not allowed here", site.name),
+                ));
+            }
+        }
+    }
 }
 
 impl Rule for Members {
@@ -409,6 +441,10 @@ impl Rule for Members {
     }
 
     fn check(&self, cx: &Cx<'_>, out: &mut Vec<Finding>) {
+        if self.rule.check == MembersCheck::TargetCfg {
+            self.check_target_cfg(cx, out);
+            return;
+        }
         let skip_tests = self.rule.check != MembersCheck::NoUnsafe;
         for (path, file, captures) in selected(cx, &self.selector, skip_tests) {
             let sites = match self.rule.check {
@@ -437,6 +473,7 @@ impl Rule for Members {
                 MembersCheck::BannedCalls => {
                     banned_calls(file, &self.rule.methods, &self.rule.macros)
                 }
+                MembersCheck::TargetCfg => Vec::new(),
                 MembersCheck::NoAsync => async_fns(file)
                     .into_iter()
                     .map(|mut site| {
@@ -462,6 +499,9 @@ impl Rule for Members {
     }
 
     fn selects(&self, cx: &Cx<'_>) -> bool {
+        if self.rule.check == MembersCheck::TargetCfg {
+            return self.cfg_files(cx).next().is_some();
+        }
         selected(
             cx,
             &self.selector,

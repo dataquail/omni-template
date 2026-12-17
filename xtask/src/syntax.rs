@@ -498,6 +498,50 @@ pub fn unsafe_lines(text: &str) -> Vec<usize> {
     out
 }
 
+/// Each identifier in `wanted` that `text` names, with its line, read as tokens so macro bodies
+/// count and comments and strings do not.
+pub fn ident_lines(text: &str, wanted: &[String]) -> Vec<Site> {
+    fn walk(stream: TokenStream, wanted: &[String], out: &mut Vec<Site>) {
+        for token in stream {
+            match token {
+                TokenTree::Ident(ident) if wanted.iter().any(|name| ident == name) => {
+                    out.push(Site {
+                        name: ident.to_string(),
+                        line: line_of(ident.span()),
+                    });
+                }
+                TokenTree::Group(group) => walk(group.stream(), wanted, out),
+                _ => {}
+            }
+        }
+    }
+    let mut out = Vec::new();
+    if let Ok(stream) = text.parse::<TokenStream>() {
+        walk(stream, wanted, &mut out);
+    }
+    out
+}
+
+/// Each Cargo.toml line outside a comment whose `cfg(..)` names one of `wanted`.
+pub fn manifest_cfg_lines(text: &str, wanted: &[String]) -> Vec<Site> {
+    text.lines()
+        .enumerate()
+        .filter_map(|(index, line)| {
+            let code = line.split('#').next().unwrap_or_default();
+            let cfg = code
+                .find("cfg(")
+                .map(|at| code.get(at..).unwrap_or_default())?;
+            wanted
+                .iter()
+                .find(|name| cfg.contains(name.as_str()))
+                .map(|name| Site {
+                    name: name.clone(),
+                    line: index + 1,
+                })
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

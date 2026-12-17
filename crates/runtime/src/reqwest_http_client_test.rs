@@ -4,7 +4,7 @@ use axum::response::Redirect;
 use axum::routing::{get, post};
 use pretty_assertions::assert_eq;
 
-use crate::runtime::{HttpClient, ReqwestHttpClient};
+use crate::{HttpClient, ReqwestHttpClient};
 
 async fn issuer() -> String {
     let app = Router::new()

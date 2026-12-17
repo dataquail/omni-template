@@ -1,3 +1,5 @@
+#![cfg(feature = "testing")]
+
 use pretty_assertions::assert_eq;
 
 use crate::migrator::{

@@ -63,14 +63,14 @@ impl Config {
         }
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(feature = "testing")]
     pub(crate) fn database_name(&self) -> Option<String> {
         Url::parse(&self.url)
             .ok()
             .map(|url| url.path().trim_start_matches('/').to_owned())
     }
 
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(feature = "testing")]
     pub(crate) fn with_database_name(&self, name: &str) -> Self {
         let mut config = self.clone();
         if let Ok(mut url) = Url::parse(&self.url) {
@@ -81,7 +81,7 @@ impl Config {
     }
 
     /// The URL without `sslmode`: tokio-postgres refuses `verify-ca`/`verify-full`, and TLS is chosen by `ssl`.
-    #[cfg(not(target_arch = "wasm32"))]
+    #[cfg(feature = "sockets")]
     pub(crate) fn driver_url(&self) -> String {
         let Ok(mut url) = Url::parse(&self.url) else {
             return self.url.clone();

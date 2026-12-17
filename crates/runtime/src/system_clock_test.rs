@@ -1,7 +1,7 @@
 use kernel::ports::Clock;
 use time::{Duration, OffsetDateTime};
 
-use crate::runtime::SystemClock;
+use crate::SystemClock;
 
 #[test]
 fn reads_the_current_instant_in_utc() {

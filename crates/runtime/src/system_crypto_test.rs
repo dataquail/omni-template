@@ -1,7 +1,7 @@
 use kernel::ports::Crypto;
 use uuid::{Variant, Version};
 
-use crate::runtime::SystemCrypto;
+use crate::SystemCrypto;
 
 #[test]
 fn answers_as_many_bytes_as_asked_and_different_bytes_each_call() {

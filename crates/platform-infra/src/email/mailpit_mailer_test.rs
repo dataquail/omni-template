@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 use url::Url;
 
 use crate::email::MailpitMailer;
-use crate::runtime::ReqwestHttpClient;
+use crate::runtime::outbound_http_client;
 
 type Received = Arc<Mutex<Vec<(String, Value)>>>;
 
@@ -45,7 +45,7 @@ fn message() -> MailMessage {
 
 fn mailer(url: &Url) -> MailpitMailer {
     MailpitMailer::new(
-        Arc::new(ReqwestHttpClient::new().unwrap()),
+        outbound_http_client().unwrap(),
         url,
         "noreply@example.com",
         "Example",

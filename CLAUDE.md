@@ -27,6 +27,7 @@ omni-template: an owned starter a software factory extends (ADR-0044); the plan 
 | `libs/{cqrs,unit-of-work,authz}` (+ `-core`) | the typed bus, the unit of work with durable after-commit events, the policy DSL                              |
 | `kernel`                                     | shared ids, the specification kit, the event vocabulary, cross-cutting ports                                  |
 | `platform-infra`                             | config, transaction driver, outbox/delivery/queue, auth, mailers, HTTP helpers, tracing                       |
+| `runtime`                                    | every host difference (ADR-0045): background work, clock, randomness, outbound HTTP, database connections     |
 | `database`                                   | the Postgres client, row decoding, `migrations/*.sql` and the migrator bin; the only crate naming the driver  |
 | `contracts`                                  | the Rust mirror of `packages/contracts`' wire types, pinned by golden fixtures                                |
 | `jobs`                                       | cron jobs (session purge), run by the Worker's `scheduled` handler                                            |

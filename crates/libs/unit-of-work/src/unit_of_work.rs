@@ -20,6 +20,11 @@ use crate::transaction_driver::{Erased, ErasedDriver, ErasedHandle, TransactionD
 
 type Deferred = Box<dyn FnOnce() -> BoxFuture<'static, ()> + Send>;
 
+/// Runs the after-commit reactions once the work is durable. The default runs them inline; a host
+/// with a runtime detaches them, so a caller that goes away does not take its reactions with it.
+pub type AfterCommitRunner =
+    Arc<dyn Fn(BoxFuture<'static, ()>) -> BoxFuture<'static, ()> + Send + Sync>;
+
 struct Scope {
     driver: Arc<dyn ErasedDriver>,
     handle: ErasedHandle,
@@ -101,6 +106,7 @@ enum Mode {
 struct Inner {
     driver: Arc<dyn ErasedDriver>,
     mode: Mode,
+    after_commit: Option<AfterCommitRunner>,
 }
 
 /// The atomicity boundary a write-side use case declares once. Re-entrant: a run inside an open
@@ -139,6 +145,18 @@ impl UnitOfWork {
             inner: Arc::new(Inner {
                 driver: Arc::new(Erased(driver)),
                 mode,
+                after_commit: None,
+            }),
+        }
+    }
+
+    /// The same boundary, its after-commit reactions run through `runner`.
+    pub fn run_after_commit_with(self, runner: AfterCommitRunner) -> Self {
+        Self {
+            inner: Arc::new(Inner {
+                driver: Arc::clone(&self.inner.driver),
+                mode: self.inner.mode.clone(),
+                after_commit: Some(runner),
             }),
         }
     }
@@ -264,7 +282,7 @@ impl UnitOfWork {
         };
         if result.is_ok() {
             let deferred = std::mem::take(&mut *scope.deferred());
-            run_after_commit(deferred).await;
+            run_after_commit(self.inner.after_commit.as_ref(), deferred).await;
         }
         result
     }
@@ -324,29 +342,18 @@ async fn undo_savepoint(scope: &Scope, depth: usize, buffered_on_entry: usize) {
     }
 }
 
-/// The work is already durable, so a caller that goes away must not take its reactions with it:
-/// they run on a task of their own, which also puts them outside the committed scope.
-#[cfg(not(target_arch = "wasm32"))]
-async fn run_after_commit(deferred: Vec<Deferred>) {
+async fn run_after_commit(runner: Option<&AfterCommitRunner>, deferred: Vec<Deferred>) {
     if deferred.is_empty() {
         return;
     }
-    let drained = tokio::spawn(async move {
-        for drain in deferred {
-            drain().await;
+    let drain: BoxFuture<'static, ()> = Box::pin(async move {
+        for reaction in deferred {
+            reaction().await;
         }
     });
-    if let Err(error) = drained.await {
-        tracing::error!(%error, "running after-commit reactions failed");
-    }
-}
-
-/// A Worker has no runtime to spawn on, and workerd never cancels an invocation's future when
-/// its caller hangs up, so the reactions run inline, still outside the committed scope.
-#[cfg(target_arch = "wasm32")]
-async fn run_after_commit(deferred: Vec<Deferred>) {
-    for drain in deferred {
-        drain().await;
+    match runner {
+        Some(runner) => runner(drain).await,
+        None => drain.await,
     }
 }
 

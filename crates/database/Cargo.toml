@@ -13,32 +13,37 @@ path = "src/lib.rs"
 [[bin]]
 name = "migrate"
 path = "src/bin/migrate.rs"
+required-features = ["sockets"]
+
+# The host picks how connections are opened (the runtime crate, ADR-0045): `sockets` is tokio's
+# own TCP and TLS in a process; without it the host hands in a `Connect` (a Worker's socket).
+[features]
+sockets = [
+  "tokio-postgres/runtime",
+  "deadpool/rt_tokio_1",
+  "tokio/full",
+  "dep:rustls",
+  "dep:tokio-postgres-rustls",
+  "dep:webpki-roots",
+]
+testing = ["sockets"]
 
 [dependencies]
 cqrs-core = { path = "../libs/cqrs-core" }
 unit-of-work-core = { path = "../libs/unit-of-work-core" }
 bytes = { workspace = true }
+deadpool = { workspace = true }
+rustls = { workspace = true, optional = true }
 serde = { workspace = true }
 serde_json = { workspace = true }
 thiserror = { workspace = true }
 time = { workspace = true }
 tokio = { workspace = true }
+tokio-postgres = { workspace = true }
+tokio-postgres-rustls = { workspace = true, optional = true }
 url = { workspace = true }
 uuid = { workspace = true }
-
-# Natively: the pool, TLS to the origin, and tokio's full runtime (sockets, the migrator's `main`).
-[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
-deadpool-postgres = { workspace = true }
-rustls = { workspace = true }
-tokio = { workspace = true, features = ["full"] }
-tokio-postgres = { workspace = true }
-tokio-postgres-rustls = { workspace = true }
-webpki-roots = { workspace = true }
-
-# In a Worker: the driver without its socket runtime; the platform hands in connected clients.
-[target.'cfg(target_arch = "wasm32")'.dependencies]
-deadpool = { version = "=0.13.1", default-features = false, features = ["managed"] }
-tokio-postgres = { version = "=0.7.18", default-features = false, features = ["with-uuid-1", "with-time-0_3", "with-serde_json-1", "js"] }
+webpki-roots = { workspace = true, optional = true }
 
 [dev-dependencies]
 pretty_assertions = { workspace = true }
