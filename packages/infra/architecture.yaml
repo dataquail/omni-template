@@ -20,10 +20,11 @@ surface:
     except: ["**/vitest.config.ts", "~/infra/alchemy.run.ts"]
 imports:
   message: >-
-    @org/infra describes infrastructure and runs none of the application. It names Alchemy and
-    effect, and never the server, the database kernel or any other package — a resource that
-    needs application code takes it as a Worker entrypoint the stack points at, not as an import.
-  external: [alchemy, effect]
+    @org/infra describes infrastructure and runs none of the application. It names Alchemy, its
+    Cloudflare and Neon providers, and effect, and never the server, the database kernel or any
+    other package — a resource that needs application code takes it as a Worker entrypoint the
+    stack points at, not as an import.
+  external: [alchemy, "@alchemy.run/cloudflare", "@alchemy.run/neon", effect]
   allow: ["~/infra/**"]
 importedBy:
   message: >-
@@ -83,5 +84,5 @@ children:
           message: >-
             A smoke test deploys the stack locally through Alchemy's test harness, so it names
             Alchemy, effect and the vitest runner, and reaches the stack it boots.
-          external: [alchemy, effect, "@effect/vitest"]
+          external: ["@alchemy.run/test", effect, "@effect/vitest"]
           allow: ["~/infra/**"]
