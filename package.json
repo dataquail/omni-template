@@ -82,7 +82,7 @@
     "@goodbones/cli": "0.1.0-beta.20",
     "@goodbones/core": "0.1.0-beta.17",
     "@goodbones/oxlint": "0.1.0-beta.20",
-    "@goodbones/typescript": "0.1.0-beta.18",
+    "@goodbones/typescript": "0.1.0-beta.20",
     "@oxlint/plugins": "1.88.0",
     "@types/node": "^25.9.4",
     "@typescript-eslint/parser": "^8.71.1",
