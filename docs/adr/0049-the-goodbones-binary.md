@@ -46,7 +46,8 @@ nothing else. Removing the plugin alone would have removed the policy from the h
   builds no workaround:
   - `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files under `packages/`, which are not walked
     ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Tracked today:
-    `packages/components/postcss.config.mjs` and `packages/web/src/app.d.ts`.
+    `packages/web/src/app.d.ts`, and `packages/components/postcss.config.mjs`, which oxlint ignored
+    already.
   - The imports, members and exports of a `.svelte` file whose `<script>` tag has a `>` inside an
     attribute ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). None today.
   - Folders named `build`, `dist`, `coverage`, `.next` or `storybook-static`, at any depth

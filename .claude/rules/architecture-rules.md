@@ -433,7 +433,8 @@ fixes belong to goodbones, so do not work around them here.
 - **JavaScript and declaration files.** `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files are
   not walked, so no rule holds them and a closed folder does not refuse them
   ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Write TypeScript. Two are
-  tracked today: `packages/components/postcss.config.mjs` and `packages/web/src/app.d.ts`.
+  tracked today: `packages/web/src/app.d.ts`, and `packages/components/postcss.config.mjs`, which
+  oxlint ignores too, so the plugin never judged it.
 - **A `.svelte` file whose `<script>` tag has a `>` inside an attribute**, such as
   `generics="Row extends Record<string, unknown>"`. Its imports, members and exports are not
   read ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). No component has one today.
