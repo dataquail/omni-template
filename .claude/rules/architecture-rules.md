@@ -1,47 +1,45 @@
 # Rule: architecture rules (the manifest)
 
 **Scope:** the whole repo — read before adding, changing, or removing an architectural check.
-**Backing ADRs:** 0008 (architecture enforcement), 0025 (oxlint as the linter), 0027 (architecture rules as configuration), 0028 (the manifest), 0029 (the engine as a dependency), 0030 (surfaces, graph rules and ratchets), 0031 (the manifest as YAML, one file per package), 0033 (campaigns), 0042 (the Rust workspace's enforcement).
+**Backing ADRs:** 0008 (architecture enforcement), 0025 (oxlint as the linter), 0027 (architecture rules as configuration), 0028 (the manifest), 0029 (the engine as a dependency), 0030 (surfaces, graph rules and ratchets), 0031 (the manifest as YAML, one file per package), 0033 (campaigns), 0042 (the Rust workspace's enforcement), 0049 (the goodbones binary).
 
 Two policies, one per language, neither reaching the other:
 
 | Tree                       | Policy                                                       | Engine                                | Gates                                                                                                                       |
 | -------------------------- | ------------------------------------------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages/*` (TS)          | `architecture.yaml` + `packages/<package>/architecture.yaml` | goodbones (oxlint plugin + CLI)       | `pnpm lint`, `lint:rules`, `lint:edges`, `lint:architecture`                                                                |
+| `packages/*` (TS)          | `architecture.yaml` + `packages/<package>/architecture.yaml` | the `goodbones` binary                | `pnpm lint:architecture`, `lint:edges`, `lint:rules`                                                                        |
 | `crates/`, `xtask/` (Rust) | `crates/architecture.toml`, `deny.toml`, the crate graph     | `cargo xtask arch`, cargo-deny, rustc | `pnpm lint:rust-architecture`, `lint:rust-probes` (both in `pnpm check:rust`) — see [the Rust section](#the-rust-workspace) |
 
 # The TypeScript packages (goodbones)
 
-Architectural enforcement runs inside `pnpm lint`, from one assembled manifest —
-plus the rules only a whole-repository walk can answer, which
-`pnpm lint:architecture` evaluates.
+`goodbones check packages` is the gate: one binary evaluates one assembled manifest
+over the whole tree. `pnpm lint:architecture` runs it, in the pre-commit hook, in
+`check:all` and in CI's lint job.
 
-| Where                                           | What it owns                                                                                                                      |
-| ----------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `architecture.yaml`                             | the repo-wide policy: resolve, aliases, `deny`/`exports`, `graph`, `limits`, `campaigns`, the shared `defs`, and the tree's index |
-| `packages/<package>/architecture.yaml`          | that package's node of the tree, beside its own code, with the `defs` only it uses                                                |
-| `@goodbones/{core,typescript,cli,oxlint}` (npm) | the engine: lowering, matching, the graph, the anti-vacuity guard; the TS pack (with `.svelte`); the two hosts                    |
-| `scripts/lint-rule-probes.mjs`                  | `pnpm lint:rules` — each rule id still fires on a planted violation                                                               |
-| `scripts/architecture-edges.mjs`                | `pnpm lint:edges` — the policy still refuses and allows the edges and shapes it should                                            |
-| `.architecture-campaigns/<id>.json`             | a campaign's ledger: every place its pattern still occurs, and every time the count was allowed to rise                           |
-| `scripts/lint-rules/`                           | the seven hand-rolled `local/*` AST rules that are not boundary rules                                                             |
+| Where                                       | What it owns                                                                                                                      |
+| ------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `architecture.yaml`                         | the repo-wide policy: resolve, aliases, `deny`/`exports`, `graph`, `limits`, `campaigns`, the shared `defs`, and the tree's index |
+| `packages/<package>/architecture.yaml`      | that package's node of the tree, beside its own code, with the `defs` only it uses                                                |
+| the `goodbones` binary, pinned in `prepare` | the engine: lowering, matching, the graph, the anti-vacuity guard, the TypeScript parser (with `.svelte`) and resolver            |
+| `scripts/lint-rule-probes.mjs`              | `pnpm lint:rules` — each lint rule, and each family of the policy, still fires on a planted violation                             |
+| `architecture.test.yaml`                    | `pnpm lint:edges` (`goodbones test`) — the policy still refuses and allows the edges and shapes it should                         |
+| `.architecture-campaigns/`                  | the campaigns' ledgers, when one is declared                                                                                      |
+| `scripts/lint-rules/`                       | the seven hand-rolled `local/*` AST rules that are not boundary rules                                                             |
 
-**The engine is an installed dependency, not source here.** It ships from
-`dataquail/goodbones` as independently versioned packages, each pinned to an exact
-beta in the root `package.json`: `@goodbones/core` (the manifest schema, the
-evaluators, the `Manifest` type the config is annotated with, and the fakes under
-`@goodbones/core/testing`), `@goodbones/typescript` (the language pack:
-parser-backed facts and `unrs-resolver` resolution, and the script blocks of a
-`.svelte` component), `@goodbones/oxlint` (the plugin) and `@goodbones/cli` (the
-`architecture` bin). Each host pins the core and the pack exactly, so a pack
-release reaches a host only through that host's own release. Both hosts take
-`@goodbones/campaigns` (the campaigns family) and `@goodbones/ast-grep` (the
-syntax matcher a campaign's `syntax` term and `report` anchors read through) as
-optional peers, so the root installs both, which this repo otherwise never names. Its reference
-documentation lives with it at <https://dataquail.github.io/goodbones>. This
-repo owns the **policy** — the manifest, the probes, the edge table — and nothing
-below describes the library. Changing how a rule family behaves means a release
-there, not an edit here (ADR-0029).
+**The engine is an installed binary, not source here.** `prepare` runs
+`scripts/install-goodbones.sh`, an unchanged copy of the install script goodbones
+releases, which downloads the exact version named in that line of `package.json`,
+checks its SHA-256 and puts `goodbones` and `goodbones-lsp` in `node_modules/.bin`.
+To upgrade, change that version, then run `pnpm lint:rules` and `pnpm lint:edges`,
+which is where a behaviour change in the engine shows up; Dependabot does not see it.
+`SKIP_GOODBONES=1` skips the download: CI's `setup` action sets it for every job that
+does not pass `goodbones: "true"`, so a job that runs a goodbones command must pass it
+(ADR-0049). Never run it through `npx`: it is not an npm package.
+
+Its reference documentation is at <https://dataquail.github.io/goodbones>, and
+`goodbones <verb> --help` is the authority on a verb. This repo owns the **policy** —
+the manifest, the probes, the expectations — and nothing below describes the engine.
+Changing how a rule family behaves means a release there, not an edit here (ADR-0029).
 
 **One policy, several files, one evaluation.** The manifest is a data file —
 `architecture.yaml` at the repo root; the engine discovers exactly one of
@@ -56,7 +54,7 @@ a top-level `defs`; every file's `defs` share one namespace, and a name defined
 twice is refused naming both files. Put a fragment in the narrowest file that
 covers all its users — `web-unit-test-file` and `view-file` in web's,
 `frontend-test-file` (web _and_ components) in the root. Do **not** split
-the _run_ to match: a rule fires when the checker visits the **importing** file,
+the _run_ to match: a rule fires on the **importing** file,
 so a per-package check would silently disarm every rule whose importer lives on
 the other side — the repo-wide prohibitions, which must reach every file, and
 every `importedBy`. Rules, probes, coverage and the baseline are computed on the
@@ -157,7 +155,7 @@ written), `allow`, `convention`, or `count`. `except` lists files under the node
 the entry does not apply to, so a framework's exemption is written beside the
 rule that grants it rather than in a linter override somewhere else.
 
-What this repo states with it, all under `architecture/surface`:
+What this repo states with it:
 
 - **No default exports**, at every root, except where a framework demands one —
   SvelteKit and Vite config, migrations, stories and the Storybook config, vitest
@@ -232,12 +230,6 @@ graph:
   reach: [{ name, message, from, fromNot?, to, toNot?, via? }]
 ```
 
-**Only `pnpm lint:architecture` evaluates them.** The plugin sees one file at a
-time, so it compiles and probes the graph rules — a vacuous one still refuses to
-load and fails `pnpm lint` — but never runs them. A violated graph rule fails
-`lint:architecture` alone. That asymmetry is the reason the CLI is a gate in
-`check:all` and not a mirror of the linter.
-
 - `no-cycles` covers every package. It overlaps oxlint's `import/no-cycle`, which
   stays on: the oxlint rule is per-file at editor speed, this one has a scope,
   reports each strongly connected component once with a set-stable subject, and
@@ -272,8 +264,8 @@ TS server, jobs and database packages were deleted (they had been 1042):
 tree, so imports and structure fell with its share of the denominator — not
 because a rule was weakened.
 
-The `unrestricted`/`partial` ceilings cap the tiers that say "not tightened yet"; both
-adapters check them at load. The `conformance` ceilings are covered below. The floors are the fraction of walked files each family reaches, checked
+The `unrestricted`/`partial` ceilings cap the tiers that say "not tightened yet"; they
+are checked at load. The `conformance` ceilings are covered below. The floors are the fraction of walked files each family reaches, checked
 by `lint:architecture`; set each to what `pnpm architecture:coverage` reports,
 rounded **down** to two decimals. Raise a floor when coverage rises; never lower
 one to make a red run green — the fix is a rule that reaches the files, or a file
@@ -316,70 +308,24 @@ ceilings on acknowledged debt, each line of which the conformance report names.
 
 A rule says what may never happen. A **campaign** names what the code is moving _away
 from_, ledgers every place it still occurs, and refuses to let the count rise unrecorded.
-It is declared under the top-level `campaigns` — an `id`, a `why`, a `how` (the message
-every hit carries), an `owner`, a `scope`, a `unit` (`file`, `declaration` or `match`), a
-`detect` algebra (`all`/`any`/`not` over `path`, `imports`, `exports`, `members`,
-`requires`, `content`, `syntax`, `report`, `fn`), `probes` it must fire on and stay silent
-on, a `staleAfter`, and an `onComplete`. Its findings are judged against its **ledger**,
-`.architecture-campaigns/<id>.json`, never against the baseline.
+This repo declares none today, so the manifest has no `campaigns` key; to open one, start
+from the [reference](https://dataquail.github.io/goodbones/campaigns/getting-started/introduction/).
+`pnpm lint:architecture` judges its findings against its ledger, never against the baseline;
+`pnpm architecture:campaigns` prints where it stands, `goodbones objectives clear packages`
+reconciles the ledger with the code, and `goodbones objectives concede` records why a count
+may rise.
 
-This repo declares none today; it has run two, and both closed with their pattern made
-impossible rather than merely at zero.
-
-**`lint-warnings`** ledgered every oxlint warning `pnpm lint`'s `--quiet` hid, keyed
-`file#Declaration#rule#hash(message)`. Its detector ran the lint itself, which needs a
-config without the architecture plugin — the plugin runs every report as it loads, so
-the report would otherwise run itself without end, and `extends` merges `jsPlugins` and
-cannot drop one — so `.oxlintrc.json` was split into a base and a top for the campaign's
-life and folded back when it closed. It closed with `pnpm lint` running `--deny-warnings`:
-a rule at `"warn"` now fails the lint, and a rule that does not apply is `"off"` in
-`.oxlintrc.json` with the reason beside it.
-
-**`effect-diagnostics`** (ADR-0033) ran a `report` term over a script
-printing one line per Effect language-service finding, with a regex keeping only the
-`message`-severity lines. It closed the same day with every rule it tracked raised to
-`"warning"`, and `pnpm check:effect` now fails on a finding at any severity. Since goodbones
-beta.10 a `report` term takes a list of commands, runs them concurrently and dedupes across
-their outputs, so a campaign over a per-project tool names the commands in the manifest
-rather than a fan-out script. What a `report` term costs is worth knowing: the report runs
-once per process — the CLI's one `check`, oxlint's one lint run, the editor's one session —
-and the plugin runs it as it loads, not lazily, because forking from the linter's process
-once its AST buffers are allocated fails with `ENOMEM` on a CI runner (goodbones beta.9).
-
-**The ledger is a burn-down, not a suppression list.** `entries.length` must equal
-`initial + Σ regressions.delta − fixed`, and `check` fails on:
-
-- a hit the ledger does not carry — _unrecorded growth_, printed with the campaign's
-  `how`. Fix it, or `architecture campaigns allow <id> --reason "<why>"`, which appends a
-  regression record naming the author;
-- a ledger entry the code no longer produces — _stale_. Run
-  `architecture campaigns prune <id>`, which bumps `fixed` and stamps `lastProgress`;
-- a campaign with hits and no ledger (`architecture campaigns init <id>`);
-- a **complete** campaign declared `onComplete: remove`, until it and its ledger are
-  deleted.
-
-A campaign whose `lastProgress` is older than `staleAfter` is **stalled** — a notice in
-`check` and the first thing `conformance` prints, never a failure. Roots follow the
-subcommand: `architecture campaigns prune <id> packages`.
-
-**Closing one.** Fix a finding, prune its line. When the pattern can no longer occur — for
-`effect-diagnostics`, when each rule's count reached zero and it was raised to `"warning"` in
-`tsconfig.base.json` so `check:effect` gated it; for `lint-warnings`, when `pnpm lint` fails
-on a warning — the campaign is complete, and
-`onComplete: remove` makes `check` fail until the campaign and its ledger are deleted. That
-deletion rides in the same change as the last fix, since nothing in between is green.
-
-The plugin evaluates campaigns too (`architecture/campaigns`), reporting each unledgered hit
-at its position, so the editor shows growth before `check` does; the ledgered ones are
-silent. A policy that declares no campaigns gives the rule nothing to report and nothing for
-`pnpm lint:rules` to probe; the rule id stays enabled for the next one.
+It has run two on the npm engine (ADR-0033), and both closed with their pattern made
+impossible rather than merely at zero: `lint-warnings`, when `pnpm lint` took
+`--deny-warnings`, and `effect-diagnostics`, when `pnpm check:effect` came to fail on a
+finding at any severity. Close the next one the same way, and delete the campaign and its
+ledger in the change that fixes the last finding.
 
 ## Every rule proves itself
 
 The manifest compiles to flat rules, each with a probe. Most are generated from
 the node's own path: a rule whose globs match nothing, or whose demand nothing
-could violate, fails to compile. **The plugin refuses to load if any rule fails
-its own probe.**
+could violate, fails to compile. **No verb runs if any rule fails its own probe.**
 
 A generated probe never meets a parser, so a rule about a **declaration shape**
 can pass it and read nothing. `members`, `exports` and `surface` therefore accept
@@ -394,17 +340,22 @@ that shape, then weaken the probe once and confirm the loader refuses: it report
 
 Two gates back that up, and they answer different questions:
 
-- `pnpm lint:rules` — the **wiring**: the plugin is loaded, each rule id is
-  enabled, its globs match, resolution is live. A repo-wide `deny` shares the
-  `architecture/imports` id with every allowlist, so its probe also names the
-  message it must report. 31 probes, five of them ESLint's (`linter: "eslint"`):
-  the Svelte markup rules oxlint cannot see (ADR-0036, ADR-0037).
-- `pnpm lint:edges` — the **semantics**: 37 edges with expected verdicts (24
-  refused, 13 allowed) and 5 graph shapes with expected reports. The server's 154
-  rows left with it; their Rust counterparts are `cargo xtask arch-probes`. The allowed and
-  quiet rows matter as much: a policy that refuses everything is as broken as one
-  that refuses nothing. A row that changes verdict is either a regression or a
-  decision.
+- `pnpm lint:rules` — the **wiring**: it plants each violation as a real file, so the
+  walk, the parser (a `.svelte` component's script blocks included) and the resolver all
+  take part. 31 probes: 16 judged by one `goodbones check packages --json`, matched on
+  file and rule name, ten by oxlint and five by ESLint (`linter: "eslint"`, the Svelte markup
+  rules oxlint cannot see, ADR-0036, ADR-0037). A policy that does not load fails the run;
+  it never reads as "no findings".
+- `pnpm lint:edges` — the **semantics**: `goodbones test` holds the policy to
+  `architecture.test.yaml`, 48 imports and 6 graph shapes with expected verdicts. No file
+  named there has to exist. Write each refusal with the rule that refuses it (`by`, the
+  name `check --json` prints) and the nearest legal import beside it: a policy that refuses
+  everything is as broken as one that refuses nothing. An `allowed` no rule has a say in
+  fails as `vacuous`. A row that changes verdict is either a regression or a decision.
+  Imports, exports and graph rules can be stated there; `members`, `surface` and structure
+  cannot, so those need a probe in `lint:rules`. A repo-wide `deny` is named by position
+  (`repo/deny-3`), so inserting one renumbers the rows after it.
+  The Rust counterparts are `cargo xtask arch-probes`.
 
 ## Resolution
 
@@ -427,26 +378,17 @@ would skip the edge and the deny with it.
 
 ## The CLI, and the baseline
 
-The package ships a second way to ask the same question, and the only way to ask
-the graph ones:
-
 ```
-pnpm lint:architecture              # every family, the graph rules, the coverage floors, the conformance ceilings, the baseline ratchet
+pnpm lint:architecture              # goodbones check: every family, the graph rules, the coverage floors, the conformance ceilings, the baseline ratchet
+pnpm lint:edges                     # goodbones test: what the policy is expected to allow and refuse
 pnpm architecture:baseline          # record the violations this repo carries
 pnpm architecture:explain <file>    # which rules of every family select this file, and why
 pnpm architecture:facts <file>      # what the parser read: edges, bindings, members, calls, exports
 pnpm architecture:coverage          # reach per family, and the adoption backlog
 pnpm architecture:conformance       # residue, vacancy, slack, concentration, each beside its ceiling — a measurement, never a failure
-pnpm architecture:campaigns         # the status table; init / prune / allow take the id, then the root
-pnpm exec architecture migrate      # rewrite a .mjs manifest as one architecture.yaml (done; ADR-0031)
+pnpm architecture:campaigns         # where each campaign stands
+pnpm architecture:browser           # the policy and the tree as a page, at http://127.0.0.1:4321
 ```
-
-oxlint's JS plugin API is alpha, and a policy that only one alpha host can
-evaluate has a single point of failure. The CLI is a **superset** of the plugin:
-it reads TypeScript's syntax tree where the plugin reads oxlint's, the two meet at
-the same vocabulary — a specifier, a binding, a member site, an export site — so
-both answer to the same core rather than to each other, and it adds the graph.
-Parsing is what lets it see the side-effect `import "…"` forms a regex cannot.
 
 `explain` answers "what governs this file?", which a tree answers well and a flat
 config badly. `facts` answers the other half — what those rules are evaluated
@@ -471,32 +413,25 @@ This repo carries none, and the file does not exist. Keep it that way: a finding
 from a new rule is a fix or a decision written beside the rule, not a baseline
 entry.
 
-## The plugin arrives built
+## The hook, and the editor
 
-oxlint loads plugins with a bare `import()`, and `.oxlintrc.json` names the
-package's own `@goodbones/oxlint/plugin` export. The published tarball
-carries the compiled JavaScript, so no lint command builds anything first and
-there is no local `build/` to go stale — a stale one would enforce a stale policy
-and still lint green, the same vacuity failure in a different disguise. The
-pinned version is what makes that reproducible: bump it deliberately, then run
-`pnpm lint:rules` and `pnpm lint:edges`, which is where a behaviour change in the
-engine shows up. Every `architecture/*` rule id — `imports`, `exports`,
-`members`, `structure`, `surface`, `campaigns` — must be enabled in `.oxlintrc.json`; a family
-left out runs in the CLI and not the editor, and the two adapters disagree.
+`.husky/pre-commit` runs `pnpm lint:architecture` on its own line, after `lint-staged`,
+whatever is staged: a manifest edit or a deletion can break a file nobody touched. It
+reads the working tree, not the index, so for a partly staged file CI is the authority.
 
-## What the plugin still cannot do
+`goodbones-lsp`, installed beside `goodbones`, shows the same findings in an editor.
+Point a generic LSP client at `node_modules/.bin/goodbones-lsp`; its default root is
+already `packages`. See the
+[editor setup](https://dataquail.github.io/goodbones/language-server/editors/).
 
-**A Svelte component's markup.** oxlint hands the plugin a `.svelte` file's script
-blocks, and the TypeScript pack reads the same blocks for the CLI, so every family
-reaches a component's imports, exports and declarations. Neither reads the markup:
-an element, an attribute or an expression in the template is ESLint's
-(`pnpm lint:svelte`, ADR-0036).
+## What it cannot see
 
-**Anything about the whole graph.** Cycles, orphans and transitive reach need
-every file resolved at once, which a per-file rule never has. They live in the
-`graph` section and run in `lint:architecture`; oxlint's own `import/no-cycle`
-stays enabled beside them for editor-speed feedback on the one of the three it
-can approximate, and is probed like everything else.
+**A Svelte component's markup.** goodbones reads a `.svelte` file's script blocks, so
+every family reaches a component's imports, exports and declarations. An element, an
+attribute or an expression in the template is ESLint's (`pnpm lint:svelte`, ADR-0036).
+
+oxlint's own `import/no-cycle` stays enabled beside the `no-cycles` graph rule, for
+editor-speed feedback, and is probed like everything else.
 
 # The Rust workspace
 

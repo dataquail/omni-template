@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-02
 - Amended: 2026-12-02 by [ADR-0042](0042-rust-architecture-enforcement.md) — the server's surfaces, graph rules and slack ratchet are Rust rules; the TypeScript floors and ceilings were re-measured at cutover over the packages left.
+- Amended: 2026-12-22 by [ADR-0049](0049-the-goodbones-binary.md) — `goodbones check` evaluates every family; the oxlint plugin is gone.
 
 ## Context and Problem Statement
 

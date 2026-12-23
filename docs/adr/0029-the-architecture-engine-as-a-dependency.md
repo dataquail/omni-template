@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-09-02
 - Amended: 2026-12-02 by [ADR-0042](0042-rust-architecture-enforcement.md) — goodbones governs the TypeScript packages only; the server's engine is the in-repo xtask.
+- Amended: 2026-12-22 by [ADR-0049](0049-the-goodbones-binary.md) — the engine is a released binary installed by `prepare`, not npm packages.
 
 ## Context and Problem Statement
 
