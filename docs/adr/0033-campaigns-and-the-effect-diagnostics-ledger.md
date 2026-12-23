@@ -4,6 +4,7 @@
 - Date: 2026-09-16
 - Superseded in part: 2026-09-17 — the fan-out script the detector below describes is no longer the shape a `report` term needs; since goodbones beta.10 the term takes a list of commands, runs them concurrently and dedupes across their outputs, and `check-effect-diagnostics.mjs` carries its own collector
 - Amended: 2026-12-02 by [ADR-0042](0042-rust-architecture-enforcement.md) — campaigns are a goodbones feature and cover the TypeScript packages; the Rust workspace carries no debt to ledger.
+- Amended: 2026-12-22 by [ADR-0049](0049-the-goodbones-binary.md) — the oxlint plugin is gone, and `objectives clear` / `concede` replace the campaign verbs named here.
 
 ## Context and Problem Statement
 

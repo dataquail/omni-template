@@ -1,0 +1,279 @@
+# yaml-language-server: $schema=https://dataquail.github.io/goodbones/schema/architecture-test.schema.json
+#
+# What the policy is expected to refuse and to allow, judged by its own rules: `pnpm lint:edges`.
+#
+# No file named here has to exist. A refusal names its rule, so that one refused for another reason
+# fails, and stands beside the nearest import that is legal. A row that changes verdict is either a
+# regression or a decision, and both belong in the diff.
+
+imports:
+  # Every package: no file reaches a test.
+  - name: a View importing a spec file
+    from: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    to: packages/web/features/orgs/org-picker/org-picker.view-model.test.ts
+    expect: refused
+    by: repo/deny-0
+  - name: a View importing its ViewModel, in a nested folder
+    from: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    to: packages/web/features/orgs/org-picker/org-picker.view-model.ts
+    expect: allowed
+  - name: a component importing a spec file
+    from: packages/components/primitives/button.svelte
+    to: packages/components/primitives/button.test.ts
+    expect: refused
+    by: repo/deny-0
+  - name: a component importing another component
+    from: packages/components/primitives/button.svelte
+    to: packages/components/primitives/spinner.svelte
+    expect: allowed
+
+  # Views.
+  - name: a View importing effect/Effect
+    from: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    to: node_modules/.pnpm/effect@4/node_modules/effect/dist/Effect.js
+    expect: refused
+    by: web/features/{feature}/**/*.view.svelte/deny-0
+  - name: a View reading a contract
+    from: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    to: packages/contracts/src/Policy.ts
+    expect: allowed
+  - name: a feature importing a route
+    from: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    to: packages/web/src/routes/(authed)/+layout.svelte
+    expect: refused
+    by: web/features/{feature}/**/*.view.svelte/imports
+  - name: a cross-feature import
+    from: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    to: packages/web/features/users/user-list.view-model.ts
+    expect: refused
+    by: web/features/{feature}/**/*.view.svelte/imports
+  - name: a Svelte View reading its ViewModel
+    from: packages/web/features/users/user-list.view.svelte
+    to: packages/web/features/users/user-list.view-model.ts
+    expect: allowed
+  - name: a Svelte View reaching the Model past its ViewModel
+    from: packages/web/features/users/user-list.view.svelte
+    to: packages/web/services/atom/api-atoms.shared.ts
+    expect: refused
+    by: web/features/{feature}/*.view.svelte/imports
+  - name: a Svelte View reaching the registry
+    from: packages/web/features/users/user-list.view.svelte
+    to: packages/web/services/bridge/registry-context.ts
+    expect: refused
+    by: web/features/{feature}/*.view.svelte/imports
+  - name: a Svelte View reading through the bridge
+    from: packages/web/features/users/user-list.view.svelte
+    to: packages/web/services/bridge/atom-bridge.svelte.ts
+    expect: allowed
+  - name: a Svelte View reaching a UI library past the primitives
+    from: packages/web/features/users/user-list.view.svelte
+    to: { external: bits-ui }
+    expect: refused
+    by: repo/deny-7
+  - name: a Svelte View composing a pattern
+    from: packages/web/features/users/user-list.view.svelte
+    to: packages/components/patterns/pagination.svelte
+    expect: allowed
+  - name: a route composing a View and the hydration boundary
+    from: packages/web/src/routes/(authed)/users/+page.svelte
+    to: packages/web/services/bridge/hydration-boundary.svelte
+    expect: allowed
+
+  # ViewModels.
+  - name: a ViewModel importing a View
+    from: packages/web/features/orgs/org-picker/org-picker.view-model.ts
+    to: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    expect: refused
+    by: web/features/{feature}/**/*.view-model.ts/imports
+  - name: a Svelte ViewModel naming the bridge
+    from: packages/web/features/users/user-list.view-model.ts
+    to: packages/web/services/bridge/atom-bridge.svelte.ts
+    expect: refused
+    by: web/features/{feature}/*.view-model.ts/imports
+  - name: a Svelte ViewModel reading the Model
+    from: packages/web/features/users/user-list.view-model.ts
+    to: packages/web/services/atom/api-atoms.shared.ts
+    expect: allowed
+  - name: a Svelte ViewModel naming Svelte
+    from: packages/web/features/users/user-list.view-model.ts
+    to: { external: svelte }
+    expect: refused
+    by: web/features/{feature}/*.view-model.ts/imports
+  - name: a Svelte ViewModel naming effect
+    from: packages/web/features/users/user-list.view-model.ts
+    to: { external: effect }
+    expect: allowed
+
+  # The Model.
+  - name: the Svelte app's Model importing a feature
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: packages/web/features/users/user-list.view-model.ts
+    expect: refused
+    by: web/services/imports
+  - name: the web app's Model using the contracts
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: packages/contracts/src/DomainApi.ts
+    expect: allowed
+  - name: web importing TanStack (refused by the web allowlist)
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: { external: "@tanstack/svelte-query" }
+    expect: refused
+    by: web/services/imports
+  - name: the Model reaching a Svelte UI library
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: { external: bits-ui }
+    expect: refused
+    by: web/services/imports
+  - name: the web app's Model importing Alchemy
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: { external: alchemy }
+    expect: refused
+    by: repo/deny-3
+  - name: the web app's Model importing Better Auth
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: { external: better-auth }
+    expect: refused
+    by: repo/deny-5
+  - name: the web app's Model importing effect/rpc
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: node_modules/.pnpm/effect@4/node_modules/effect/dist/rpc/RpcClient.js
+    expect: refused
+    by: repo/deny-2
+  - name: the web app's Model importing effect/reactivity
+    from: packages/web/services/atom/api-atoms.shared.ts
+    to: node_modules/.pnpm/effect@4/node_modules/effect/dist/reactivity/Atom.js
+    expect: allowed
+
+  # The component library.
+  - name: a pattern importing a feature
+    from: packages/components/patterns/app-shell.svelte
+    to: packages/web/features/orgs/org-picker/org-picker.view.svelte
+    expect: refused
+    by: components/patterns/imports
+  - name: a Svelte pattern using a primitive
+    from: packages/components/patterns/app-shell.svelte
+    to: packages/components/primitives/stack.svelte
+    expect: allowed
+  - name: a Svelte pattern reaching a UI library
+    from: packages/components/patterns/app-shell.svelte
+    to: { external: bits-ui }
+    expect: refused
+    by: components/patterns/imports
+  - name: a provider reaching a UI library
+    from: packages/components/providers/theme-provider.svelte
+    to: { external: bits-ui }
+    expect: refused
+    by: repo/deny-7
+  - name: a Svelte primitive using bits-ui
+    from: packages/components/primitives/dialog.svelte
+    to: { external: bits-ui }
+    expect: allowed
+  - name: a Svelte component importing web
+    from: packages/components/primitives/spinner.svelte
+    to: packages/web/services/atom/api-atoms.shared.ts
+    expect: refused
+    by: components/primitives/imports
+  - name: a Svelte story using its component
+    from: packages/components/primitives/spinner.stories.svelte
+    to: packages/components/primitives/spinner.svelte
+    expect: allowed
+
+  # The identity Worker, the stack and the contracts.
+  - name: identity's router importing @effect/sql-pg
+    from: packages/identity/src/http/identity-router.ts
+    to: { external: "@effect/sql-pg" }
+    expect: refused
+    by: repo/deny-1
+  - name: identity's router importing effect
+    from: packages/identity/src/http/identity-router.ts
+    to: { external: effect }
+    expect: allowed
+  - name: identity's router using its auth port
+    from: packages/identity/src/http/identity-router.ts
+    to: packages/identity/src/auth/identity-auth-port.ts
+    expect: allowed
+  - name: "@org/identity configuring Better Auth"
+    from: packages/identity/src/auth/identity-auth.ts
+    to: { external: better-auth }
+    expect: allowed
+  - name: identity's auth config importing cloudflare:workers outside platform/worker/
+    from: packages/identity/src/auth/identity-auth.ts
+    to: { external: "@cloudflare/workers-types" }
+    expect: refused
+    by: repo/deny-10
+  - name: the identity Worker entrypoint naming the Workers binding types
+    from: packages/identity/src/platform/worker/identity-worker.ts
+    to: { external: "@cloudflare/workers-types" }
+    expect: allowed
+  - name: the stack reaching into identity
+    from: packages/infra/src/stage.ts
+    to: packages/identity/src/http/identity-router.ts
+    expect: refused
+    by: infra/imports
+  - name: the stack using its own helper
+    from: packages/infra/src/stage.ts
+    to: packages/infra/src/edge-rules.ts
+    expect: allowed
+  - name: "@org/infra declaring the stack with Alchemy"
+    from: packages/infra/alchemy.run.ts
+    to: { external: alchemy }
+    expect: allowed
+  - name: contracts reaching an undeclared package
+    from: packages/contracts/src/Policy.ts
+    to: { external: zod }
+    expect: refused
+    by: contracts/imports
+  - name: contracts using effect
+    from: packages/contracts/src/Policy.ts
+    to: { external: effect }
+    expect: allowed
+
+  # The binding form: an Effect module is a namespace off its subpath.
+  - name: a named import off the Effect barrel
+    from: packages/identity/src/http/identity-router.ts
+    to: node_modules/.pnpm/effect@4/node_modules/effect/dist/index.js
+    symbol: Effect
+    expect: refused
+    by: no-effect-namespace-imports
+  - name: an Effect module imported as a namespace
+    from: packages/identity/src/http/identity-router.ts
+    to: node_modules/.pnpm/effect@4/node_modules/effect/dist/Effect.js
+    symbol: "*"
+    expect: allowed
+
+graph:
+  - name: the contracts package reaching the web app
+    edges:
+      packages/contracts/src/Policy.ts: [packages/web/services/atom/api-atoms.shared.ts]
+    expect: refused
+    by: contracts-reach-nothing
+  - name: web reaching the contracts package
+    edges:
+      packages/web/services/atom/api-atoms.shared.ts: [packages/contracts/src/Policy.ts]
+    expect: allowed
+  - name: two identity files importing each other
+    edges:
+      packages/identity/src/http/identity-router.ts:
+        [packages/identity/src/auth/identity-auth-port.ts]
+      packages/identity/src/auth/identity-auth-port.ts:
+        [packages/identity/src/http/identity-router.ts]
+    expect: refused
+    by: no-cycles
+  - name: one identity file importing another
+    edges:
+      packages/identity/src/http/identity-router.ts:
+        [packages/identity/src/auth/identity-auth-port.ts]
+    expect: allowed
+  - name: an identity file nothing imports
+    edges:
+      packages/identity/src/platform/worker/identity-worker.ts:
+        [packages/identity/src/http/identity-router.ts]
+    files: [packages/identity/src/http/zzorphan.ts]
+    expect: refused
+    by: no-orphans
+  - name: the identity Worker's entrypoint, which nothing imports
+    edges:
+      packages/identity/src/platform/worker/identity-worker.ts:
+        [packages/identity/src/http/identity-router.ts]
+    files: [packages/identity/src/platform/worker/identity-worker.ts]
+    expect: allowed

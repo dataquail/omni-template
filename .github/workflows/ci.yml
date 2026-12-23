@@ -23,6 +23,8 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: ./.github/actions/setup
+        with:
+          goodbones: "true"
       - name: Prettier
         run: pnpm format:check
       - name: Oxlint
@@ -35,7 +37,7 @@ jobs:
       # refuses and, just as importantly, the ones it allows.
       - name: Architecture edges
         run: pnpm lint:edges
-      # The same policy with no linter in the loop, and the ratchet: a baseline
+      # The policy itself, over the whole tree, and the ratchet: a baseline
       # entry that no longer fires has to be pruned, and the conformance
       # ceilings (residue, vacancy, slack, concentration) that only ratchet down.
       - name: Architecture check

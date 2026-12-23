@@ -1,6 +1,12 @@
 name: Setup
 description: Check out tooling versions, install pnpm, hydrate the pnpm store cache, and install dependencies.
 
+inputs:
+  goodbones:
+    description: Whether the job runs a goodbones command. Only then is the binary downloaded.
+    required: false
+    default: "false"
+
 runs:
   using: composite
   steps:
@@ -15,6 +21,8 @@ runs:
 
     - name: Install dependencies
       shell: bash
+      env:
+        SKIP_GOODBONES: ${{ inputs.goodbones != 'true' && '1' || '' }}
       run: pnpm install --frozen-lockfile
 
     # @org/contracts ships its built ESM as the resolution target for its

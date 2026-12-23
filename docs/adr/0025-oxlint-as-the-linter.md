@@ -3,6 +3,7 @@
 - Status: Accepted
 - Date: 2026-08-09
 - Amended: 2026-12-02 by [ADR-0042](0042-rust-architecture-enforcement.md) — oxlint lints the TypeScript packages; the server is linted by clippy and `cargo xtask arch`.
+- Amended: 2026-12-22 by [ADR-0049](0049-the-goodbones-binary.md) — the architecture policy leaves oxlint; `goodbones check` is its gate.
 
 ## Context and Problem Statement
 
