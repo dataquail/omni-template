@@ -426,9 +426,25 @@ already `packages`. See the
 
 ## What it cannot see
 
-**A Svelte component's markup.** goodbones reads a `.svelte` file's script blocks, so
-every family reaches a component's imports, exports and declarations. An element, an
-attribute or an expression in the template is ESLint's (`pnpm lint:svelte`, ADR-0036).
+A green `pnpm lint:architecture` says nothing about what is listed here, and the check
+does not mention any of it. The oxlint plugin judged the first four until ADR-0049; the
+fixes belong to goodbones, so do not work around them here.
+
+- **JavaScript and declaration files.** `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files are
+  not walked, so no rule holds them and a closed folder does not refuse them
+  ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Write TypeScript. Two are
+  tracked today: `packages/components/postcss.config.mjs` and `packages/web/src/app.d.ts`.
+- **A `.svelte` file whose `<script>` tag has a `>` inside an attribute**, such as
+  `generics="Row extends Record<string, unknown>"`. Its imports, members and exports are not
+  read ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). No component has one today.
+- **A folder named `build`, `dist`, `coverage`, `.next` or `storybook-static`**, at any depth
+  ([goodbones#330](https://github.com/dataquail/goodbones/issues/330)). Never give a source folder one
+  of these names. Git ignores all but `.next` here.
+- **TypeScript outside `packages/`** (`scripts/`, `tools/`, the root). `check` is given
+  `packages`, as CI always was, so the repo-wide denies and the unresolved-import error stop
+  there. The plugin applied them to such a file when it was committed.
+- **A Svelte component's markup.** An element, an attribute or an expression in the template
+  is ESLint's (`pnpm lint:svelte`, ADR-0036). goodbones reads the script blocks.
 
 oxlint's own `import/no-cycle` stays enabled beside the `no-cycles` graph rule, for
 editor-speed feedback, and is probed like everything else.

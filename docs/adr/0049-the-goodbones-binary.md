@@ -41,6 +41,23 @@ nothing else. Removing the plugin alone would have removed the policy from the h
 
 - `pnpm lint` no longer reports an architecture violation, and neither does the oxlint extension in
   an editor. `goodbones-lsp` does, for whoever sets it up.
+- **Some files the plugin judged are now judged by nothing**, and the check does not say so. The npm
+  CLI had the same gaps; the plugin covered them. They are goodbones' to fix, and this repository
+  builds no workaround:
+  - `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files under `packages/`, which are not walked
+    ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Tracked today:
+    `packages/components/postcss.config.mjs` and `packages/web/src/app.d.ts`.
+  - The imports, members and exports of a `.svelte` file whose `<script>` tag has a `>` inside an
+    attribute ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). None today.
+  - Folders named `build`, `dist`, `coverage`, `.next` or `storybook-static`, at any depth
+    ([goodbones#330](https://github.com/dataquail/goodbones/issues/330)). Of these `pnpm lint` reached
+    only `.next`; Git ignores the rest. None today.
+  - TypeScript outside `packages/`, for the repo-wide denies and the unresolved-import error. The
+    plugin saw such a file only when it was committed; CI never did. The tracked ones are all files
+    oxlint ignores, so this concerns new ones.
+- A package that only another workspace package declares is now reported as unresolved, not by the
+  rule that forbids it. The npm bins exported a `NODE_PATH` that found it from anywhere
+  ([goodbones#294](https://github.com/dataquail/goodbones/issues/294)). The check fails either way.
 - The hook reads the working tree, not the index. For a partly staged file, CI is the authority.
 - Dependabot does not see the version. An upgrade is an edit to `prepare`, checked by `lint:rules`
   and `lint:edges`.
