@@ -3,6 +3,8 @@
 - Status: Accepted
 - Date: 2026-12-22
 - Amends: ADR-0025, ADR-0028, ADR-0029, ADR-0030, ADR-0033
+- Amended: 2026-12-26 — goodbones 0.4.0 judges JavaScript and declaration files, reads a `<script>`
+  tag with a `>` in an attribute, and fails on a file it cannot parse. See "Consequences" below.
 
 ## Context and Problem Statement
 
@@ -44,18 +46,19 @@ nothing else. Removing the plugin alone would have removed the policy from the h
 - **Some files the plugin judged are now judged by nothing**, and the check does not say so. The npm
   CLI had the same gaps; the plugin covered them. They are goodbones' to fix, and this repository
   builds no workaround:
-  - `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files under `packages/`, which are not walked
-    ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Tracked today:
-    `packages/web/src/app.d.ts`, and `packages/components/postcss.config.mjs`, which oxlint ignored
-    already.
-  - The imports, members and exports of a `.svelte` file whose `<script>` tag has a `>` inside an
-    attribute ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). None today.
   - Folders named `build`, `dist`, `coverage`, `.next` or `storybook-static`, at any depth
     ([goodbones#330](https://github.com/dataquail/goodbones/issues/330)). Of these `pnpm lint` reached
     only `.next`; Git ignores the rest. None today.
   - TypeScript outside `packages/`, for the repo-wide denies and the unresolved-import error. The
     plugin saw such a file only when it was committed; CI never did. The tracked ones are all files
     oxlint ignores, so this concerns new ones.
+- Amended 2026-12-26: the list above also named two gaps of 0.2.0 that 0.4.0 closes: `.js`, `.jsx`,
+  `.mjs`, `.cjs` and `.d.ts` files ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)),
+  and a `.svelte` file whose `<script>` tag has a `>` inside an attribute
+  ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). A JavaScript or declaration
+  file that a committed `.gitignore` names is still not walked, even a tracked one
+  ([goodbones#335](https://github.com/dataquail/goodbones/issues/335)); oxlint skipped those too, and
+  none is tracked today.
 - A package that only another workspace package declares is now reported as unresolved, not by the
   rule that forbids it. The npm bins exported a `NODE_PATH` that found it from anywhere
   ([goodbones#294](https://github.com/dataquail/goodbones/issues/294)). The check fails either way.
