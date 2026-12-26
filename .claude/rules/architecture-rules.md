@@ -347,7 +347,7 @@ Two gates back that up, and they answer different questions:
   rules oxlint cannot see, ADR-0036, ADR-0037). A policy that does not load fails the run;
   it never reads as "no findings".
 - `pnpm lint:edges` — the **semantics**: `goodbones test` holds the policy to
-  `architecture.test.yaml`, 48 imports and 6 graph shapes with expected verdicts. No file
+  `architecture.test.yaml`, 50 imports and 6 graph shapes with expected verdicts. No file
   named there has to exist. Write each refusal with the rule that refuses it (`by`, the
   name `check --json` prints) and the nearest legal import beside it: a policy that refuses
   everything is as broken as one that refuses nothing. An `allowed` no rule has a say in
@@ -427,23 +427,23 @@ already `packages`. See the
 ## What it cannot see
 
 A green `pnpm lint:architecture` says nothing about what is listed here, and the check
-does not mention any of it. The oxlint plugin judged the first four until ADR-0049; the
+does not mention any of it. The oxlint plugin judged the first two until ADR-0049; the
 fixes belong to goodbones, so do not work around them here.
 
-- **JavaScript and declaration files.** `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files are
-  not walked, so no rule holds them and a closed folder does not refuse them
-  ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Write TypeScript. Two are
-  tracked today: `packages/web/src/app.d.ts`, and `packages/components/postcss.config.mjs`, which
-  oxlint ignores too, so the plugin never judged it.
-- **A `.svelte` file whose `<script>` tag has a `>` inside an attribute**, such as
-  `generics="Row extends Record<string, unknown>"`. Its imports, members and exports are not
-  read ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). No component has one today.
+JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`) and declaration files are walked and judged like
+TypeScript. A file goodbones cannot parse fails the check, except a Svelte `<script>` that
+stands behind markup: keep a component's scripts at its head.
+
 - **A folder named `build`, `dist`, `coverage`, `.next` or `storybook-static`**, at any depth
   ([goodbones#330](https://github.com/dataquail/goodbones/issues/330)). Never give a source folder one
   of these names. Git ignores all but `.next` here.
 - **TypeScript outside `packages/`** (`scripts/`, `tools/`, the root). `check` is given
   `packages`, as CI always was, so the repo-wide denies and the unresolved-import error stop
   there. The plugin applied them to such a file when it was committed.
+- **A JavaScript or declaration file that a committed `.gitignore` names**, even a tracked one
+  ([goodbones#335](https://github.com/dataquail/goodbones/issues/335)). Here that is every `.js`,
+  `.jsx`, `.mjs`, `.cjs` and `.d.ts` under `packages/*/src/`, except `packages/web/src/app.d.ts`,
+  which `.gitignore` negates. Negate a hand-written one there too; never `git add -f` it.
 - **A Svelte component's markup.** An element, an attribute or an expression in the template
   is ESLint's (`pnpm lint:svelte`, ADR-0036). goodbones reads the script blocks.
 
