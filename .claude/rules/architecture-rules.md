@@ -427,13 +427,21 @@ already `packages`. See the
 ## What it cannot see
 
 A green `pnpm lint:architecture` says nothing about what is listed here, and the check
-does not mention any of it. The oxlint plugin judged the first two until ADR-0049; the
-fixes belong to goodbones, so do not work around them here.
+does not mention any of it. The oxlint plugin judged the folders and the TypeScript outside
+`packages/` until ADR-0049; the fixes belong to goodbones, so do not work around them here.
 
 JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`) and declaration files are walked and judged like
-TypeScript. A file goodbones cannot parse fails the check, except a Svelte `<script>` that
-stands behind markup: keep a component's scripts at its head.
+TypeScript, and a file goodbones cannot parse fails the check, with the
+exceptions below.
 
+- **Some CommonJS**, in a `.ts` file too
+  ([goodbones#331](https://github.com/dataquail/goodbones/issues/331)). `module.exports` is not read
+  as an export, and `module.require("x")` and `require.resolve("x")` make no import edge. A plain
+  `require("x")` is judged.
+- **A Svelte `<script>` that does not parse, unless it stands at the head of the component**
+  ([goodbones ADR 6](https://github.com/dataquail/goodbones/blob/main/docs/adr/0006-a-file-that-does-not-parse.md)).
+  Behind markup or a `<style>` it is not reported, and neither is one whose opening tag is mistyped.
+  Keep a component's scripts at its head.
 - **A folder named `build`, `dist`, `coverage`, `.next` or `storybook-static`**, at any depth
   ([goodbones#330](https://github.com/dataquail/goodbones/issues/330)). Never give a source folder one
   of these names. Git ignores all but `.next` here.
