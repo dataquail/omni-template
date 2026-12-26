@@ -178,6 +178,17 @@ imports:
     to: packages/components/primitives/spinner.svelte
     expect: allowed
 
+  # JavaScript is held like the TypeScript beside it.
+  - name: a JavaScript file among the patterns reaching a UI library
+    from: packages/components/patterns/app-shell.js
+    to: { external: bits-ui }
+    expect: refused
+    by: components/patterns/imports
+  - name: a JavaScript file among the patterns using a primitive
+    from: packages/components/patterns/app-shell.js
+    to: packages/components/primitives/stack.svelte
+    expect: allowed
+
   # The identity Worker, the stack and the contracts.
   - name: identity's router importing @effect/sql-pg
     from: packages/identity/src/http/identity-router.ts
