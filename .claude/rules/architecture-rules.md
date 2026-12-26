@@ -342,7 +342,7 @@ Two gates back that up, and they answer different questions:
 
 - `pnpm lint:rules` — the **wiring**: it plants each violation as a real file, so the
   walk, the parser (a `.svelte` component's script blocks included) and the resolver all
-  take part. 31 probes: 16 judged by one `goodbones check packages --json`, matched on
+  take part. 33 probes: 18 judged by one `goodbones check packages --json`, matched on
   file and rule name, ten by oxlint and five by ESLint (`linter: "eslint"`, the Svelte markup
   rules oxlint cannot see, ADR-0036, ADR-0037). A policy that does not load fails the run;
   it never reads as "no findings".
@@ -440,10 +440,12 @@ stands behind markup: keep a component's scripts at its head.
 - **TypeScript outside `packages/`** (`scripts/`, `tools/`, the root). `check` is given
   `packages`, as CI always was, so the repo-wide denies and the unresolved-import error stop
   there. The plugin applied them to such a file when it was committed.
-- **A JavaScript or declaration file that a committed `.gitignore` names**, even a tracked one
-  ([goodbones#335](https://github.com/dataquail/goodbones/issues/335)). Here that is every `.js`,
-  `.jsx`, `.mjs`, `.cjs` and `.d.ts` under `packages/*/src/`, except `packages/web/src/app.d.ts`,
-  which `.gitignore` negates. Negate a hand-written one there too; never `git add -f` it.
+- **A JavaScript or declaration file that any committed `.gitignore` names**, at any depth and even
+  if it is tracked ([goodbones#335](https://github.com/dataquail/goodbones/issues/335)): one under
+  `tmp/` or `test-results/`, say, or any `.js` or `.d.ts` under `packages/*/src/` except
+  `packages/web/src/app.d.ts`, which `.gitignore` negates. Negate a hand-written one there too;
+  never `git add -f` it. An extensionless import of an ignored `.d.ts` still resolves, so nothing
+  reports that the file is unjudged.
 - **A Svelte component's markup.** An element, an attribute or an expression in the template
   is ESLint's (`pnpm lint:svelte`, ADR-0036). goodbones reads the script blocks.
 

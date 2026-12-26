@@ -85,8 +85,15 @@ children:
       external: [vite, vitest, "@sveltejs/vite-plugin-svelte", "@testing-library/svelte"]
 
   # Tailwind reaches Storybook's stylesheet through this file, which Vite finds by its name.
-  # It names its plugin as a string and imports nothing.
-  "postcss.config.mjs": { use: config-file }
+  "postcss.config.mjs":
+    use: config-file
+    imports:
+      message: The PostCSS config imports nothing.
+      deny:
+        - match: "**"
+          message: >-
+            The PostCSS config imports nothing: it names its plugins as strings, and PostCSS loads
+            them.
 
   # The only tier allowed to name a third-party visual library, so the
   # prop surface of those libraries stops here.
