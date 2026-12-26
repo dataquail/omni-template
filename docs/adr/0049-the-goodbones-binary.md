@@ -56,7 +56,7 @@ nothing else. Removing the plugin alone would have removed the policy from the h
   `.mjs`, `.cjs` and `.d.ts` files ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)),
   and a `.svelte` file whose `<script>` tag has a `>` inside an attribute
   ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). A JavaScript or declaration
-  file that a committed `.gitignore` names is still not walked, even a tracked one
+  file that any committed `.gitignore` names, at any depth, is still not walked, even a tracked one
   ([goodbones#335](https://github.com/dataquail/goodbones/issues/335)); oxlint skipped those too, and
   none is tracked today.
 - A package that only another workspace package declares is now reported as unresolved, not by the
