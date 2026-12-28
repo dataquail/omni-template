@@ -349,7 +349,12 @@ const checkArchitecture = () => {
   const { error, status, stderr, stdout } = spawnSync(
     path.join(repoRoot, "node_modules/.bin/goodbones"),
     ["check", "packages", "--json"],
-    { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    {
+      cwd: repoRoot,
+      encoding: "utf8",
+      env: { ...process.env, ARCHITECTURE_CONFIG: "architecture.yaml" },
+      maxBuffer: 64 * 1024 * 1024,
+    },
   );
   try {
     const report = JSON.parse(stdout);

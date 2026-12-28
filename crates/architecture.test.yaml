@@ -11,6 +11,10 @@
 # own does not depend on adds the dependency, and one that names a module that is not there adds the
 # module.
 #
+# Most plants change the real `todos` crates, by their paths and by the exact text of their files.
+# When one of those is gone, goodbones refuses this whole file (`these expectations cannot be
+# planted`): a change to `todos`, or its removal, takes the plants on it along.
+#
 # A rule that changes takes its expectation with it. When one fails, ask whether the rule or the
 # expectation is wrong before turning it round.
 roots: [crates, xtask]
@@ -1308,3 +1312,78 @@ plants:
     refused: [cargo/slack]
   - name: "real: the stock workspace has no slack"
     allowed: [cargo/slack]
+  - name: "a module tier written inline"
+    plant:
+      - append: crates/modules/todos/application/src/lib.rs
+        text: "pub mod errors {}\n"
+    refused: [a-tier-is-a-file]
+  - name: "an inline module that has the name of no tier"
+    plant:
+      - append: crates/modules/todos/application/src/lib.rs
+        text: "mod zz {}\n"
+    allowed: [a-tier-is-a-file]
+  - name: "a handler file with an inline module"
+    plant:
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: "mod zz {}\n"
+    refused: [a-tier-is-a-file]
+  - name: "a kernel tier written inline"
+    plant:
+      - append: crates/kernel/src/lib.rs
+        text: "pub mod ids {}\n"
+    refused: [a-tier-is-a-file]
+  - name: "a kernel module that has the name of no tier"
+    plant:
+      - append: crates/kernel/src/lib.rs
+        text: "mod zz {}\n"
+    allowed: [a-tier-is-a-file]
+  - name: "a platform-infra tier written inline"
+    plant:
+      - append: crates/platform-infra/src/lib.rs
+        text: "pub mod email {}\n"
+    refused: [a-tier-is-a-file]
+  - name: "a platform-infra module that has the name of no tier"
+    plant:
+      - append: crates/platform-infra/src/lib.rs
+        text: "mod zz {}\n"
+    allowed: [a-tier-is-a-file]
+  - name: "a module import under the name of a tier"
+    plant:
+      - append: crates/modules/todos/application/src/lib.rs
+        text: "use crate::policies as errors;\n"
+    refused: [a-tier-has-one-name]
+  - name: "a module import under another name"
+    plant:
+      - append: crates/modules/todos/application/src/lib.rs
+        text: "use crate::policies as zz;\n"
+    allowed: [a-tier-has-one-name]
+  - name: "a re-export under the name of a tier, outside lib.rs"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: "pub use super::root as errors;\n"
+    refused: [a-tier-has-one-name]
+  - name: "a private import under the name of a tier, outside lib.rs"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: "use super::root as errors;\n"
+    allowed: [a-tier-has-one-name]
+  - name: "a kernel import under the name of a tier"
+    plant:
+      - append: crates/kernel/src/lib.rs
+        text: "use crate::ddd as ids;\n"
+    refused: [a-tier-has-one-name]
+  - name: "a kernel import under another name"
+    plant:
+      - append: crates/kernel/src/lib.rs
+        text: "use crate::ddd as zz;\n"
+    allowed: [a-tier-has-one-name]
+  - name: "a platform-infra import under the name of a tier"
+    plant:
+      - append: crates/platform-infra/src/lib.rs
+        text: "use crate::auth as email;\n"
+    refused: [a-tier-has-one-name]
+  - name: "a platform-infra import under another name"
+    plant:
+      - append: crates/platform-infra/src/lib.rs
+        text: "use crate::auth as zz;\n"
+    allowed: [a-tier-has-one-name]

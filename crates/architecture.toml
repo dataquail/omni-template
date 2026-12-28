@@ -1,5 +1,6 @@
 # The Rust half of the architecture policy (ADR-0042): what the crate graph cannot say on its
-# own. Read by `cargo xtask arch`; proved by `cargo xtask arch-probes`.
+# own. Read by `cargo xtask arch`; proved by `cargo xtask arch-probes`. crates/architecture.yaml
+# states the same rules for goodbones (ADR-0049): change both.
 #
 # Patterns are repo-relative globs: `*` is part of one segment, `**` any number of segments,
 # `{name}` captures a segment (or part of one) and is referred back to by templates below.

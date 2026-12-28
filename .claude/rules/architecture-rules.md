@@ -6,7 +6,8 @@
 Two policies, one per language, neither reaching the other. goodbones reads **one manifest at a
 time**: the root's `architecture.yaml`, or the one that `ARCHITECTURE_CONFIG` names. That holds for
 every verb, `explain` and `browse` included, and for the language server. The `*:rust` scripts set
-the variable to `crates/architecture.yaml`; a plain `goodbones` command answers for TypeScript.
+the variable to `crates/architecture.yaml` and the others to `architecture.yaml`, whatever the shell
+has; a plain `goodbones` command answers for TypeScript only while the variable is unset.
 
 | Tree                       | Policy                                                                               | Engine                                                        | Gates                                                                                                                                                                   |
 | -------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -491,7 +492,7 @@ probe in the xtask.
 - **`pnpm lint:architecture:rust`** is `goodbones check crates xtask` under `ARCHITECTURE_CONFIG`. It
   needs the binary and no `node_modules`; CI's Rust job calls `scripts/install-goodbones.sh` for the
   version that `prepare` names. It runs in the pre-commit hook too.
-- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 229 verdicts on
+- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 244 verdicts on
   source planted in memory. It takes far longer than the check, so it runs in `check:rust` and CI, not
   in the hook. "It holds, but a part of what is planted was not judged" is a note, not a failure.
 - **Its `limits` are its own.** The floors sit a little under the measured numbers, so that one new
@@ -502,5 +503,5 @@ probe in the xtask.
 - **Slack** is `allowlist-slack`, ceiling 0: a crate-kind grant no crate of that kind uses fails `arch`. A kind whose every crate takes nothing yet counts as vacant, not slack. There is no baseline and no campaign: no carried debt.
 - **omni-kit crates are external dependencies** (ADR-0048): a kind grants `omni-cqrs`, `omni-postgres`, … by name in `external`, and a `[[uses]]` rule names their paths (`omni_cqrs::**`). The rules cannot see inside them; omni-kit's own CI holds them. The fixture workspace stands `vendor/omni-*` stubs in for them.
 - **A new module needs no policy edit** — its crates fall under the `{module}` kinds and folder rules as they appear. A new module _name_ needs one line per ban in `deny.toml` (cargo-deny matches exact names; `unused-wrapper` cannot be silenced, so the gate runs it at `--log-level error`).
-- **Widening a grant** is an edit to `crates/architecture.toml`, in review, with the reason written in the kind's `message`. Never relax a rule to make a build green; the module crates' allowlists are deliberately tight, the platform crates' generous.
+- **Widening a grant** is an edit to `crates/architecture.toml` and to the crate's `cargo` entry in `crates/architecture.yaml`, in review, with the reason written in the `message`. Never relax a rule to make a build green; the module crates' allowlists are deliberately tight, the platform crates' generous.
 - `pnpm lint:rust-architecture` = `cargo xtask arch && cargo deny --log-level error check`; `pnpm lint:rust-probes` = `cargo xtask arch-probes`; both run in `pnpm check:rust`, which `pnpm check:all` ends with.
