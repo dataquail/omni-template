@@ -2,7 +2,7 @@
 
 One folder per bounded context, each a set of crates
 named `<module>-<tier>`. `role` (no HTTP) and `user` are the reference modules: copy their shape.
-`cargo xtask arch` enforces every rule below; its messages say what to do.
+`cargo xtask arch` and `pnpm lint:architecture:rust` enforce every rule below; their messages say what to do.
 
 ```
 crates/modules/user/
@@ -78,7 +78,7 @@ crates/modules/user/
    `Modules::get_or_build`, `assemble`, `ENTRY`), a `mod` line and one line in
    `APPLICATION_MODULES`; add the `-module` dependency. `test-support` then serves it with no change.
    A module with resources fills `policies` and `resolvers` in its `ModuleParts` (`crates/app/README.md`).
-10. **Gates.** `cargo xtask arch`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
+10. **Gates.** `cargo xtask arch`, `pnpm lint:architecture:rust`, `cargo clippy --workspace --all-targets --all-features -- -D warnings`,
     the unit suite (`cargo test --workspace -- --skip _integration_test`) and the integration suite.
 
 ## Conventions settled here

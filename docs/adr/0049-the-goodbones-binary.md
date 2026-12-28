@@ -5,6 +5,8 @@
 - Amends: ADR-0025, ADR-0028, ADR-0029, ADR-0030, ADR-0033
 - Amended: 2026-12-26 — goodbones 0.4.0 judges JavaScript and declaration files, reads a `<script>`
   tag with a `>` in an attribute, and fails on a file it cannot parse. See "Consequences" below.
+- Amended: 2026-12-28 — goodbones 0.5.0 reads the Rust workspace too, under a manifest of its own. See
+  "The Rust policy" below.
 
 ## Context and Problem Statement
 
@@ -39,6 +41,23 @@ nothing else. Removing the plugin alone would have removed the policy from the h
 - **The script names stay** (`lint:architecture`, `lint:edges`, `architecture:*`): they name what
   this repository asks, not the tool that answers.
 
+### The Rust policy (2026-12-28)
+
+goodbones 0.5.0 can state every rule of `cargo xtask arch` (ADR-0042). They are in
+`crates/architecture.yaml`, with their expectations in `crates/architecture.test.yaml`.
+
+- **Two manifests, not one.** `ARCHITECTURE_CONFIG` names the Rust one. Included from the root it would
+  share the root's `limits`, which count the whole policy: the ceiling of 0 on unrestricted tiers would
+  become 25, and the `imports` floor would fall from 94% to 28%, for TypeScript as well. The Rust policy
+  could also not be checked without `node_modules`. The cost is a second set of scripts (`*:rust`), and
+  that no command, page or editor session shows both.
+- **CI's Rust job installs the binary by itself**, calling `scripts/install-goodbones.sh` with the
+  version that `prepare` names, since it installs no packages.
+- **The hook runs the Rust check and not its expectations**, which take far longer; `check:rust` runs
+  both.
+- **The xtask's engine stays beside it** until both are shown to give the same verdicts. Until then a
+  rule is changed in both files.
+
 ## Consequences
 
 - `pnpm lint` no longer reports an architecture violation, and neither does the oxlint extension in
@@ -68,4 +87,4 @@ nothing else. Removing the plugin alone would have removed the policy from the h
 - A repo-wide prohibition is named by its position (`repo/deny-3`), so inserting one renumbers the
   expectations and probes after it.
 - The Rust workspace is untouched: `cargo xtask arch` and `crates/architecture.toml` (ADR-0042) state
-  rules goodbones has no vocabulary for yet.
+  rules goodbones has no vocabulary for yet. Amended 2026-12-28: goodbones 0.5.0 has it.

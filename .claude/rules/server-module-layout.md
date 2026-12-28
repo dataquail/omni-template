@@ -4,7 +4,8 @@
 **Backing ADRs:** 0002 (module layout), 0003 (aggregates/events), 0013 (HTTP endpoint files), 0020 (per-module DB schemas), 0022 (cross-module ports), 0023 (domain services / interface utils), 0024 (stereotype filenames), 0032 (module imports and exports), 0041 (the server in Rust), 0042 (its enforcement), 0043 (hosting), 0048 (omni-kit).
 
 The server is one Cargo workspace at the repository root. `cargo xtask arch` enforces everything
-below from `crates/architecture.toml`; each rule's `message` says what to do. `crates/modules/README.md`
+below from `crates/architecture.toml`, and goodbones the same rules from `crates/architecture.yaml`
+(`pnpm lint:architecture:rust`); each rule's `message` says what to do. `crates/modules/README.md`
 is the walkthrough for adding a module, and `role` (no HTTP) and `user` are the reference modules: copy their shape.
 
 ## The crates

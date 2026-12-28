@@ -211,10 +211,9 @@ Status (ADR-0048; omni-kit's ADR-0005 records each deviation):
 
 ## Later, separate efforts
 
-- **Architecture tooling (goodbones for Rust).** Decide between keeping `xtask arch`, porting
-  goodbones to Rust, or adopting native and third-party tooling (crate graph, `cargo deny`,
-  clippy, dylint custom lints, cargo-pup) — judged on whether it covers everything goodbones
-  enforces, including probes and ratchets.
+- **Architecture tooling (goodbones for Rust).** Decided: goodbones reads Rust and states every rule
+  of `xtask arch` in `crates/architecture.yaml` (ADR-0049). Both run for now. Left: show that their
+  verdicts agree, then delete the xtask's engine and keep `coverage`, `mutants` and `new`.
 - **Schema crate.** One declaration per message projecting to serde, golden fixtures, clap
   arguments, MCP tool schemas and TypeScript types; replaces the hand-written contract decoders.
 - **UI surfaces.** Framework-agnostic ViewModels in Rust, GPUI for desktop, Leptos (or keeping

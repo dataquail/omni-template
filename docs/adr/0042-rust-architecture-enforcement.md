@@ -2,6 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-12-02
+- Amended: 2026-12-28 by [ADR-0049](0049-the-goodbones-binary.md) — goodbones 0.5.0 states the same rules in `crates/architecture.yaml` and runs beside the xtask.
 
 ## Context and Problem Statement
 
