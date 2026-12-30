@@ -11,8 +11,7 @@
 #   pnpm lint:edges:rust                   ARCHITECTURE_CONFIG=crates/architecture.yaml goodbones test
 #   pnpm architecture:explain:rust <file>  ARCHITECTURE_CONFIG=crates/architecture.yaml goodbones explain <file> crates xtask
 #
-# Without the variable goodbones reads the policy at the root, which is TypeScript's. Until `cargo
-# xtask arch` is retired, crates/architecture.toml states the same rules: change both.
+# Without the variable goodbones reads the policy at the root, which is TypeScript's.
 #
 # A finding is printed with the name of its rule. That is the rule's `id`, or, where a key takes
 # none, the path of its node (`crates/modules/{module}/domain/cargo`), and then the message begins
@@ -92,8 +91,6 @@ filters:
   schema: { role: platform }
 
 limits:
-  # The probes of the xtask are a workspace of their own, which breaks the rules on purpose.
-  outside: ["xtask/fixtures/"]
   # Each of the 25 states what it may not import and has no allowlist: which crates a tier may name
   # is the `cargo` allowlist of its crate, and rustc holds the code to that.
   unrestricted: 25
@@ -101,7 +98,7 @@ limits:
   # Floors, a little under what `pnpm architecture:coverage:rust` reports, so that one new file in an
   # open folder does not fail them. Raise one when its number rises; never lower one to pass.
   # `imports` has none: it counts allowlists alone, and this policy mostly denies.
-  coverage: { structure: 0.80, graph: 0.80, surface: 0.62, members: 1 }
+  coverage: { structure: 0.81, graph: 0.81, surface: 0.63, members: 1 }
   # Ceilings, as `pnpm architecture:conformance:rust` reports them. Lower one when its number falls.
   conformance:
     residue: 0
@@ -135,7 +132,6 @@ cargo:
         cargo builds, lints and tests it nowhere. List it in the root Cargo.toml's members (a glob
         already covers crates/modules/*/*); never add an `exclude` that swallows a member glob.
       within: ["crates/**", "xtask/**"]
-      withinNot: "xtask/fixtures/**"
     noRenames:
       message: >-
         [no-renamed-workspace-deps] Take a workspace crate under its own name. A `package = ` rename
@@ -1998,14 +1994,11 @@ tree:
 
   "xtask/":
     layout: open
+    members: [{ use: no-unsafe-code }, { use: target-cfg-only-in-runtime }]
     cargo:
       message: >-
         [xtask] xtask checks the repository; it is not part of the application, so it names no
         workspace crate.
       package: xtask
-      external: [cargo_metadata, globset, proc-macro2, regex, serde, serde_json, syn, toml, walkdir]
+      external: [serde, serde_json, toml]
       devExternal: [pretty_assertions]
-    children:
-      "src/":
-        layout: open
-        members: [{ use: no-unsafe-code }, { use: target-cfg-only-in-runtime }]

@@ -1270,6 +1270,13 @@ plants:
     plant:
       - { append: xtask/src/main.rs, text: "fn zz() { unsafe {} }\n" }
     refused: [no-unsafe-code]
+  - name: "real: unsafe, and a cfg on a target, in a file of the xtask outside its src"
+    plant:
+      - write: xtask/tests/zz.rs
+        text: |
+          #[cfg(target_os = "linux")]
+          fn zz() { unsafe {} }
+    refused: [no-unsafe-code, target-cfg-only-in-runtime]
   - name: "real: unsafe in a test"
     plant:
       - append: crates/modules/todos/domain/src/todo/root_ops_test.rs

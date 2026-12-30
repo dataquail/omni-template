@@ -7,6 +7,8 @@
   tag with a `>` in an attribute, and fails on a file it cannot parse. See "Consequences" below.
 - Amended: 2026-12-28 — goodbones 0.5.0 reads the Rust workspace too, under a manifest of its own. See
   "The Rust policy" below.
+- Amended: 2026-12-30 by [ADR-0050](0050-one-architecture-engine-for-the-rust-workspace.md) — the
+  xtask's engine is gone, and goodbones alone holds the Rust policy.
 
 ## Context and Problem Statement
 

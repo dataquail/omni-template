@@ -100,7 +100,7 @@ pnpm -F @org/components storybook   # http://localhost:6007
 
 ```sh
 pnpm check:all     # TS: lint, rule probes, edges, architecture, typecheck, Effect diagnostics, unit tests, Storybook; then check:rust
-pnpm check:rust    # cargo fmt, clippy, Rust unit tests, goodbones over the Rust policy, cargo xtask arch, cargo deny, arch-probes
+pnpm check:rust    # cargo fmt, clippy, Rust unit tests, goodbones over the Rust policy, cargo deny and the probes of its bans
 pnpm test          # the TS unit suite
 pnpm test:watch
 DATABASE_URL_TEST=postgres://… pnpm test:integration        # identity (TS)

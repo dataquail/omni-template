@@ -104,7 +104,7 @@ jobs:
       - run: pnpm smoke:bins
 
   # The Rust server (ADR-0041): fmt, clippy, the unit suite, goodbones over the Rust policy and its
-  # expectations, `cargo xtask arch`, cargo-deny and the architecture probes, then the wasm build clippy on the host cannot see.
+  # expectations, cargo-deny and the probes of its bans, then the wasm build clippy on the host cannot see.
   rust:
     name: Rust checks
     runs-on: ubuntu-latest
@@ -141,7 +141,6 @@ jobs:
           cargo fmt --check
           cargo clippy -p todos-application -p todos-module --all-targets --all-features -- -D warnings
           cargo nextest run -p todos-application -p todos-module --all-features -E 'not test(/_integration_test/)'
-          cargo xtask arch
           pnpm lint:architecture:rust
 
   integration:

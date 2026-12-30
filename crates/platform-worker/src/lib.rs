@@ -6,7 +6,7 @@
 //!
 //! wasm32 is `panic = "abort"`: a panic aborts the instance and every request in flight on it,
 //! and cqrs' `catch_unwind` cannot turn it into the dispatch's defect here. The workspace's clippy
-//! denies and the xtask's `*-no-panics` rules keep panics out of the application.
+//! denies and the architecture policy's `*-no-panics` rules keep panics out of the application.
 
 mod telemetry;
 
