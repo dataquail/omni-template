@@ -103,8 +103,8 @@ jobs:
           cache-key: binaries
       - run: pnpm smoke:bins
 
-  # The Rust server (ADR-0041): fmt, clippy, the unit suite, `cargo xtask arch`, cargo-deny and
-  # the architecture probes, then the wasm build clippy on the host cannot see.
+  # The Rust server (ADR-0041): fmt, clippy, the unit suite, goodbones over the Rust policy and its
+  # expectations, `cargo xtask arch`, cargo-deny and the architecture probes, then the wasm build clippy on the host cannot see.
   rust:
     name: Rust checks
     runs-on: ubuntu-latest
@@ -122,6 +122,13 @@ jobs:
         with:
           cache-key: rust-checks
           tools: cargo-deny@0.22.2,cargo-nextest@0.9.154
+      # `prepare` installs it elsewhere, and this job installs no packages. The version is the one
+      # `prepare` names, so there is one to bump.
+      - name: Install goodbones
+        run: |
+          version=$(sed -n 's/.*install-goodbones\.sh --version \([0-9.]*\) .*/\1/p' package.json)
+          sh scripts/install-goodbones.sh --version "$version" --to "$RUNNER_TEMP/goodbones"
+          echo "$RUNNER_TEMP/goodbones" >> "$GITHUB_PATH"
       - name: check:rust
         run: pnpm check:rust
       # platform-worker's code exists only on wasm32, so the host clippy above compiles none of it.
@@ -135,6 +142,7 @@ jobs:
           cargo clippy -p todos-application -p todos-module --all-targets --all-features -- -D warnings
           cargo nextest run -p todos-application -p todos-module --all-features -E 'not test(/_integration_test/)'
           cargo xtask arch
+          pnpm lint:architecture:rust
 
   integration:
     name: Integration

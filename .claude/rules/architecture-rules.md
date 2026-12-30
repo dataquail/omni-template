@@ -3,12 +3,16 @@
 **Scope:** the whole repo — read before adding, changing, or removing an architectural check.
 **Backing ADRs:** 0008 (architecture enforcement), 0025 (oxlint as the linter), 0027 (architecture rules as configuration), 0028 (the manifest), 0029 (the engine as a dependency), 0030 (surfaces, graph rules and ratchets), 0031 (the manifest as YAML, one file per package), 0033 (campaigns), 0042 (the Rust workspace's enforcement), 0049 (the goodbones binary).
 
-Two policies, one per language, neither reaching the other:
+Two policies, one per language, neither reaching the other. goodbones reads **one manifest at a
+time**: the root's `architecture.yaml`, or the one that `ARCHITECTURE_CONFIG` names. That holds for
+every verb, `explain` and `browse` included, and for the language server. The `*:rust` scripts set
+the variable to `crates/architecture.yaml` and the others to `architecture.yaml`, whatever the shell
+has; a plain `goodbones` command answers for TypeScript only while the variable is unset.
 
-| Tree                       | Policy                                                       | Engine                                | Gates                                                                                                                       |
-| -------------------------- | ------------------------------------------------------------ | ------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
-| `packages/*` (TS)          | `architecture.yaml` + `packages/<package>/architecture.yaml` | the `goodbones` binary                | `pnpm lint:architecture`, `lint:edges`, `lint:rules`                                                                        |
-| `crates/`, `xtask/` (Rust) | `crates/architecture.toml`, `deny.toml`, the crate graph     | `cargo xtask arch`, cargo-deny, rustc | `pnpm lint:rust-architecture`, `lint:rust-probes` (both in `pnpm check:rust`) — see [the Rust section](#the-rust-workspace) |
+| Tree                       | Policy                                                                               | Engine                                                        | Gates                                                                                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `packages/*` (TS)          | `architecture.yaml` + `packages/<package>/architecture.yaml`                         | the `goodbones` binary                                        | `pnpm lint:architecture`, `lint:edges`, `lint:rules`                                                                                                                    |
+| `crates/`, `xtask/` (Rust) | `crates/architecture.yaml`, `crates/architecture.toml`, `deny.toml`, the crate graph | the `goodbones` binary, `cargo xtask arch`, cargo-deny, rustc | `pnpm lint:architecture:rust`, `lint:edges:rust`, `lint:rust-architecture`, `lint:rust-probes` (all in `pnpm check:rust`) — see [the Rust section](#the-rust-workspace) |
 
 # The TypeScript packages (goodbones)
 
@@ -253,7 +257,7 @@ graph:
 limits:
   unrestricted: 0
   partial: 0
-  coverage: { imports: 0.94, structure: 0.79, members: 0.40, surface: 0.94, graph: 1 }
+  coverage: { imports: 0.94, structure: 0.81, members: 0.41, surface: 0.94, graph: 1 }
   conformance: { residue: 0, vacant: 0, slack: 2, concentration: 0 }
 ```
 
@@ -342,20 +346,21 @@ Two gates back that up, and they answer different questions:
 
 - `pnpm lint:rules` — the **wiring**: it plants each violation as a real file, so the
   walk, the parser (a `.svelte` component's script blocks included) and the resolver all
-  take part. 31 probes: 16 judged by one `goodbones check packages --json`, matched on
+  take part. 33 probes: 18 judged by one `goodbones check packages --json`, matched on
   file and rule name, ten by oxlint and five by ESLint (`linter: "eslint"`, the Svelte markup
   rules oxlint cannot see, ADR-0036, ADR-0037). A policy that does not load fails the run;
   it never reads as "no findings".
 - `pnpm lint:edges` — the **semantics**: `goodbones test` holds the policy to
-  `architecture.test.yaml`, 48 imports and 6 graph shapes with expected verdicts. No file
+  `architecture.test.yaml`, 50 imports and 6 graph shapes with expected verdicts. No file
   named there has to exist. Write each refusal with the rule that refuses it (`by`, the
   name `check --json` prints) and the nearest legal import beside it: a policy that refuses
   everything is as broken as one that refuses nothing. An `allowed` no rule has a say in
   fails as `vacuous`. A row that changes verdict is either a regression or a decision.
-  Imports, exports and graph rules can be stated there; `members`, `surface` and structure
-  cannot, so those need a probe in `lint:rules`. A repo-wide `deny` is named by position
+  An `imports` or `graph` row states an import, export or graph rule; `members`, `surface` and
+  structure are probed in `lint:rules`, over real files. (A `plants` row can state every family,
+  over source held in memory; the Rust expectations are written that way.) A repo-wide `deny` is named by position
   (`repo/deny-3`), so inserting one renumbers the rows after it.
-  The Rust counterparts are `cargo xtask arch-probes`.
+  The Rust counterparts are `pnpm lint:edges:rust` and `cargo xtask arch-probes`.
 
 ## Resolution
 
@@ -390,6 +395,10 @@ pnpm architecture:campaigns         # where each campaign stands
 pnpm architecture:browser           # the policy and the tree as a page, at http://127.0.0.1:4321
 ```
 
+These answer for `packages/`. For `crates/` and `xtask/`, `lint:architecture`, `lint:edges` and
+`architecture:{explain,facts,coverage,conformance,browser}` each have a `:rust` twin
+(`pnpm architecture:explain:rust <file>`). There is no command over both.
+
 `explain` answers "what governs this file?", which a tree answers well and a flat
 config badly. `facts` answers the other half — what those rules are evaluated
 against — so a rule that "should fire" and does not is one of two mistakes you
@@ -415,35 +424,47 @@ entry.
 
 ## The hook, and the editor
 
-`.husky/pre-commit` runs `pnpm lint:architecture` on its own line, after `lint-staged`,
-whatever is staged: a manifest edit or a deletion can break a file nobody touched. It
+`.husky/pre-commit` runs `pnpm lint:architecture` and `pnpm lint:architecture:rust` on lines of
+their own, after `lint-staged`, whatever is staged: a manifest edit or a deletion can break a file nobody touched. It
 reads the working tree, not the index, so for a partly staged file CI is the authority.
 
 `goodbones-lsp`, installed beside `goodbones`, shows the same findings in an editor.
 Point a generic LSP client at `node_modules/.bin/goodbones-lsp`; its default root is
-already `packages`. See the
+already `packages`. A server reads one manifest, so that one shows nothing for `crates/`. For the
+Rust policy, start a server with `ARCHITECTURE_CONFIG=crates/architecture.yaml` in its environment
+and `{ "roots": ["crates", "xtask"] }` as its `initializationOptions`. See the
 [editor setup](https://dataquail.github.io/goodbones/language-server/editors/).
 
 ## What it cannot see
 
 A green `pnpm lint:architecture` says nothing about what is listed here, and the check
-does not mention any of it. The oxlint plugin judged the first four until ADR-0049; the
-fixes belong to goodbones, so do not work around them here.
+does not mention any of it. The oxlint plugin judged the folders and the TypeScript outside
+`packages/` until ADR-0049; the fixes belong to goodbones, so do not work around them here.
 
-- **JavaScript and declaration files.** `.js`, `.jsx`, `.mjs`, `.cjs` and `.d.ts` files are
-  not walked, so no rule holds them and a closed folder does not refuse them
-  ([goodbones#317](https://github.com/dataquail/goodbones/issues/317)). Write TypeScript. Two are
-  tracked today: `packages/web/src/app.d.ts`, and `packages/components/postcss.config.mjs`, which
-  oxlint ignores too, so the plugin never judged it.
-- **A `.svelte` file whose `<script>` tag has a `>` inside an attribute**, such as
-  `generics="Row extends Record<string, unknown>"`. Its imports, members and exports are not
-  read ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)). No component has one today.
+JavaScript (`.js`, `.jsx`, `.mjs`, `.cjs`) and declaration files are walked and judged like
+TypeScript, and a file goodbones cannot parse fails the check, with the
+exceptions below.
+
+- **Some CommonJS**, in a `.ts` file too
+  ([goodbones#331](https://github.com/dataquail/goodbones/issues/331)). `module.exports` is not read
+  as an export, and `module.require("x")` and `require.resolve("x")` make no import edge. A plain
+  `require("x")` is judged.
+- **A Svelte `<script>` that does not parse, unless it stands at the head of the component**
+  ([goodbones ADR 6](https://github.com/dataquail/goodbones/blob/main/docs/adr/0006-a-file-that-does-not-parse.md)).
+  Behind markup or a `<style>` it is not reported, and neither is one whose opening tag is mistyped.
+  Keep a component's scripts at its head.
 - **A folder named `build`, `dist`, `coverage`, `.next` or `storybook-static`**, at any depth
   ([goodbones#330](https://github.com/dataquail/goodbones/issues/330)). Never give a source folder one
   of these names. Git ignores all but `.next` here.
 - **TypeScript outside `packages/`** (`scripts/`, `tools/`, the root). `check` is given
   `packages`, as CI always was, so the repo-wide denies and the unresolved-import error stop
   there. The plugin applied them to such a file when it was committed.
+- **A JavaScript or declaration file that any committed `.gitignore` names**, at any depth and even
+  if it is tracked ([goodbones#335](https://github.com/dataquail/goodbones/issues/335)): one under
+  `tmp/` or `test-results/`, say, or any `.js` or `.d.ts` under `packages/*/src/` except
+  `packages/web/src/app.d.ts`, which `.gitignore` negates. Negate a hand-written one there too;
+  never `git add -f` it. An extensionless import of an ignored `.d.ts` still resolves, so nothing
+  reports that the file is unjudged.
 - **A Svelte component's markup.** An element, an attribute or an expression in the template
   is ESLint's (`pnpm lint:svelte`, ADR-0036). goodbones reads the script blocks.
 
@@ -452,21 +473,35 @@ editor-speed feedback, and is probed like everything else.
 
 # The Rust workspace
 
-**Backing ADR:** 0042. The server's policy is three tools over one tree, none of them goodbones,
-and nothing in `architecture.yaml` reaches `crates/`.
+**Backing ADRs:** 0042, 0049. Nothing in the root's `architecture.yaml` reaches `crates/`.
 
-| Where                                             | What it owns                                                                                                                                                                                                                                                                                                                                                           |
-| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the crate graph (rustc, Cargo)                    | a crate names only what it depends on; Cargo refuses cycles — the TS `imports` between tiers and modules, `no-cycles` and every `reach` rule, by construction                                                                                                                                                                                                          |
-| `crates/architecture.toml`                        | the manifest `cargo xtask arch` reads: `[[crate]]` kinds (per-kind workspace / external / dev allowlists, `{module}` captured, `only` and `optional` grants), `[[crate_check]]`, `[[crate_feature]]`, `[[folder]]`, `[[requires]]`, `[[naming]]`, `[[surface]]`, `[[members]]`, `[[uses]]`, `[[mod_tree]]`, `[[sql]]` + `[schema_by_module]`, `[[grouped]]`, `[slack]` |
-| `deny.toml`                                       | cargo-deny: licences, advisories, sources (omni-kit's git repository allowed), and the crate bans with `wrappers` (`tokio-postgres`/`deadpool` only in `omni-postgres`, `worker` only in `platform-worker` and omni-kit's host crates, axum/reqwest/`<m>-exports` per enumerated module; no openssl / native-tls)                                                      |
-| `clippy.toml`, `[workspace.lints]`                | the panic family denied (`unwrap`, `expect`, `panic!`, indexing, string slicing, printing), admitted in tests; `unsafe_code = "forbid"`                                                                                                                                                                                                                                |
-| `xtask/src/probes.rs`, `xtask/fixtures/workspace` | the proof table: every rule's probe, the allowed cases, real-tree edges                                                                                                                                                                                                                                                                                                |
+**Two engines hold the same rules for now.** `crates/architecture.yaml` (goodbones) states every rule
+of `crates/architecture.toml` (`cargo xtask arch`), and is meant to replace it. Until it has, a
+change to a rule goes in both files, with its expectation in `crates/architecture.test.yaml` and its
+probe in the xtask.
 
+| Where                                                       | What it owns                                                                                                                                                                                                                                                                                                                                                           |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| the crate graph (rustc, Cargo)                              | a crate names only what it depends on; Cargo refuses cycles — the TS `imports` between tiers and modules, `no-cycles` and every `reach` rule, by construction                                                                                                                                                                                                          |
+| `crates/architecture.yaml`, `crates/architecture.test.yaml` | the goodbones manifest over `crates/` and `xtask/`, crate allowlists included, and what it is expected to refuse and allow                                                                                                                                                                                                                                             |
+| `crates/architecture.toml`                                  | the manifest `cargo xtask arch` reads: `[[crate]]` kinds (per-kind workspace / external / dev allowlists, `{module}` captured, `only` and `optional` grants), `[[crate_check]]`, `[[crate_feature]]`, `[[folder]]`, `[[requires]]`, `[[naming]]`, `[[surface]]`, `[[members]]`, `[[uses]]`, `[[mod_tree]]`, `[[sql]]` + `[schema_by_module]`, `[[grouped]]`, `[slack]` |
+| `deny.toml`                                                 | cargo-deny: licences, advisories, sources (omni-kit's git repository allowed), and the crate bans with `wrappers` (`tokio-postgres`/`deadpool` only in `omni-postgres`, `worker` only in `platform-worker` and omni-kit's host crates, axum/reqwest/`<m>-exports` per enumerated module; no openssl / native-tls)                                                      |
+| `clippy.toml`, `[workspace.lints]`                          | the panic family denied (`unwrap`, `expect`, `panic!`, indexing, string slicing, printing), admitted in tests; `unsafe_code = "forbid"`                                                                                                                                                                                                                                |
+| `xtask/src/probes.rs`, `xtask/fixtures/workspace`           | the proof table: every rule's probe, the allowed cases, real-tree edges                                                                                                                                                                                                                                                                                                |
+
+- **`pnpm lint:architecture:rust`** is `goodbones check crates xtask` under `ARCHITECTURE_CONFIG`. It
+  needs the binary and no `node_modules`; CI's Rust job calls `scripts/install-goodbones.sh` for the
+  version that `prepare` names. It runs in the pre-commit hook too.
+- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 244 verdicts on
+  source planted in memory. It takes far longer than the check, so it runs in `check:rust` and CI, not
+  in the hook. "It holds, but a part of what is planted was not judged" is a note, not a failure.
+- **Its `limits` are its own.** The floors sit a little under the measured numbers, so that one new
+  file in an open folder does not fail them, and `imports` has none: it counts allowlists, and this
+  policy mostly denies. Each ceiling above zero has its reason beside it.
 - **`cargo xtask arch`** walks the tree with syn, reads `cargo metadata`, and prints `error[rule]: … --> file:line = help: <message>`. `[[uses]]` rules match every `use` leaf (groups, renames, globs expanded) **and every qualified path** in expressions, types, patterns and parseable macro bodies, `self::`/`super::` made crate-absolute and aliases expanded — a fully qualified path does not walk past them. Limits, accepted: a custom DSL macro, `include!`, `#[path]` and proc-macro output are unseen; a method call on a value of a denied type is not a path. `cargo xtask arch-facts [prefix]` prints what the parser reads per file — write a new `[[uses]]` rule against it, not against memory.
 - **Every rule proves itself.** Every rule carries a `probe`; `arch` runs each against its own probe in memory first and stops if one does not refuse it. **`cargo xtask arch-probes`** is `lint:rules` and `lint:edges` together: it plants every probe in a fresh copy of `xtask/fixtures/workspace` and runs the whole pipeline (walk, `cargo metadata`, parse), runs the allowed table, runs cargo-deny's bans with the real `deny.toml`, then copies the real tree, requires it clean (slack included), and runs the real-tree edges. It fails if any rule selects nothing in the fixture (goodbones' "vacant"). Needs cargo-deny; takes a couple of minutes.
 - **Slack** is `allowlist-slack`, ceiling 0: a crate-kind grant no crate of that kind uses fails `arch`. A kind whose every crate takes nothing yet counts as vacant, not slack. There is no baseline and no campaign: no carried debt.
 - **omni-kit crates are external dependencies** (ADR-0048): a kind grants `omni-cqrs`, `omni-postgres`, … by name in `external`, and a `[[uses]]` rule names their paths (`omni_cqrs::**`). The rules cannot see inside them; omni-kit's own CI holds them. The fixture workspace stands `vendor/omni-*` stubs in for them.
 - **A new module needs no policy edit** — its crates fall under the `{module}` kinds and folder rules as they appear. A new module _name_ needs one line per ban in `deny.toml` (cargo-deny matches exact names; `unused-wrapper` cannot be silenced, so the gate runs it at `--log-level error`).
-- **Widening a grant** is an edit to `crates/architecture.toml`, in review, with the reason written in the kind's `message`. Never relax a rule to make a build green; the module crates' allowlists are deliberately tight, the platform crates' generous.
+- **Widening a grant** is an edit to `crates/architecture.toml` and to the crate's `cargo` entry in `crates/architecture.yaml`, in review, with the reason written in the `message`. Never relax a rule to make a build green; the module crates' allowlists are deliberately tight, the platform crates' generous.
 - `pnpm lint:rust-architecture` = `cargo xtask arch && cargo deny --log-level error check`; `pnpm lint:rust-probes` = `cargo xtask arch-probes`; both run in `pnpm check:rust`, which `pnpm check:all` ends with.

@@ -1,8 +1,9 @@
 # yaml-language-server: $schema=https://dataquail.github.io/goodbones/schema/architecture.schema.json
 #
 # The architecture policy: every boundary in this monorepo's TypeScript packages, as one
-# manifest. The server is a Rust workspace (crates/), governed by crates/architecture.toml,
-# the xtask and deny.toml (ADR-0042); nothing here reaches it.
+# manifest. The server is a Rust workspace (crates/) with a manifest of its own,
+# crates/architecture.yaml, beside the xtask and deny.toml (ADR-0042, ADR-0049); nothing here
+# reaches it.
 # This file holds what is true of the whole repository — resolution, the
 # prohibitions, the export restrictions, the graph rules, the ratchets and the
 # fragments every package shares — and includes one node file per package,
@@ -77,7 +78,7 @@ resolve:
 limits:
   unrestricted: 0
   partial: 0
-  coverage: { imports: 0.94, structure: 0.79, members: 0.40, surface: 0.94, graph: 1 }
+  coverage: { imports: 0.94, structure: 0.81, members: 0.41, surface: 0.94, graph: 1 }
   conformance: { residue: 0, vacant: 0, slack: 2, concentration: 0 }
 
 aliases:
@@ -205,6 +206,8 @@ graph:
         # Framework-loaded by convention.
         - "~/components/.storybook/**"
         - "~/components/vite.config.ts"
+        # Vite finds the PostCSS config by its name when Storybook builds the stylesheet.
+        - "~/components/postcss.config.mjs"
         - "~/web/vite.config.ts"
         - "~/web/src/routes/**"
         - "~/web/src/app.d.ts"

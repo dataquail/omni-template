@@ -1,2 +1,3 @@
 pnpm lint-staged
 pnpm lint:architecture
+pnpm lint:architecture:rust

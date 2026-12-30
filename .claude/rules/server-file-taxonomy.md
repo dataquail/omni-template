@@ -6,6 +6,8 @@
 The taxonomy lives in `crates/architecture.toml`, as data: every rule has an `id`, a didactic
 `message` (what to do, not only what is wrong) and a `probe` it must refuse. To add a genuinely
 new file kind or stereotype, declare it there — deliberately, not by working around the check.
+`crates/architecture.yaml` states the same taxonomy for goodbones (`pnpm lint:architecture:rust`),
+which is to replace the xtask's engine: until then, declare it in both.
 
 | Question                                      | Table in `crates/architecture.toml`                                      |
 | --------------------------------------------- | ------------------------------------------------------------------------ |

@@ -3,6 +3,7 @@
 - Status: Accepted; amended by [ADR-0039](0039-deploy-pipeline-stages-and-limits.md) (custom domains and limits) and by the Phase 7 cutover: the packages are now `@org/web` and `@org/components`, and on Node 24 Tailwind compiles in Vite again
 - Date: 2026-10-11
 - Amends: ADR-0018 (the renderer and its `/api` proxy move into a SvelteKit Worker; Next is deleted in Phase 7), ADR-0026 (the bindings and the View rule, restated for Svelte), ADR-0036 (ESLint's markup rules reach the web app).
+- Amended: 2026-12-26 by [ADR-0049](0049-the-goodbones-binary.md) — goodbones 0.4.0 reads a `<script>` tag with a `>` in an attribute, so a generic constraint is written in place.
 
 ## Context and Problem Statement
 
@@ -64,5 +65,5 @@ Three constraints shaped the answers:
 - **Local SSR runs in Node, not workerd.** Phase 7's preview stages are where the real Worker runtime is exercised.
 - Moving to Node 24 would let Tailwind's Vite plugin come back. Until then, a change to the component library's classes needs `pnpm -F @org/web-svelte css`, which `pnpm dev` and the acceptance scripts already run.
 - Kit 3 has no `$lib`, and `$app/environment` is now `$app/env`. Vitest resolves `$app/*` to stubs under `test/kit/` that a test mocks. The architecture resolver maps `$app/*` to Kit's runtime files.
-- **The goodbones Svelte reader ends a `<script>` tag at the first `>`.** A `generics` attribute such as `Record<string, unknown>` hides the whole block. Name the constraint in `<script module>` until the reader is fixed.
+- **The goodbones Svelte reader ends a `<script>` tag at the first `>`.** A `generics` attribute such as `Record<string, unknown>` hides the whole block. Name the constraint in `<script module>` until the reader is fixed. Amended 2026-12-26: it is fixed in goodbones 0.4.0 ([goodbones#180](https://github.com/dataquail/goodbones/issues/180)); write the constraint in place.
 - Alchemy beta.81 fails to build Kit 3 stable's 404/SPA fallback (upstream #2060, unreleased). `assets.notFoundHandling` stays unset until beta.82.

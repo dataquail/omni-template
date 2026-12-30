@@ -15,7 +15,7 @@ import path from "node:path";
 const repoRoot = process.cwd();
 
 // A goodbones probe names its rule as `check --json` prints it, or `unresolved` for an import
-// that resolves to nothing.
+// that resolves to nothing, or `unparsed` for a file it cannot read.
 /** @type {Array<{rule: string, file: string, source: string, message?: string, linter?: "eslint" | "goodbones"}>} */
 const PROBES = [
   {
@@ -202,6 +202,21 @@ const PROBES = [
       '<script lang="ts">\n  import { apiTransportAtom } from "@/services/atom/api-transport.shared";\n  const probe = apiTransportAtom;\n</script>\n\n{String(probe)}\n',
   },
   {
+    // A `>` inside an attribute does not end the script tag.
+    linter: "goodbones",
+    rule: "web/features/{feature}/*.view.svelte/members-0",
+    file: "packages/web/features/zzprobe/generic.view.svelte",
+    source:
+      '<script lang="ts" generics="Row extends Record<string, unknown>">\n  let count = $state(0);\n</script>\n\n{count}\n',
+  },
+  {
+    // No rule sees into a file that does not parse, so the check has to name it.
+    linter: "goodbones",
+    rule: "unparsed",
+    file: "packages/web/features/zzprobe/broken.view-model.ts",
+    source: "export const probe = {;\n",
+  },
+  {
     linter: "goodbones",
     rule: "web/features/{feature}/*.view-model.ts/members-0",
     file: "packages/web/features/zzprobe/probe.view-model.ts",
@@ -334,11 +349,17 @@ const checkArchitecture = () => {
   const { error, status, stderr, stdout } = spawnSync(
     path.join(repoRoot, "node_modules/.bin/goodbones"),
     ["check", "packages", "--json"],
-    { cwd: repoRoot, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 },
+    {
+      cwd: repoRoot,
+      encoding: "utf8",
+      env: { ...process.env, ARCHITECTURE_CONFIG: "architecture.yaml" },
+      maxBuffer: 64 * 1024 * 1024,
+    },
   );
   try {
     const report = JSON.parse(stdout);
-    if (Array.isArray(report.violations) && Array.isArray(report.unresolved)) return report;
+    const lists = [report.violations, report.unresolved, report.unparsed];
+    if (lists.every((list) => Array.isArray(list))) return report;
   } catch {
     // Not a report: refused below, with what goodbones said.
   }
@@ -354,6 +375,9 @@ for (const { file, message, ruleName } of architecture.violations) {
 }
 for (const { detail, file } of architecture.unresolved) {
   diagnostics.push({ rule: "unresolved", file, message: detail });
+}
+for (const file of architecture.unparsed) {
+  diagnostics.push({ rule: "unparsed", file, message: "" });
 }
 
 const results = PROBES.map((probe) => ({
