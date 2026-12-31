@@ -486,7 +486,7 @@ editor-speed feedback, and is probed like everything else.
 - **`pnpm lint:architecture:rust`** is `goodbones check crates xtask` under `ARCHITECTURE_CONFIG`. It
   needs the binary and no `node_modules`; CI's Rust job calls `scripts/install-goodbones.sh` for the
   version that `prepare` names. It runs in the pre-commit hook too.
-- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 304 verdicts on
+- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 308 verdicts on
   source planted in memory. It takes far longer than the check, so it runs in `check:rust` and CI, not
   in the hook. "It holds, but a part of what is planted was not judged" is a note, not a failure.
 - **Its `limits` are its own.** The floors sit a little under the measured numbers, so that one new
