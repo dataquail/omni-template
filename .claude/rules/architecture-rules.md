@@ -486,7 +486,7 @@ editor-speed feedback, and is probed like everything else.
 - **`pnpm lint:architecture:rust`** is `goodbones check crates xtask` under `ARCHITECTURE_CONFIG`. It
   needs the binary and no `node_modules`; CI's Rust job calls `scripts/install-goodbones.sh` for the
   version that `prepare` names. It runs in the pre-commit hook too.
-- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 246 verdicts on
+- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 304 verdicts on
   source planted in memory. It takes far longer than the check, so it runs in `check:rust` and CI, not
   in the hook. "It holds, but a part of what is planted was not judged" is a note, not a failure.
 - **Its `limits` are its own.** The floors sit a little under the measured numbers, so that one new
@@ -503,6 +503,11 @@ editor-speed feedback, and is probed like everything else.
   one dependency at a time in a copy of the workspace and runs `cargo deny check bans` with the real
   `deny.toml`; the ban must name the planted crate. cargo-deny does not report a ban that has stopped
   matching. Needs cargo-deny; takes about ten seconds.
+- **What the Rust rules still miss.** A banned method passed as a value, `.map(Option::unwrap)`
+  ([goodbones#405](https://github.com/dataquail/goodbones/issues/405)), and a `Cargo.toml` table keyed by a
+  target triple ([goodbones#406](https://github.com/dataquail/goodbones/issues/406)) are no facts it reads. `no-cross-schema-sql` reads
+  text and does not parse SQL: a table name in a piece of its own, or behind a comma after a join's `ON`,
+  is unseen. Catch these in review.
 - **Slack** is `allowlist-slack`, ceiling 0: a `cargo` grant no crate of that kind uses fails the check. A kind whose every crate takes nothing yet counts as vacant, not slack. There is no baseline and no campaign: no carried debt.
 - **omni-kit crates are external dependencies** (ADR-0048): a kind grants `omni-cqrs`, `omni-postgres`, … by name in `external`, and a `deny` names their paths (`omni_cqrs::**`). The rules cannot see inside them; omni-kit's own CI holds them.
 - **A new module needs no policy edit** — its crates fall under the `{module}` kinds and folder rules as they appear. A new module _name_ needs one line per ban in `deny.toml` (cargo-deny matches exact names; `unused-wrapper` cannot be silenced, so the gate runs it at `--log-level error`).

@@ -58,6 +58,6 @@ Cargo refuses crate cycles, so a real cross-module cycle does not compile.
 
 Each module owns the Postgres schema named for it (`user`, `organization`, `todos`, `wallet`,
 `auth`, `billing`) plus `platform` for cross-cutting tables (role's data is `platform.roles`, the
-one entry in `[schema_by_module]`). Application SQL addresses tables as `"user".users`,
+one entry in `filters.schema`). Application SQL addresses tables as `"user".users`,
 `todos.todos`, …; cross-schema SQL in a module is refused by `no-cross-schema-sql`. Adding a module
 means a `crates/database/migrations/NNNN_create_schema_<name>.sql` and the schema in `MODULE_SCHEMAS`.
