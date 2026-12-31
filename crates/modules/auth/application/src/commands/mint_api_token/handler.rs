@@ -19,7 +19,7 @@ const SECRET_BYTES: usize = 32;
 const SECONDS_PER_DAY: i64 = 86_400;
 
 /// What the mint core needs; the command is one source, the device-grant poll another.
-pub struct MintInputs {
+pub(crate) struct MintInputs {
     pub user_id: UserId,
     pub label: String,
     pub expires_in_days: i64,
@@ -27,7 +27,7 @@ pub struct MintInputs {
 
 /// The mint without its unit of work, so the device-grant poll can mint and consume its grant in
 /// one transaction. Persists only the token's hash.
-pub async fn mint_api_token_core(
+pub(crate) async fn mint_api_token_core(
     tokens: &dyn ApiTokenRepository,
     clock: &dyn Clock,
     crypto: &dyn Crypto,
