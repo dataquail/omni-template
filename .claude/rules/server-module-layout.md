@@ -1,11 +1,10 @@
 # Rule: server module layout (the Rust workspace)
 
 **Scope:** `crates/` — read before adding or moving a crate, a file or a folder in the server.
-**Backing ADRs:** 0002 (module layout), 0003 (aggregates/events), 0013 (HTTP endpoint files), 0020 (per-module DB schemas), 0022 (cross-module ports), 0023 (domain services / interface utils), 0024 (stereotype filenames), 0032 (module imports and exports), 0041 (the server in Rust), 0042 (its enforcement), 0043 (hosting), 0048 (omni-kit).
+**Backing ADRs:** 0002 (module layout), 0003 (aggregates/events), 0013 (HTTP endpoint files), 0020 (per-module DB schemas), 0022 (cross-module ports), 0023 (domain services / interface utils), 0024 (stereotype filenames), 0032 (module imports and exports), 0041 (the server in Rust), 0050 (its enforcement), 0043 (hosting), 0048 (omni-kit).
 
-The server is one Cargo workspace at the repository root. `cargo xtask arch` enforces everything
-below from `crates/architecture.toml`, and goodbones the same rules from `crates/architecture.yaml`
-(`pnpm lint:architecture:rust`); each rule's `message` says what to do. `crates/modules/README.md`
+The server is one Cargo workspace at the repository root. goodbones enforces everything
+below from `crates/architecture.yaml` (`pnpm lint:architecture:rust`); each rule's `message` says what to do. `crates/modules/README.md`
 is the walkthrough for adding a module, and `role` (no HTTP) and `user` are the reference modules: copy their shape.
 
 ## The crates
@@ -24,7 +23,7 @@ is the walkthrough for adding a module, and `role` (no HTTP) and `user` are the 
 | `crates/cli`, `crates/mcp`       | `org` (clap) and `org-mcp` (rmcp, stdio or streamable HTTP) over `client`; their `src/bin/` picks the transport (ADR-0047)                                                                                                              |
 | `crates/test-support`            | the test composition root: integration database, `ServerSuite`, the in-memory HTTP client, shared fakes                                                                                                                                 |
 | `crates/jobs`                    | cron jobs (session purge) over the database                                                                                                                                                                                             |
-| `xtask`                          | `cargo xtask arch`, `arch-probes`, `arch-facts`, `coverage`                                                                                                                                                                             |
+| `xtask`                          | `cargo xtask coverage`, `deny-probes`, `mutants`, `new`                                                                                                                                                                                 |
 
 Composition roots — the only places a bus, the unit of work or a `*Live` adapter is built — are
 `app`, `platform-worker` and `test-support` (`bus-factories-at-composition-roots`, `lives-only-at-composition-roots`).

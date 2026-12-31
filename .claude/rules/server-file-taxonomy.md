@@ -1,22 +1,21 @@
 # Rule: server file taxonomy (layout + test parity)
 
-**Scope:** `crates/` — read before creating any new file kind, test, fake or stereotype. Enforced by `cargo xtask arch` (in `pnpm check:rust`).
-**Backing ADRs:** 0008 (architecture enforcement), 0027 (rules as configuration), 0042 (the Rust enforcement).
+**Scope:** `crates/` — read before creating any new file kind, test, fake or stereotype. Enforced by `pnpm lint:architecture:rust` (in the pre-commit hook and `pnpm check:rust`).
+**Backing ADRs:** 0008 (architecture enforcement), 0027 (rules as configuration), 0050 (the Rust enforcement).
 
-The taxonomy lives in `crates/architecture.toml`, as data: every rule has an `id`, a didactic
-`message` (what to do, not only what is wrong) and a `probe` it must refuse. To add a genuinely
-new file kind or stereotype, declare it there — deliberately, not by working around the check.
-`crates/architecture.yaml` states the same taxonomy for goodbones (`pnpm lint:architecture:rust`),
-which is to replace the xtask's engine: until then, declare it in both.
+The taxonomy lives in `crates/architecture.yaml`, as data: every rule has a didactic `message` (what
+to do, not only what is wrong) and an expectation in `crates/architecture.test.yaml` it must refuse.
+To add a genuinely new file kind or stereotype, declare it there — deliberately, not by working
+around the check.
 
-| Question                                      | Table in `crates/architecture.toml`                                      |
-| --------------------------------------------- | ------------------------------------------------------------------------ |
-| Which files and subfolders may a folder hold? | `[[folder]]` — a closed set per folder; the most literal pattern wins    |
-| Which siblings does this file owe?            | `[[requires]]`                                                           |
-| What may the concept name look like?          | `[[naming]]` — snake_case everywhere; `todo/root.rs` declares `TodoRoot` |
-| Is every file compiled, every test cfg'd?     | `[[mod_tree]]` — `declared-modules`, `test-modules-are-cfg-test`         |
+| Question                                      | Field in `crates/architecture.yaml`                                 |
+| --------------------------------------------- | ------------------------------------------------------------------- |
+| Which files and subfolders may a folder hold? | `children` — a closed set per folder, unless it says `layout: open` |
+| Which siblings does this file owe?            | `requires`                                                          |
+| What may the concept name look like?          | `name` — snake_case everywhere; `todo/root.rs` declares `TodoRoot`  |
+| Is every file compiled, every test cfg'd?     | the `declared-modules` orphan rule and `test-modules-are-cfg-test`  |
 
-**Parity.** If you create any of these without its sibling, `cargo xtask arch` fails:
+**Parity.** If you create any of these without its sibling, `pnpm lint:architecture:rust` fails:
 
 | When you create…                                                           | Write…                                                                                                                    |
 | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
@@ -50,6 +49,5 @@ declared kind (`crate-kind-declared`), sets `[lints] workspace = true`, and ever
 integration tests and bins included — starts `#![forbid(unsafe_code)]`. `no-renamed-workspace-deps`
 refuses a `package =` rename, which would change every path the rules read.
 
-**Every rule proves itself.** The xtask runs each rule against its own probe before checking the
-tree and stops if one does not refuse it; `cargo xtask arch-probes` plants every probe in a copy of
-`xtask/fixtures/workspace` and of the real tree (see `architecture-rules.md`).
+**Every rule proves itself.** `pnpm lint:edges:rust` plants a violation of each in the real tree, in
+memory, and fails if its rule does not refuse it (see `architecture-rules.md`).

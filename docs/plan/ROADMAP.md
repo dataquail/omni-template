@@ -209,11 +209,15 @@ Status (ADR-0048; omni-kit's ADR-0005 records each deviation):
   database (Hyperdrive is omni-workers', the socket pool omni-postgres's); `ExecutionContext`
   stays in omni-runtime; `CqrsRuntime` and the per-test database live in omni-postgres.
 
+## Architecture tooling: one engine
+
+- [x] goodbones reads Rust and holds the server's architecture from `crates/architecture.yaml`
+      (ADR-0049). Its verdicts and the xtask's agreed on all 228 probes and cases.
+- [x] The xtask's engine, its manifest and its fixture workspace are deleted (ADR-0050). `coverage`,
+      `mutants` and `new` stay, with `deny-probes` for the bans of `deny.toml`.
+
 ## Later, separate efforts
 
-- **Architecture tooling (goodbones for Rust).** Decided: goodbones reads Rust and states every rule
-  of `xtask arch` in `crates/architecture.yaml` (ADR-0049). Both run for now. Left: show that their
-  verdicts agree, then delete the xtask's engine and keep `coverage`, `mutants` and `new`.
 - **Schema crate.** One declaration per message projecting to serde, golden fixtures, clap
   arguments, MCP tool schemas and TypeScript types; replaces the hand-written contract decoders.
 - **UI surfaces.** Framework-agnostic ViewModels in Rust, GPUI for desktop, Leptos (or keeping

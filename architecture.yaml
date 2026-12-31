@@ -2,8 +2,7 @@
 #
 # The architecture policy: every boundary in this monorepo's TypeScript packages, as one
 # manifest. The server is a Rust workspace (crates/) with a manifest of its own,
-# crates/architecture.yaml, beside the xtask and deny.toml (ADR-0042, ADR-0049); nothing here
-# reaches it.
+# crates/architecture.yaml, beside deny.toml (ADR-0049, ADR-0050); nothing here reaches it.
 # This file holds what is true of the whole repository — resolution, the
 # prohibitions, the export restrictions, the graph rules, the ratchets and the
 # fragments every package shares — and includes one node file per package,

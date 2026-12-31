@@ -2,6 +2,8 @@ use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+use crate::files::{files_under, read, write};
+
 /// The two use-case kinds a factory adds most: each scaffolded with every file parity demands and
 /// registered in its group and dispatcher, so `pnpm check:rust` passes before any logic is written.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -295,13 +297,11 @@ fn is_serializable_check(line: &str, kind: Kind) -> bool {
 /// and any test that stubs the group.
 fn group_enumerations(root: &Path, module: &str, kind: Kind) -> Result<Vec<String>, String> {
     let mut found = Vec::new();
-    for entry in walkdir::WalkDir::new(root.join("crates/modules").join(module)) {
-        let entry = entry.map_err(|error| error.to_string())?;
-        let path = entry.path();
+    for path in files_under(&root.join("crates/modules").join(module))? {
         if path.extension().is_none_or(|extension| extension != "rs") {
             continue;
         }
-        let text = read(path)?;
+        let text = read(&path)?;
         if text
             .lines()
             .any(|line| is_handler_map(line, kind) || is_serializable_check(line, kind))
@@ -327,14 +327,6 @@ fn module_root(root: &Path, module: &str) -> Result<PathBuf, String> {
             "no module {module:?} with application/ and module/ crates under crates/modules"
         ))
     }
-}
-
-fn read(path: &Path) -> Result<String, String> {
-    std::fs::read_to_string(path).map_err(|error| format!("{}: {error}", path.display()))
-}
-
-fn write(path: &Path, text: &str) -> Result<(), String> {
-    std::fs::write(path, text).map_err(|error| format!("{}: {error}", path.display()))
 }
 
 /// Every file the scaffold writes or rewrites, as repo-relative paths, without touching disk.
@@ -392,12 +384,7 @@ pub(crate) fn run(root: &Path, args: &[String], out: &mut impl Write) -> Result<
     let names = names(name)?;
     let files = plan(root, kind, module, &names)?;
     for (path, text) in &files {
-        let path = root.join(path);
-        if let Some(parent) = path.parent() {
-            std::fs::create_dir_all(parent)
-                .map_err(|error| format!("{}: {error}", parent.display()))?;
-        }
-        write(&path, text)?;
+        write(&root.join(path), text)?;
     }
     let formatted = Command::new("cargo")
         .args(["fmt", "--all"])
@@ -420,8 +407,7 @@ mod tests {
     use pretty_assertions::assert_eq;
 
     use super::{Kind, Names, names, plan, register_in_file, register_in_group};
-    use crate::tree::SourceTree;
-    use crate::{engine, load_engine, repo_root};
+    use crate::repo_root;
 
     fn archive_todo() -> Names {
         names("archive_todo").unwrap_or_else(|error| panic!("{error}"))
@@ -492,26 +478,46 @@ mod tests {
         assert!(register_in_file("use a;\n", "crate", Kind::Command, &archive_todo()).is_err());
     }
 
+    fn planned_paths(kind: Kind) -> Vec<String> {
+        plan(&repo_root(), kind, "todos", &archive_todo())
+            .unwrap_or_else(|error| panic!("{error}"))
+            .into_iter()
+            .map(|(path, _)| path)
+            .collect()
+    }
+
     #[test]
-    fn a_scaffolded_command_and_query_pass_every_architecture_rule() {
-        let root = repo_root();
-        let engine = load_engine(&root).unwrap_or_else(|error| panic!("{error}"));
-        let mut tree = SourceTree::load(&root).unwrap_or_else(|error| panic!("{error}"));
-        for kind in [Kind::Command, Kind::Query] {
-            let files = plan(&root, kind, "todos", &archive_todo())
-                .unwrap_or_else(|error| panic!("{error}"));
-            for (path, text) in &files {
-                tree.add_file(path, text);
-            }
-        }
-        let (workspace, metadata_failure) = engine::workspace_or_finding(&root);
-        assert!(metadata_failure.is_none(), "{metadata_failure:?}");
-        let findings: Vec<String> = engine
-            .check(&tree, &workspace)
-            .iter()
-            .map(ToString::to_string)
-            .collect();
-        assert_eq!(findings, Vec::<String>::new());
+    fn a_command_is_written_and_joins_every_file_that_enumerates_its_group() {
+        assert_eq!(
+            planned_paths(Kind::Command),
+            [
+                "crates/modules/todos/application/src/commands/archive_todo/mod.rs",
+                "crates/modules/todos/application/src/commands/archive_todo/command.rs",
+                "crates/modules/todos/application/src/commands/archive_todo/handler.rs",
+                "crates/modules/todos/application/src/commands/archive_todo/handler_test.rs",
+                "crates/modules/todos/application/src/commands/mod.rs",
+                "crates/modules/todos/module/src/command_handlers.rs",
+                "crates/modules/todos/module/src/command_handlers_test.rs",
+            ]
+        );
+    }
+
+    #[test]
+    fn a_query_joins_the_tests_that_stub_its_group_too() {
+        assert_eq!(
+            planned_paths(Kind::Query),
+            [
+                "crates/modules/todos/application/src/queries/archive_todo/mod.rs",
+                "crates/modules/todos/application/src/queries/archive_todo/query.rs",
+                "crates/modules/todos/application/src/queries/archive_todo/handler.rs",
+                "crates/modules/todos/application/src/queries/archive_todo/handler_integration_test.rs",
+                "crates/modules/todos/application/src/queries/mod.rs",
+                "crates/modules/todos/application/src/policies/policies_test.rs",
+                "crates/modules/todos/application/src/policies/resource_resolvers_test.rs",
+                "crates/modules/todos/module/src/query_handlers.rs",
+                "crates/modules/todos/module/src/query_handlers_test.rs",
+            ]
+        );
     }
 
     #[test]

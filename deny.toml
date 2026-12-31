@@ -1,7 +1,8 @@
 # cargo-deny (>= 0.22): crate-level bans, licences, advisories and sources for the Rust workspace.
 # Who-may-depend-on-whom inside the workspace is held twice: here, by `wrappers` (exact crate names
 # only — cargo-deny matches no globs, so module crates are enumerated), and generically by the
-# crate kinds in crates/architecture.toml, which capture {module} (ADR-0042).
+# `cargo` entries of crates/architecture.yaml, which capture {module} (ADR-0050). `cargo xtask
+# deny-probes` holds that the bans still refuse.
 
 [graph]
 all-features = true
@@ -68,7 +69,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
   { crate = "billing-exports", wrappers = [
     "auth-imports",
     "billing-imports",
@@ -77,7 +78,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
   { crate = "organization-exports", wrappers = [
     "auth-imports",
     "billing-imports",
@@ -86,7 +87,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
   { crate = "role-exports", wrappers = [
     "auth-imports",
     "billing-imports",
@@ -95,7 +96,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
   { crate = "todos-exports", wrappers = [
     "auth-imports",
     "billing-imports",
@@ -104,7 +105,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
   { crate = "user-exports", wrappers = [
     "auth-imports",
     "billing-imports",
@@ -113,7 +114,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
   { crate = "wallet-exports", wrappers = [
     "auth-imports",
     "billing-imports",
@@ -122,7 +123,7 @@ deny = [
     "todos-imports",
     "user-imports",
     "wallet-imports",
-  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); the xtask holds the same rule for module names not listed here." },
+  ], reason = "A module's peer surface is reached only through another module's -imports crate (ADR-0032); goodbones holds the same rule for module names not listed here." },
 ]
 
 [sources]
