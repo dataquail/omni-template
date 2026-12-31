@@ -653,10 +653,20 @@ tree:
                             - "time::Instant::now"
                           except: ["**/*_test.rs"]
                           id: domain-no-ambient-io
-                          message: >-
+                          message: &domain-no-ambient-io >-
                             The domain reads no clock, environment, file or socket: time and
                             randomness are passed into an op by the command that calls it (the
-                            shell), so every op is a pure function a test can pin.
+                            shell), so every op is a pure function a test can pin. `OffsetDateTime` is
+                            welcome here as a value; `OffsetDateTime::now_utc()` is the clock.
+                        - external: [time]
+                          symbols: &time-clock
+                            - "**::now_utc"
+                            - "**::now_local"
+                            - "**::UtcDateTime::now"
+                            - "**::Instant::now"
+                          except: ["**/*_test.rs"]
+                          id: domain-no-ambient-io
+                          message: *domain-no-ambient-io
                     children:
                       "lib.rs": {}
                       "{subdomain}/":
@@ -858,11 +868,7 @@ tree:
                             controls them (ADR-0040). Reaching for ambient I/O, `OffsetDateTime::now_utc()`
                             included, makes the handler untestable and the behaviour invisible.
                         - external: [time]
-                          symbols:
-                            - "**::now_utc"
-                            - "**::now_local"
-                            - "**::UtcDateTime::now"
-                            - "**::Instant::now"
+                          symbols: *time-clock
                           except: ["**/*_test.rs"]
                           id: application-no-ambient-io
                           message: *application-no-ambient-io

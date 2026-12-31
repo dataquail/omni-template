@@ -1692,3 +1692,29 @@ plants:
         text: |
           fn zz() { let _zz = time::OffsetDateTime::now_utc(); }
     allowed: [application-no-ambient-io]
+  - name: "a root op reads time's clock"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          fn zz() -> time::OffsetDateTime { time::OffsetDateTime::now_utc() }
+    refused: [domain-no-ambient-io]
+  - name: "a root op reads time's clock through an import"
+    plant:
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use time::OffsetDateTime;
+          pub fn zz() -> OffsetDateTime { OffsetDateTime::now_utc() }
+    refused: [domain-no-ambient-io]
+  - name: "a root op takes a moment and reckons with it"
+    plant:
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use time::{Duration, OffsetDateTime};
+          pub fn zz(now: OffsetDateTime) -> OffsetDateTime { now.saturating_add(Duration::days(1)) }
+    allowed: [domain-no-ambient-io]
+  - name: "a root op's test reads the clock"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops_test.rs
+        text: |
+          fn zz() { let _zz = time::OffsetDateTime::now_utc(); }
+    allowed: [domain-no-ambient-io]
