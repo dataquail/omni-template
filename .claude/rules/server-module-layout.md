@@ -35,7 +35,7 @@ Composition roots — the only places a bus, the unit of work or a `*Live` adapt
   - `errors.rs`, `events.rs` (+ `events_test.rs` pinning each event's JSON: the outbox stores it), `id.rs`, `specification.rs`, `<name>_value_object.rs`, `<name>_entity.rs`, `<name>_ops.rs` for a constituent (domain-private).
   - `domain_services/<name>/domain_service.rs` — logic no single aggregate owns (ADR-0023); randomness never lives here.
   - `ports/{repositories,clients,acl}/<base>_{repository,client,acl}.rs` — object-safe `#[async_trait]` traits (`Send + Sync + 'static`), types only, each fallible method returning `Result<T, Failure<E>>`. The tier decides the adapter and the anti-corruption obligation (ADR-0022).
-  - No `unwrap`/`expect`/`panic!`/indexing, no `async` outside ports, no ambient I/O; depends on `kernel` (without `application`) and pure externals only.
+  - No `unwrap`/`expect`/`panic!`/indexing, no `async` outside ports, no ambient I/O (`OffsetDateTime` is a value to pass around, `OffsetDateTime::now_utc()` a clock read); depends on `kernel` (without `application`) and pure externals only.
 - `application/` — the use cases, each a folder:
   - `commands/<verb_noun>/{mod.rs, command.rs, handler.rs, handler_test.rs}` — `command.rs` declares the message (`impl Message { type Side = Write; … }`), its failure enum (`#[serde(tag = "_tag")]`) and `Sample`s; `handler.rs` exports exactly one `pub fn <verb_noun>_handler` with `#[tracing::instrument(name = "<verbNoun>Handler", skip_all)]` and wraps its body in `.with_unit_of_work(..)`. No `database` in a command.
   - `queries/<name>/{query.rs | policy_query.rs, handler.rs, handler_integration_test.rs}` — reads SQL directly through `database` into a view the query owns, never through a repository or a root; from its domain it may name branded ids and ACL ports only. A `policy_query.rs` is published so other modules' authorization can ask it; consumers reach it only through their own ACL adapter.
@@ -58,6 +58,6 @@ Cargo refuses crate cycles, so a real cross-module cycle does not compile.
 
 Each module owns the Postgres schema named for it (`user`, `organization`, `todos`, `wallet`,
 `auth`, `billing`) plus `platform` for cross-cutting tables (role's data is `platform.roles`, the
-one entry in `[schema_by_module]`). Application SQL addresses tables as `"user".users`,
+one entry in `filters.schema`). Application SQL addresses tables as `"user".users`,
 `todos.todos`, …; cross-schema SQL in a module is refused by `no-cross-schema-sql`. Adding a module
 means a `crates/database/migrations/NNNN_create_schema_<name>.sql` and the schema in `MODULE_SCHEMAS`.

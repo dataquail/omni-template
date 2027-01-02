@@ -486,7 +486,7 @@ editor-speed feedback, and is probed like everything else.
 - **`pnpm lint:architecture:rust`** is `goodbones check crates xtask` under `ARCHITECTURE_CONFIG`. It
   needs the binary and no `node_modules`; CI's Rust job calls `scripts/install-goodbones.sh` for the
   version that `prepare` names. It runs in the pre-commit hook too.
-- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 246 verdicts on
+- **`pnpm lint:edges:rust`** is `goodbones test` over `crates/architecture.test.yaml`: 318 verdicts on
   source planted in memory. It takes far longer than the check, so it runs in `check:rust` and CI, not
   in the hook. "It holds, but a part of what is planted was not judged" is a note, not a failure.
 - **Its `limits` are its own.** The floors sit a little under the measured numbers, so that one new
@@ -494,8 +494,9 @@ editor-speed feedback, and is probed like everything else.
   policy mostly denies. Each ceiling above zero has its reason beside it.
 - **`pnpm architecture:facts:rust <file>`** prints what the parser reads from one file: write a new rule
   against it, not against memory. An `imports` or `deny` rule sees every `use` leaf **and every
-  qualified path**, so a fully qualified path does not walk past it. A custom DSL macro, `include!` and
-  proc-macro output are unseen, and a method call on a value of a denied type is not a path.
+  qualified path**, so a fully qualified path does not walk past it. A method call on a value of a denied
+  type is not a path. Most paths and calls in a macro with a syntax of its own, such as
+  `tokio::select!`, are read; the `limits` it prints name what is not.
 - **Every rule proves itself.** goodbones refuses to run if a rule does not refuse its generated or
   authored probe, and `lint:edges:rust` holds each rule to a planted violation, with the nearest legal
   case beside many of them. A rule that changes takes its expectation with it.
@@ -503,6 +504,19 @@ editor-speed feedback, and is probed like everything else.
   one dependency at a time in a copy of the workspace and runs `cargo deny check bans` with the real
   `deny.toml`; the ban must name the planted crate. cargo-deny does not report a ban that has stopped
   matching. Needs cargo-deny; takes about ten seconds.
+- **What the Rust rules still miss.** Catch these in review:
+  - A bare name that a `use` brought in and that is passed, not called: `.map(unwrap)`.
+  - In macro arguments that are no list of expressions, as in `tokio::select!`: a bare call, `unwrap(x)`,
+    a passed `Option::unwrap`, and a path through a module or item of the file, unless it starts with
+    `self::`.
+  - Every call in a `macro_rules!`, and each path there that does not start with `$crate`.
+  - Paths and calls in a `quote!` or `stringify!`, and the output of a procedural macro.
+  - `no-cross-schema-sql` reads text and does not parse SQL: a table name in a piece of its own, or behind
+    a comma after a join's `ON`, is unseen.
+
+  The rarer ones are in
+  [goodbones' docs](https://dataquail.github.io/goodbones/architecture-rules/languages/rust/#what-it-cannot-see).
+
 - **Slack** is `allowlist-slack`, ceiling 0: a `cargo` grant no crate of that kind uses fails the check. A kind whose every crate takes nothing yet counts as vacant, not slack. There is no baseline and no campaign: no carried debt.
 - **omni-kit crates are external dependencies** (ADR-0048): a kind grants `omni-cqrs`, `omni-postgres`, … by name in `external`, and a `deny` names their paths (`omni_cqrs::**`). The rules cannot see inside them; omni-kit's own CI holds them.
 - **A new module needs no policy edit** — its crates fall under the `{module}` kinds and folder rules as they appear. A new module _name_ needs one line per ban in `deny.toml` (cargo-deny matches exact names; `unused-wrapper` cannot be silenced, so the gate runs it at `--log-level error`).

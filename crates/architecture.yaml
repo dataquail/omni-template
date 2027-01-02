@@ -67,9 +67,18 @@ defs:
       host capability exposes it as a cargo feature or an injected seam (omni-postgres's `sockets`,
       omni-unit-of-work's AfterCommitRunner) and lets the host choose.
     subject: cfg
-    match: [target_arch, target_family, target_os, target_env]
+    match: [target_arch, target_family, target_os, target_env, windows]
     tests: true
     except: "crates/platform-worker/"
+
+  unix-cfg-only-in-runtime:
+    id: target-cfg-only-in-runtime
+    message: *target-cfg-only-in-runtime
+    subject: cfg
+    match: unix
+    tests: true
+    # The native server stops on SIGTERM, which only Unix has.
+    except: ["crates/platform-worker/", "crates/platform-native/src/bin/omni-server.rs"]
 
   # All that a command or event handler may name.
   handler-imports:
@@ -98,7 +107,7 @@ limits:
   # Floors, a little under what `pnpm architecture:coverage:rust` reports, so that one new file in an
   # open folder does not fail them. Raise one when its number rises; never lower one to pass.
   # `imports` has none: it counts allowlists alone, and this policy mostly denies.
-  coverage: { structure: 0.81, graph: 0.81, surface: 0.63, members: 1 }
+  coverage: { structure: 0.81, graph: 1, surface: 0.63, members: 1 }
   # Ceilings, as `pnpm architecture:conformance:rust` reports them. Lower one when its number falls.
   conformance:
     residue: 0
@@ -116,7 +125,7 @@ graph:
         Every source file is declared by the mod.rs (or lib.rs) beside it — `mod handler;` — and
         every folder by its parent's. A file nothing declares is never compiled, so its tests never
         run and its rules check dead code. Declare it, or delete it.
-      within: "crates/modules/*/*/src/**"
+      within: ["crates/**", "xtask/**"]
       buildTargets: true
 
 cargo:
@@ -164,12 +173,16 @@ cargo:
 tree:
   "crates/":
     layout: open
-    members: [{ use: no-unsafe-code }, { use: target-cfg-only-in-runtime }]
+    members:
+      - use: no-unsafe-code
+      - use: target-cfg-only-in-runtime
+      - use: unix-cfg-only-in-runtime
     cargo:
       cfg:
         - id: target-cfg-only-in-runtime
           message: *target-cfg-only-in-runtime
-          forbid: [target_arch, target_family, target_os, target_env]
+          forbid: [target_arch, target_family, target_os, target_env, unix, windows]
+          triples: true
           except: "crates/platform-worker"
     children:
       "modules/":
@@ -301,22 +314,34 @@ tree:
                   A module's SQL addresses only the Postgres schema it owns (ADR-0020),
                   schema-qualified — "user".users, todos.todos, platform.roles for role.
                   Cross-module data comes from an interface/events adapter or a ports::acl port,
-                  never a cross-schema query. A string is read as SQL when it starts with
-                  SELECT/INSERT/UPDATE/DELETE/WITH.
+                  never a cross-schema query. A string is read as SQL when it starts as a statement
+                  does, or with a clause in capitals (FROM, JOIN, WHERE, …), as a piece of one does.
                 subject: literals
                 # Not `list`: `#[error("Update failed")]` is prose.
                 kinds: [code, doc, nameValue]
                 except: "**/*_test.rs"
                 extract:
-                  when: { regex: '^\s*(?:SELECT|INSERT|UPDATE|DELETE|WITH)\s', flags: i }
-                  drop: [{ regex: "--.*$", flags: m }, { regex: '/\*[\s\S]*?\*/' }]
+                  # A clause counts in capitals alone: "from the cache" is prose.
+                  when: &is-sql
+                    regex: '^(?:[\s(]|--[^\n]*\n|/\*[\s\S]*?\*/)*(?:SELECT|INSERT|UPDATE|DELETE|WITH|MERGE|TRUNCATE|(?-i:FROM|USING|INTO|WHERE|AND|OR|UNION|(?:(?:NATURAL|LEFT|RIGHT|FULL|INNER|OUTER|CROSS)\s+)*JOIN))\s'
+                    flags: i
+                  # Comments, then the FROM and the UPDATE that take no table.
+                  drop: &not-a-table
+                    - { regex: "--.*$", flags: m }
+                    - { regex: '/\*[\s\S]*?\*/' }
+                    - { regex: '\bFOR\s+(?:NO\s+KEY\s+)?UPDATE\b', flags: i }
+                    - { regex: '\bIS\s+(?:NOT\s+)?DISTINCT\s+FROM\b', flags: i }
+                    - {
+                        regex: '\b(?:EXTRACT|TRIM|SUBSTRING|OVERLAY)\s*\([^()]*?\bFROM\b',
+                        flags: i,
+                      }
                   find:
-                    regex: '\b(?:(?<reads>FROM|JOIN)|INSERT\s+INTO|UPDATE|DELETE\s+FROM)\s+(?:"?(?<schema>[a-z_][a-z0-9_]*)"?\s*\.\s*)?"?(?<table>[a-z_][a-z0-9_]*)"?(?<call>\s*\()?'
+                    regex: '\b(?:(?<reads>FROM|JOIN|USING)|(?:INSERT|MERGE)\s+INTO|UPDATE|DELETE\s+FROM|TRUNCATE(?:\s+TABLE)?)[\s(]+(?:ONLY\s+)?(?:"?(?<schema>[a-z_][a-z0-9_]*)"?\s*\.\s*)?"?(?<table>[a-z_][a-z0-9_]*)"?(?<call>\s*\()?'
                     flags: i
                     unless: [reads, call]
                     as: "{schema|lower}.{table|lower}"
                   known:
-                    regex: '\b(?:WITH(?:\s+RECURSIVE)?|,)\s+(?<table>[a-z_][a-z0-9_]*)\s+AS\s*\('
+                    regex: '(?:\bWITH(?:\s+RECURSIVE)?|,)\s*"?(?<table>[a-z_][a-z0-9_]*)"?\s*(?:\([^()]*\)\s*)?\bAS\s*(?:(?:NOT\s+)?MATERIALIZED\s*)?\('
                     flags: i
                     as: ".{table|lower}"
                 allow:
@@ -328,7 +353,24 @@ tree:
                   - .jsonb_to_recordset
                   - .set
                   - .lateral
+                  - .select
                 probe: { source: 'const Q: &str = "SELECT * FROM other.t";', name: other.t }
+              - id: no-comma-joins
+                message: >-
+                  This lists tables with a comma, and no-cross-schema-sql reads only the first of
+                  them: another module's table could stand behind it unseen (ADR-0020). Write
+                  `CROSS JOIN` for `FROM a, b`, and one TRUNCATE for each table.
+                subject: literals
+                kinds: [code, doc, nameValue]
+                except: "**/*_test.rs"
+                extract:
+                  when: *is-sql
+                  drop: *not-a-table
+                  find:
+                    regex: '\b(?:FROM|USING|TRUNCATE(?:\s+TABLE)?)[\s(]+(?:(?:ONLY|LATERAL)\s+)?(?<first>[a-z0-9_".]+)\s*(?:\([^()]*\))?(?:\s+(?:AS\s+)?[a-z_"][a-z0-9_"]*)?\s*(?:\([^()]*\))?\s*,'
+                    flags: i
+                    as: "{first|lower}"
+                probe: { source: 'const Q: &str = "SELECT * FROM a.t x, b.t y";', name: a.t }
               - id: domain-no-panics
                 message: >-
                   Domain code returns `Result<Outcome, DomainError>`; it never panics. An invariant
@@ -337,7 +379,7 @@ tree:
                 files: "domain/src/**"
                 except: ["**/*_test.rs"]
                 subject: calls
-                kinds: [method, path, macro]
+                kinds: [method, path, macro, value]
                 match: *panic-calls
                 probe: { source: "fn f(x: Option<u8>) -> u8 { x.unwrap() }", name: unwrap }
               - id: module-code-no-panics
@@ -350,7 +392,7 @@ tree:
                 files: ["application/src/**", "infrastructure/src/**", "interface/src/**"]
                 except: ["**/*_test.rs"]
                 subject: calls
-                kinds: [method, path, macro]
+                kinds: [method, path, macro, value]
                 match: *panic-calls
                 probe: { source: 'fn f(x: Option<u8>) -> u8 { x.expect("present") }', name: expect }
               - id: domain-is-synchronous
@@ -362,7 +404,6 @@ tree:
                 files: "domain/src/**"
                 except: ["crates/modules/*/domain/src/ports/", "**/*_test.rs"]
                 subject: keywords
-                kinds: [function]
                 match: async
               - id: handler-attributes
                 message: >-
@@ -613,10 +654,20 @@ tree:
                             - "time::Instant::now"
                           except: ["**/*_test.rs"]
                           id: domain-no-ambient-io
-                          message: >-
+                          message: &domain-no-ambient-io >-
                             The domain reads no clock, environment, file or socket: time and
                             randomness are passed into an op by the command that calls it (the
-                            shell), so every op is a pure function a test can pin.
+                            shell), so every op is a pure function a test can pin. `OffsetDateTime` is
+                            welcome here as a value; `OffsetDateTime::now_utc()` is the clock.
+                        - external: [time]
+                          symbols: &time-clock
+                            - "**::now_utc"
+                            - "**::now_local"
+                            - "**::UtcDateTime::now"
+                            - "**::Instant::now"
+                          except: ["**/*_test.rs"]
+                          id: domain-no-ambient-io
+                          message: *domain-no-ambient-io
                     children:
                       "lib.rs": {}
                       "{subdomain}/":
@@ -812,11 +863,16 @@ tree:
                           symbols: *ambient-io
                           except: ["**/*_test.rs"]
                           id: application-no-ambient-io
-                          message: >-
+                          message: &application-no-ambient-io >-
                             A use case takes the clock, randomness and the environment from kernel
                             ports (Clock, Crypto, the settings its module is built with), so a test
-                            controls them (ADR-0040). Reaching for std's ambient I/O makes the
-                            handler untestable and the behaviour invisible.
+                            controls them (ADR-0040). Reaching for ambient I/O, `OffsetDateTime::now_utc()`
+                            included, makes the handler untestable and the behaviour invisible.
+                        - external: [time]
+                          symbols: *time-clock
+                          except: ["**/*_test.rs"]
+                          id: application-no-ambient-io
+                          message: *application-no-ambient-io
                     children:
                       "lib.rs": {}
                       "commands/":
@@ -867,14 +923,12 @@ tree:
                                     items: [function]
                                     visibility: [public]
                                     tests: true
-                                    match: "*_handler"
                                     count: { min: 1, max: 1 }
                                   - id: one-handler-per-file
                                     message: *one-handler-per-file
                                     items: [function]
                                     visibility: [public]
                                     tests: true
-                                    match: "*_handler"
                                     allow: "{concept}_handler"
                               "handler_test.rs": {}
                       "queries/":
@@ -1994,7 +2048,10 @@ tree:
 
   "xtask/":
     layout: open
-    members: [{ use: no-unsafe-code }, { use: target-cfg-only-in-runtime }]
+    members:
+      - use: no-unsafe-code
+      - use: target-cfg-only-in-runtime
+      - use: unix-cfg-only-in-runtime
     cargo:
       message: >-
         [xtask] xtask checks the repository; it is not part of the application, so it names no

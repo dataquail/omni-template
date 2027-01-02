@@ -1394,3 +1394,425 @@ plants:
       - append: crates/platform-infra/src/lib.rs
         text: "use crate::auth as zz;\n"
     allowed: [a-tier-has-one-name]
+
+  # The ways round a rule that the review of #48 found, and the legal case near each.
+  - name: "SQL: another schema behind a comma"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT t.id FROM todos.todos t, "user".users u"#;
+    refused: [no-comma-joins]
+  - name: "SQL: another schema behind a comma, after a function"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT t.id FROM unnest($1::uuid[]) AS x(id), "user".users u"#;
+    refused: [no-comma-joins]
+  - name: "SQL: a list of columns, and an ORDER BY of two"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT t.id, t.title FROM todos.todos t ORDER BY t.title, t.id"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: a CROSS JOIN with a function"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT t.id FROM todos.todos t CROSS JOIN unnest($1::uuid[]) AS x(id)"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: TRUNCATE of another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"TRUNCATE "user".users"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: TRUNCATE TABLE of another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"TRUNCATE TABLE "user".users CASCADE"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: TRUNCATE of two tables"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"TRUNCATE todos.todos, "user".users"#;
+    refused: [no-comma-joins]
+  - name: "SQL: TRUNCATE of its own table"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"TRUNCATE todos.todos"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: MERGE into another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"MERGE INTO "user".users u USING todos.todos t ON t.id = u.id WHEN MATCHED THEN DO NOTHING"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: MERGE from another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"MERGE INTO todos.todos t USING "user".users u ON t.id = u.id WHEN MATCHED THEN DO NOTHING"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: MERGE within its own schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"MERGE INTO todos.todos t USING (SELECT $1::uuid AS id) s ON t.id = s.id WHEN MATCHED THEN UPDATE SET title = $2"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: DELETE that uses another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"DELETE FROM todos.todos t USING "user".users u WHERE u.id = t.owner_id"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: a statement in brackets"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"(SELECT id FROM "user".users)"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: a statement behind a line comment"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"-- every user
+          SELECT id FROM "user".users"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: a statement behind a block comment"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"/* every user */ SELECT id FROM "user".users"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: a bracketed join of another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT t.id FROM ("user".users u JOIN todos.todos t ON t.owner_id = u.id)"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: another schema in a piece of a concat!"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = concat!("SELECT id ", "FROM \"user\".users");
+    refused: [no-cross-schema-sql]
+  - name: "SQL: its own schema in a piece of a concat!"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = concat!("SELECT id ", "FROM todos.todos");
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: prose that begins with from"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = "from the cache, from memory";
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: FOR UPDATE SKIP LOCKED"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT id FROM todos.todos LIMIT 1 FOR UPDATE SKIP LOCKED"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: FOR UPDATE OF"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT t.id FROM todos.todos t FOR NO KEY UPDATE OF t NOWAIT"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: a locking read of another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT id FROM "user".users FOR UPDATE SKIP LOCKED"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: EXTRACT, TRIM and SUBSTRING"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT EXTRACT(EPOCH FROM created_at), TRIM(BOTH FROM title), SUBSTRING(title FROM pattern) FROM todos.todos"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: EXTRACT from a read of another schema"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT EXTRACT(EPOCH FROM (SELECT created_at FROM "user".users LIMIT 1))"#;
+    refused: [no-cross-schema-sql]
+  - name: "SQL: IS DISTINCT FROM"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"SELECT id FROM todos.todos WHERE title IS NOT DISTINCT FROM owner OR title IS DISTINCT FROM owner"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: two names in one WITH"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"WITH a AS (SELECT id FROM todos.todos), b (id) AS MATERIALIZED (SELECT id FROM a) SELECT id FROM b"#;
+    allowed: [no-cross-schema-sql, no-comma-joins]
+  - name: "SQL: another schema in the second name of a WITH"
+    plant:
+      - write: crates/modules/todos/infrastructure/src/repositories/todos/repository_live.rs
+        text: |
+          pub const Q: &str = r#"WITH a AS (SELECT id FROM todos.todos), b AS (SELECT id FROM "user".users) SELECT id FROM b"#;
+    refused: [no-cross-schema-sql]
+  - name: "a handler file with a second public function that is no handler"
+    plant:
+      - write: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          pub fn create_todo_handler() {}
+          pub fn title_of() {}
+    refused: [one-handler-per-file]
+  - name: "a handler file with a private helper"
+    plant:
+      - write: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          pub fn create_todo_handler() {}
+          fn title_of() {}
+    allowed: [one-handler-per-file]
+  - name: "an async block in the domain"
+    plant:
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          pub fn zz() -> impl Future<Output = u8> { async { 1 } }
+    refused: [domain-is-synchronous]
+  - name: "an async closure in the domain"
+    plant:
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          pub fn zz() { let _zz = async || 1; }
+    refused: [domain-is-synchronous]
+  - name: "an async port"
+    plant:
+      - write: crates/modules/todos/domain/src/ports/acl/organization_access_acl.rs
+        text: |
+          pub trait UserAcl { async fn find(&self); }
+    allowed: [domain-is-synchronous]
+  - name: "a cfg on unix in platform-infra"
+    plant:
+      - append: crates/platform-infra/src/events.rs
+        text: |
+          #[cfg(unix)]
+          fn zz() {}
+    refused: [target-cfg-only-in-runtime]
+  - name: "a cfg on windows in the xtask"
+    plant:
+      - append: xtask/src/main.rs
+        text: |
+          #[cfg(windows)]
+          fn zz() {}
+    refused: [target-cfg-only-in-runtime]
+  - name: "the native server asks for unix"
+    plant:
+      - append: crates/platform-native/src/bin/omni-server.rs
+        text: |
+          #[cfg(unix)]
+          fn zz() {}
+    allowed: [target-cfg-only-in-runtime]
+  - name: "the native server asks for another target"
+    plant:
+      - append: crates/platform-native/src/bin/omni-server.rs
+        text: |
+          #[cfg(target_os = "linux")]
+          fn zz() {}
+    refused: [target-cfg-only-in-runtime]
+  - name: "the native server asks for windows"
+    plant:
+      - append: crates/platform-native/src/bin/omni-server.rs
+        text: |
+          #[cfg(windows)]
+          fn zz() {}
+    refused: [target-cfg-only-in-runtime]
+  - name: "a unix table in database's Cargo.toml"
+    plant:
+      - append: crates/database/Cargo.toml
+        text: |
+          [target.'cfg(unix)'.dependencies]
+    refused: [target-cfg-only-in-runtime]
+  - name: "a file of a shared crate that nothing declares"
+    plant:
+      - write: crates/kernel/src/zz_orphan.rs
+        text: |
+          pub fn zz() {}
+    refused: [declared-modules]
+  - name: "a file of the composition root that nothing declares"
+    plant:
+      - write: crates/app/src/zz_orphan.rs
+        text: |
+          pub fn zz() {}
+    refused: [declared-modules]
+  - name: "a file of the xtask that nothing declares"
+    plant:
+      - write: xtask/src/zz_orphan.rs
+        text: |
+          pub fn zz() {}
+    refused: [declared-modules]
+  - name: "a binary and an integration test, which are targets"
+    plant:
+      - write: crates/jobs/src/bin/zz.rs
+        text: |
+          fn main() {}
+      - write: crates/jobs/tests/zz.rs
+        text: |
+          fn zz() {}
+    allowed: [declared-modules]
+  - name: "a command handler reads time's clock"
+    plant:
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          fn zz() -> time::OffsetDateTime { time::OffsetDateTime::now_utc() }
+    refused: [application-no-ambient-io]
+  - name: "a command handler reads time's clock through an import"
+    plant:
+      - write: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          use time::OffsetDateTime;
+          pub fn create_todo_handler() -> OffsetDateTime { OffsetDateTime::now_utc() }
+    refused: [application-no-ambient-io]
+  - name: "a query reads time's clock as a value"
+    plant:
+      - write: crates/modules/todos/application/src/queries/find_todo/handler.rs
+        text: |
+          use time::UtcDateTime;
+          pub fn find_todo_handler() { let _zz = UtcDateTime::now; }
+    refused: [application-no-ambient-io]
+  - name: "a command handler names a moment it is given"
+    plant:
+      - write: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          use time::OffsetDateTime;
+          pub fn create_todo_handler(now: OffsetDateTime) -> OffsetDateTime { now }
+    allowed: [application-no-ambient-io]
+  - name: "a use-case test reads the clock"
+    plant:
+      - write: crates/modules/todos/application/src/commands/create_todo/handler_test.rs
+        text: |
+          fn zz() { let _zz = time::OffsetDateTime::now_utc(); }
+    allowed: [application-no-ambient-io]
+  - name: "a root op reads time's clock"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          fn zz() -> time::OffsetDateTime { time::OffsetDateTime::now_utc() }
+    refused: [domain-no-ambient-io]
+  - name: "a root op reads time's clock through an import"
+    plant:
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use time::OffsetDateTime;
+          pub fn zz() -> OffsetDateTime { OffsetDateTime::now_utc() }
+    refused: [domain-no-ambient-io]
+  - name: "a root op takes a moment and reckons with it"
+    plant:
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use time::{Duration, OffsetDateTime};
+          pub fn zz(now: OffsetDateTime) -> OffsetDateTime { now.saturating_add(Duration::days(1)) }
+    allowed: [domain-no-ambient-io]
+  - name: "a root op's test reads the clock"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops_test.rs
+        text: |
+          fn zz() { let _zz = time::OffsetDateTime::now_utc(); }
+    allowed: [domain-no-ambient-io]
+  - name: "a root op passes unwrap as a value"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap) }
+    refused: [domain-no-panics]
+  - name: "a root op passes unwrap_or_default as a value"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap_or_default) }
+    allowed: [domain-no-panics]
+  - name: "a command handler passes unwrap as a value"
+    plant:
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap) }
+    refused: [module-code-no-panics]
+  - name: "a command handler passes unwrap_or_default as a value"
+    plant:
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap_or_default) }
+    allowed: [module-code-no-panics]
+  - name: "a table for a target triple in database's Cargo.toml"
+    plant:
+      - append: crates/database/Cargo.toml
+        text: |
+          [target.wasm32-unknown-unknown.dependencies]
+    refused: [target-cfg-only-in-runtime]
+  - name: "a table for a target triple in the Worker's Cargo.toml"
+    plant:
+      - append: crates/platform-worker/Cargo.toml
+        text: |
+          [target.wasm32-unknown-unknown.dependencies]
+    allowed: [target-cfg-only-in-runtime]
+  - name: "a command handler unwraps inside a select!"
+    plant:
+      - replace: crates/modules/todos/application/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { v.unwrap(); }
+            }
+          }
+    refused: [module-code-no-panics]
+  - name: "a command handler falls back to a default inside a select!"
+    plant:
+      - replace: crates/modules/todos/application/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { v.unwrap_or_default(); }
+            }
+          }
+    allowed: [module-code-no-panics]
+  - name: "a root op reads std's clock inside a select!"
+    plant:
+      - replace: crates/modules/todos/domain/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use std::time;
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { time::SystemTime::now(); }
+            }
+          }
+    refused: [domain-no-ambient-io]
+  - name: "a root op names a duration inside a select!"
+    plant:
+      - replace: crates/modules/todos/domain/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use std::time;
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { time::Duration::from_secs(1); }
+            }
+          }
+    allowed: [domain-no-ambient-io]
