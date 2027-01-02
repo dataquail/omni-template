@@ -182,6 +182,7 @@ tree:
         - id: target-cfg-only-in-runtime
           message: *target-cfg-only-in-runtime
           forbid: [target_arch, target_family, target_os, target_env, unix, windows]
+          triples: true
           except: "crates/platform-worker"
     children:
       "modules/":
@@ -378,7 +379,7 @@ tree:
                 files: "domain/src/**"
                 except: ["**/*_test.rs"]
                 subject: calls
-                kinds: [method, path, macro]
+                kinds: [method, path, macro, value]
                 match: *panic-calls
                 probe: { source: "fn f(x: Option<u8>) -> u8 { x.unwrap() }", name: unwrap }
               - id: module-code-no-panics
@@ -391,7 +392,7 @@ tree:
                 files: ["application/src/**", "infrastructure/src/**", "interface/src/**"]
                 except: ["**/*_test.rs"]
                 subject: calls
-                kinds: [method, path, macro]
+                kinds: [method, path, macro, value]
                 match: *panic-calls
                 probe: { source: 'fn f(x: Option<u8>) -> u8 { x.expect("present") }', name: expect }
               - id: domain-is-synchronous

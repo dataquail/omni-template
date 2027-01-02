@@ -4,6 +4,7 @@
 - Date: 2026-12-02
 - Amended: 2026-12-28 by [ADR-0049](0049-the-goodbones-binary.md) — goodbones 0.5.0 states the same rules in `crates/architecture.yaml` and runs beside the xtask.
 - Superseded in part: 2026-12-30 by [ADR-0050](0050-one-architecture-engine-for-the-rust-workspace.md) — the xtask's engine, `crates/architecture.toml` and the fixture workspace are gone; goodbones holds the rules. The rules themselves, the crate graph, cargo-deny and clippy stand.
+- Amended: 2027-01-01 — goodbones 0.6.0 reads most of a macro with a syntax of its own. See the limits of the syn reading below.
 
 ## Context and Problem Statement
 
@@ -68,6 +69,11 @@ Limits of the syn reading, accepted: a macro body is read only when it parses as
 value of a denied type is not a path and is not seen — the `use` or path that produced the value is; `extern crate
 x as y` is not tracked, and a `package =` rename of a workspace crate is refused outright
 (`no-renamed-workspace-deps`) because it would change every path the rules read.
+
+Amended 2027-01-01: those were the xtask's limits. goodbones 0.6.0 reads most paths and calls in a macro whose
+arguments are no list of expressions, such as `tokio::select!`, and `include!` and `#[path]` fail the check as
+unresolved imports. Proc-macro output is still unseen, and a method call on a value of a denied type is still no
+path. What else it misses is in `.claude/rules/architecture-rules.md`.
 
 ### cargo-deny: `wrappers` works for workspace crates, without globs
 

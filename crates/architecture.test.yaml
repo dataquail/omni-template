@@ -1718,3 +1718,101 @@ plants:
         text: |
           fn zz() { let _zz = time::OffsetDateTime::now_utc(); }
     allowed: [domain-no-ambient-io]
+  - name: "a root op passes unwrap as a value"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap) }
+    refused: [domain-no-panics]
+  - name: "a root op passes unwrap_or_default as a value"
+    plant:
+      - append: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap_or_default) }
+    allowed: [domain-no-panics]
+  - name: "a command handler passes unwrap as a value"
+    plant:
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap) }
+    refused: [module-code-no-panics]
+  - name: "a command handler passes unwrap_or_default as a value"
+    plant:
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          fn zz(x: Option<Option<u8>>) -> Option<u8> { x.map(Option::unwrap_or_default) }
+    allowed: [module-code-no-panics]
+  - name: "a table for a target triple in database's Cargo.toml"
+    plant:
+      - append: crates/database/Cargo.toml
+        text: |
+          [target.wasm32-unknown-unknown.dependencies]
+    refused: [target-cfg-only-in-runtime]
+  - name: "a table for a target triple in the Worker's Cargo.toml"
+    plant:
+      - append: crates/platform-worker/Cargo.toml
+        text: |
+          [target.wasm32-unknown-unknown.dependencies]
+    allowed: [target-cfg-only-in-runtime]
+  - name: "a command handler unwraps inside a select!"
+    plant:
+      - replace: crates/modules/todos/application/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { v.unwrap(); }
+            }
+          }
+    refused: [module-code-no-panics]
+  - name: "a command handler falls back to a default inside a select!"
+    plant:
+      - replace: crates/modules/todos/application/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - append: crates/modules/todos/application/src/commands/create_todo/handler.rs
+        text: |
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { v.unwrap_or_default(); }
+            }
+          }
+    allowed: [module-code-no-panics]
+  - name: "a root op reads std's clock inside a select!"
+    plant:
+      - replace: crates/modules/todos/domain/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use std::time;
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { time::SystemTime::now(); }
+            }
+          }
+    refused: [domain-no-ambient-io]
+  - name: "a root op names a duration inside a select!"
+    plant:
+      - replace: crates/modules/todos/domain/Cargo.toml
+        text: "[dependencies]\n"
+        with: |
+          [dependencies]
+          tokio.workspace = true
+      - write: crates/modules/todos/domain/src/todo/root_ops.rs
+        text: |
+          use std::time;
+          async fn zz(v: Option<u8>) {
+            tokio::select! {
+              _ = std::future::ready(()) => { time::Duration::from_secs(1); }
+            }
+          }
+    allowed: [domain-no-ambient-io]
