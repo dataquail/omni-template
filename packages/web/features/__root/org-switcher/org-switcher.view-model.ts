@@ -72,12 +72,11 @@ export const computeOrgSwitcherView = (input: {
 
 export const orgSwitcherResultAtom = Atom.make((get) => get(myOrgsQueryAtom));
 
-export const orgSwitcherAtom = Atom.make(
-  (get): OrgSwitcherView =>
-    computeOrgSwitcherView({
-      orgs: AsyncResult.getOrElse(get(orgSwitcherResultAtom), () => []),
-      pathname: get(pathnameAtom),
-    }),
+export const orgSwitcherAtom = Atom.make((get): OrgSwitcherView =>
+  computeOrgSwitcherView({
+    orgs: AsyncResult.getOrElse(get(orgSwitcherResultAtom), () => []),
+    pathname: get(pathnameAtom),
+  }),
 );
 
 export const selectOrgAtom = Atom.fnSync<OrganizationId>()((orgId, get) => {

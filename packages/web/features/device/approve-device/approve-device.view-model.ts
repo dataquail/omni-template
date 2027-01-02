@@ -41,9 +41,8 @@ export const errorsAtom = Atom.family((initialCode: string) =>
 );
 
 export const visibleErrorsAtom = Atom.family((initialCode: string) =>
-  Atom.make(
-    (get): FieldErrors =>
-      visibleOnceAttempted(get(submitAttemptedAtom(initialCode)), get(errorsAtom(initialCode))),
+  Atom.make((get): FieldErrors =>
+    visibleOnceAttempted(get(submitAttemptedAtom(initialCode)), get(errorsAtom(initialCode))),
   ),
 );
 

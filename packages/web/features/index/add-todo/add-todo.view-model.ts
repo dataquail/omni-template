@@ -34,8 +34,8 @@ export const submitAttemptedAtom = Atom.make(false);
 
 export const errorsAtom = Atom.make((get): FieldErrors => validate(get(fieldsAtom)));
 
-export const visibleErrorsAtom = Atom.make(
-  (get): FieldErrors => visibleOnceAttempted(get(submitAttemptedAtom), get(errorsAtom)),
+export const visibleErrorsAtom = Atom.make((get): FieldErrors =>
+  visibleOnceAttempted(get(submitAttemptedAtom), get(errorsAtom)),
 );
 
 export const setTitleAtom = Atom.fnSync<string>()((title, get) => {
