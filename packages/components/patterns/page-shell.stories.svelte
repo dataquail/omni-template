@@ -1,5 +1,5 @@
 <script module lang="ts">
-  import { defineMeta } from "@storybook/addon-svelte-csf";
+  import { defineMeta } from "@storybook/svelte-vite";
 
   import CardSection from "./card-section.svelte";
   import PageShell from "./page-shell.svelte";

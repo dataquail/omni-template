@@ -7,7 +7,7 @@ import pg from "pg";
 
 import { migrateIdentityDatabase } from "../auth/identity-migrations";
 
-dotenv({ path: "../../.env" });
+dotenv({ path: "../../.env", quiet: true });
 
 const VARIABLE = "IDENTITY_DATABASE_URL";
 

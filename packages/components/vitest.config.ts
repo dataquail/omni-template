@@ -3,6 +3,8 @@ import { svelteTesting } from "@testing-library/svelte/vite";
 import { defineConfig } from "vitest/config";
 
 export default defineConfig({
+  // The Svelte plugin otherwise searches process.cwd() for the Svelte packages Vitest must inline.
+  root: import.meta.dirname,
   plugins: [svelte({ configFile: false }), svelteTesting()],
   test: {
     environment: "jsdom",

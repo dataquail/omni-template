@@ -45,7 +45,7 @@ describe("Select", () => {
       "aria-label": "Organization",
     });
 
-    await userEvent.click(screen.getByRole("button", { name: "Organization" }));
+    await userEvent.click(screen.getByRole("combobox", { name: "Organization" }));
     await userEvent.click(await screen.findByTestId("org-acme"));
 
     expect(onValueChange.calls).toEqual([["acme"]]);
