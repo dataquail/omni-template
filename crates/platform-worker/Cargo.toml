@@ -32,6 +32,6 @@ tower-service = "0.3"
 tracing = "=0.1.45"
 url.workspace = true
 tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["fmt", "registry", "std"] }
-worker = { version = "=0.9.0", features = ["http", "axum", "queue", "tokio-postgres"] }
+worker = { version = "=0.10.0", features = ["http", "axum", "queue", "tokio-postgres"] }
 time = { version = "=0.3.55" }
 uuid = { version = "=1.30.0" }
