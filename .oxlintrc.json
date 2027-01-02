@@ -280,7 +280,10 @@
     "no-use-before-define": "warn",
     // effect/http-api, effect/http, effect/sql and effect/reactivity are this app's
     // whole stack; the exact effect pin is what absorbs their instability.
-    "effecttsgo/unstable-api-usage": "off"
+    "effecttsgo/unstable-api-usage": "off",
+    // The comment policy here keeps a comment that states a constraint the code
+    // cannot express; this rule refuses every comment.
+    "effect/noComments": "off"
   },
   "settings": {
     "effect": {

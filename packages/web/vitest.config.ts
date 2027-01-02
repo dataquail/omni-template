@@ -8,6 +8,8 @@ import { webSvelteAliases } from "./aliases";
 // root in a workspace run, so tests compile components with the plain Svelte
 // plugin, and `$app/*` resolves to stubs under test/kit/ that a test mocks.
 export default defineConfig({
+  // The Svelte plugin otherwise searches process.cwd() for the Svelte packages Vitest must inline.
+  root: import.meta.dirname,
   plugins: [svelte({ configFile: false }), svelteTesting()],
   resolve: {
     alias: [

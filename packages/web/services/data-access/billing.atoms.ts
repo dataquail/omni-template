@@ -46,9 +46,8 @@ export const subscriptionQueryAtom = Atom.family((orgId: OrganizationId) =>
       return AsyncResult.success<CurrentSubscription>(Option.none());
     }
 
-    return AsyncResult.map(
-      result,
-      (subscription): CurrentSubscription => Option.some(subscription),
+    return AsyncResult.map(result, (subscription): CurrentSubscription =>
+      Option.some(subscription),
     );
   }),
 );

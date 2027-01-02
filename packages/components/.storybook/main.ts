@@ -10,7 +10,6 @@ function getAbsolutePath(value: string): string {
 const config: StorybookConfig = {
   stories: ["../primitives/**/*.stories.svelte", "../patterns/**/*.stories.svelte"],
   addons: [
-    getAbsolutePath("@storybook/addon-svelte-csf"),
     getAbsolutePath("@storybook/addon-a11y"),
     getAbsolutePath("@storybook/addon-docs"),
     getAbsolutePath("@storybook/addon-themes"),

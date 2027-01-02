@@ -15,7 +15,7 @@ defs:
       message: >-
         A story names the component it documents, the component library around it and the
         Storybook runtime. Nothing from web, nothing from the server.
-      external: ["@storybook/addon-svelte-csf"]
+      external: ["@storybook/svelte-vite"]
 
   svelte-component-test-file:
     surface: [{ use: test-exports-nothing }]

@@ -12,16 +12,16 @@
   },
   "dependencies": {
     "@better-auth/oauth-provider": "1.7.7",
-    "@effect/platform-node": "4.2.1",
+    "@effect/platform-node": "4.2.2",
     "better-auth": "1.7.7",
-    "effect": "4.2.1",
+    "effect": "4.2.2",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20260918.1",
-    "@types/node": "25.9.4",
+    "@types/node": "26.6.12",
     "@types/pg": "8.23.1",
-    "dotenv": "^16.6.1",
+    "dotenv": "^18.0.10",
     "tsx": "^4.23.0"
   }
 }

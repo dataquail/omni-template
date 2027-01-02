@@ -11,6 +11,7 @@ export type ActualTheme = "dark" | "light";
 export type ThemeStorage = Pick<Storage, "getItem" | "setItem">;
 
 // Resolved on use, not on construction: a server render has no browser storage.
+// oxlint-disable-next-line effect/noGlobals -- the adapter that hands the browser's storage to ThemeState
 export const browserThemeStorage = (): ThemeStorage => window.localStorage;
 
 const prefersDark = (): boolean => window.matchMedia("(prefers-color-scheme: dark)").matches;

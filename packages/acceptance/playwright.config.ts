@@ -5,7 +5,7 @@ import { acceptanceTarget } from "./test-utils/target";
 
 // A local run reads the repo's .env for the stack it boots; a deployed run takes
 // every IDENTITY_* value from the pipeline, never from a developer's .env.
-if (!("ACCEPTANCE_BASE_URL" in process.env)) dotenv.config({ path: "../../.env" });
+if (!("ACCEPTANCE_BASE_URL" in process.env)) dotenv.config({ path: "../../.env", quiet: true });
 
 const target = acceptanceTarget();
 
