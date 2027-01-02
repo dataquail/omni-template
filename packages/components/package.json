@@ -21,7 +21,7 @@
   "dependencies": {
     "@lucide/svelte": "^1.55.0",
     "bits-ui": "^2.24.4",
-    "effect": "4.2.2",
+    "effect": "4.2.3",
     "svelte-sonner": "^1.2.3"
   },
   "peerDependencies": {
